@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.28.0
+
+- Design Lab má levou navigaci a výchozí světlé rozhraní v bílé a jemně modré. Na telefonu se výběr pohledu otevírá rozbalovací nabídkou.
+
 ## v0.27.0
 
 - Design Lab ukazuje v Aktuálním počasí vlhkost, tlak a rosný bod hned pod teplotou. Grafy doplňují časy minim, maxim a rozsah platných hodnot. Přehled stanic uvádí čas každého záznamu.

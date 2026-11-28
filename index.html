@@ -2235,18 +2235,27 @@
       }
     }
     /* Design Lab has its own palette and components. */
+    body[data-view="lab"]:has(.lab[data-theme="light"]) {
+      --bg:#edf5ff; --bg2:#fff; --bg3:#f7fbff; --text:#172943; --muted:#4a617d;
+      --border:#d3e2f3; --accent:#235ba7;
+    }
+    body[data-view="lab"]:has(.lab[data-theme="light"]) .development-banner { background:#254f83; }
+    body[data-view="lab"]:has(.lab[data-theme="light"]) #headerStationName { color:var(--text) !important; }
     body[data-view="lab"] :is(.status-bar,#dataStatusDetails) { display:none; }
     .page-link[data-page="lab"][aria-current="page"] { background:#2451a2; color:#fff; border-color:#a5c3ff; }
     .lab {
-      --lab-bg:#f4f5f9; --lab-card:#fff; --lab-soft:#eceff6; --lab-ink:#172033;
-      --lab-muted:#4c5974; --lab-line:#dce1ec; --lab-accent:#2451a2; --lab-chip:#e7efff;
-      max-width:1200px; margin:auto; padding:clamp(.9rem,3vw,2.4rem);
+      --lab-bg:#f7faff; --lab-card:#fff; --lab-soft:#eef5ff; --lab-ink:#172943;
+      --lab-muted:#4a617d; --lab-line:#d3e2f3; --lab-accent:#2259a2; --lab-chip:#e2efff;
+      --lab-side:#fff;
+      max-width:1250px; margin:auto;
       background:var(--lab-bg); color:var(--lab-ink); border:1px solid var(--lab-line); border-radius:24px;
       font-variant-numeric:tabular-nums;
+      display:grid; grid-template-columns:minmax(185px,215px) minmax(0,1fr);
     }
     .lab[data-theme="dark"] {
       --lab-bg:#111827; --lab-card:#1b2639; --lab-soft:#202e45; --lab-ink:#f0f4ff;
       --lab-muted:#b4c1d8; --lab-line:#344560; --lab-accent:#a5c3ff; --lab-chip:#253c65;
+      --lab-side:#151f30;
       color-scheme:dark;
     }
     .lab h1 { font-size:clamp(1.65rem,4vw,2.4rem); letter-spacing:-.04em; line-height:1.12; }
@@ -2263,13 +2272,39 @@
       background:var(--lab-chip); color:var(--lab-accent); border-color:var(--lab-accent);
     }
     .lab button:disabled { opacity:.6; cursor:default; }
-    .lab-heading,.lab-toolbar,.lab-graph-controls,.lab-actions {
+    .lab-sidebar {
+      min-width:0; border-right:1px solid var(--lab-line); border-radius:23px 0 0 23px; background:var(--lab-side);
+    }
+    .lab-sidebar-panel { position:sticky; top:120px; padding:1.3rem .8rem; }
+    .lab-sidebar-title { margin:0 .65rem 1.1rem; font-size:1.06rem; font-weight:720; }
+    .lab-nav-group { display:grid; gap:.26rem; }
+    .lab-nav-secondary { margin-top:.85rem; padding-top:.8rem; border-top:1px solid var(--lab-line); }
+    .lab-sidebar .lab-nav-group :is(button,a) {
+      display:flex; align-items:center; gap:.72rem; width:100%; padding:.5rem .62rem;
+      border:1px solid transparent; background:transparent; color:var(--lab-muted);
+      text-align:left; text-decoration:none; font-size:.88rem;
+    }
+    .lab-sidebar .lab-nav-group :is(button,a):hover { background:var(--lab-soft); color:var(--lab-ink); }
+    .lab-sidebar .lab-nav-group button[aria-pressed="true"] {
+      background:var(--lab-chip); color:var(--lab-accent); border-color:var(--lab-line); font-weight:700;
+    }
+    .lab-nav-icon { position:relative; display:inline-block; flex:none; width:18px; height:18px; }
+    .lab-nav-icon::before { content:""; position:absolute; inset:2px; border:1.5px solid currentColor; border-radius:4px; }
+    .lab-nav-icon[data-icon="weather"]::before { inset:3px; border-radius:50%; }
+    .lab-nav-icon[data-icon="chart"]::before { border:0; border-left:1.5px solid; border-bottom:1.5px solid; border-radius:0; }
+    .lab-nav-icon[data-icon="chart"]::after { content:""; position:absolute; inset:4px 3px 5px 5px; border-top:1.5px solid; transform:skewY(-30deg); transform-origin:bottom right; }
+    .lab-nav-icon[data-icon="stations"]::after { content:""; position:absolute; inset:6px 2px 2px 6px; border-top:1.5px solid; border-left:1.5px solid; }
+    .lab-nav-icon[data-icon="history"]::before,.lab-nav-icon[data-icon="theme"]::before { border-radius:50%; }
+    .lab-nav-icon[data-icon="history"]::after { content:""; position:absolute; inset:5px 5px 8px 8px; border-left:1.5px solid; border-bottom:1.5px solid; }
+    .lab-nav-icon[data-icon="theme"]::after { content:""; position:absolute; inset:4px 4px 4px 9px; border-radius:0 8px 8px 0; background:currentColor; }
+    .lab .lab-menu-toggle { display:none; }
+    .lab-content { min-width:0; padding:clamp(.95rem,3vw,2.15rem); }
+    .lab-heading,.lab-toolbar,.lab-graph-controls {
       display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem;
     }
     .lab-toolbar { margin:1rem 0 .65rem; }
     .lab-toolbar label,.lab-graph-controls label { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; min-width:0; max-width:100%; }
-    .lab-toggle,.lab-actions { justify-content:flex-start; gap:.4rem; }
-    .lab-toggle { display:flex; flex-wrap:wrap; }
+    .lab-toggle { display:flex; flex-wrap:wrap; gap:.4rem; }
     .lab-status { min-height:1.25em; margin-bottom:.9rem; font-size:.84rem; color:var(--lab-muted); }
     .lab-hero {
       color:#fff; padding:clamp(1.05rem,3vw,2.35rem);
@@ -2278,6 +2313,13 @@
     }
     .lab-hero[data-band="warm"] { background:linear-gradient(145deg,#663a45,#7d4644 54%,#423d77); }
     .lab-hero[data-band="cold"] { background:linear-gradient(145deg,#15385e,#265274 56%,#1b5266); }
+    .lab[data-theme="light"] .lab-hero {
+      color:#15365d; border:1px solid #c4daf4; background:linear-gradient(145deg,#eaf5ff,#d7eaff 78%,#e7f1ff);
+    }
+    .lab[data-theme="light"] .lab-hero[data-band="warm"] { background:linear-gradient(145deg,#f9f6f0,#e1edff); }
+    .lab[data-theme="light"] .lab-hero[data-band="cold"] { background:linear-gradient(145deg,#eff9ff,#d4e9fb); }
+    .lab[data-theme="light"] .lab-hero-metrics,.lab[data-theme="light"] .lab-hero-metrics > div + div { border-color:#a7c3e4; }
+    .lab[data-theme="light"] .lab-hero-metrics dt { color:#385777; }
     .lab-hero-value { display:block; font-size:clamp(3.8rem,10vw,6.6rem); line-height:1.12; font-weight:550; letter-spacing:-.068em; }
     .lab-hero-value small { font-size:.44em; letter-spacing:-.02em; }
     .lab-caption { margin-top:.35rem; font-size:.83rem; }
@@ -2319,7 +2361,6 @@
     .lab-bento .lab-current strong { font-size:clamp(2.2rem,6vw,4.3rem); font-weight:620; letter-spacing:-.055em; }
     .lab-bento .lab-metrics { display:contents; }
     .lab-bento .lab-metrics > div[data-lab-field="voltage"] { grid-column:span 2; }
-    .lab-actions { margin-top:1rem; }
     .lab .lab-link { display:inline-flex; align-items:center; text-decoration:none; }
     @supports(backdrop-filter:blur(6px)) {
       .lab[data-variant="c"] .lab-toggle button { background:color-mix(in srgb,var(--lab-card) 78%,transparent); backdrop-filter:blur(6px); }
@@ -2334,6 +2375,22 @@
       .lab-hero-metrics dt { font-size:.71rem; }
       .lab-graph-controls { gap:.5rem; }
       .lab select { max-width:100%; }
+    }
+    @media(max-width:820px) {
+      .lab { display:block; }
+      .lab-sidebar { border-right:0; border-bottom:1px solid var(--lab-line); border-radius:23px 23px 0 0; padding:.65rem; }
+      .lab-sidebar-panel { position:static; padding:.5rem 0 0; }
+      .lab-sidebar-title,.lab-menu-toggle[aria-expanded="false"] + .lab-sidebar-panel { display:none; }
+      .lab .lab-menu-toggle { display:flex; align-items:center; width:100%; gap:.6rem; text-align:left; background:var(--lab-soft); }
+      .lab-menu-toggle::before {
+        content:""; width:16px; height:12px; flex:none; color:var(--lab-accent);
+        background:linear-gradient(currentColor,currentColor) top/100% 1.5px no-repeat,
+          linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,
+          linear-gradient(currentColor,currentColor) bottom/100% 1.5px no-repeat;
+      }
+      .lab-menu-toggle::after { content:""; width:8px; height:8px; margin-left:auto; border-right:1.5px solid; border-bottom:1.5px solid; transform:rotate(45deg); flex:none; }
+      .lab-menu-toggle[aria-expanded="true"]::after { transform:rotate(-135deg); }
+      .lab-content { padding:.95rem; }
     }
   </style>
 </head>
@@ -2413,8 +2470,8 @@
   <header>
     <span class="site-title" style="min-width:140px">🌤 Meteostanice
       <a id="appVersion" class="app-version"
-        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0270"
-        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.27.0</a>
+        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0280"
+        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.28.0</a>
     </span>
     <span id="headerStationName"
       style="position:absolute;left:50%;transform:translateX(-50%);font-size:1.35rem;font-weight:700;color:#fff;letter-spacing:.02em;pointer-events:none;white-space:nowrap;max-width:60%">–</span>
@@ -3570,69 +3627,79 @@
       <p id="simpleStatus" class="simple-status" role="status" aria-atomic="true">Zatím bez dat</p>
       <a class="simple-more" href="#moderni">Podrobný přehled →</a>
     </main>
-    <main id="page-lab" class="app-page lab" data-theme="dark" data-variant="a" aria-labelledby="labTitle" hidden>
-      <div class="lab-heading">
-        <h1 id="labTitle">Design Lab</h1>
-        <button id="labTheme" type="button" onclick="designLab.toggleTheme()" aria-pressed="true">Tmavý režim</button>
-      </div>
-      <div class="lab-toolbar">
-        <div class="lab-toggle" role="group" aria-label="Varianta rozhraní">
-          <button type="button" data-lab-choice="a" onclick="designLab.choose('a')" aria-controls="labVariantA" aria-pressed="true">Aktuální počasí</button>
-          <button type="button" data-lab-choice="b" onclick="designLab.choose('b')" aria-controls="labVariantB" aria-pressed="false">Historie a grafy</button>
-          <button type="button" data-lab-choice="c" onclick="designLab.choose('c')" aria-controls="labVariantC" aria-pressed="false">Stanice v kostce</button>
-        </div>
-        <label id="labStationControl" for="labStation">Meteostanice <select id="labStation" onchange="switchStation(Number(this.value))"></select></label>
-      </div>
-      <p class="lab-status" id="labStatus" role="status"></p>
-      <section id="labVariantA" aria-labelledby="labWeatherStation">
-        <div class="lab-hero" id="labHero">
-          <h2 id="labWeatherStation">Meteostanice</h2>
-          <div class="lab-hero-value"><span id="labHeroTemp">–</span><small> °C</small></div>
-          <p class="lab-caption" id="labWeatherTime"></p>
-          <dl class="lab-hero-metrics">
-            <div><dt>Vlhkost</dt><dd id="labHeroHum">–</dd></div>
-            <div><dt>Tlak</dt><dd id="labHeroPressure">–</dd></div>
-            <div><dt>Rosný bod</dt><dd id="labHeroDew">–</dd></div>
-          </dl>
-        </div>
-        <details class="lab-more"><summary>Další veličiny</summary><dl id="labWeatherMetrics" class="lab-metrics"></dl></details>
-      </section>
-      <section id="labVariantB" class="lab-graph" aria-labelledby="labGraphTitle" hidden>
-        <article class="lab-card">
-          <h2 id="labGraphTitle">Vývoj měření</h2>
-          <div class="lab-graph-controls">
-            <label for="labMetric">Veličina <select id="labMetric" onchange="designLab.chartChoice()"></select></label>
-            <div class="lab-toggle" role="group" aria-label="Období">
-              <button type="button" data-lab-days="1" onclick="designLab.setPeriod(1)" aria-pressed="true">24 h</button>
-              <button type="button" data-lab-days="7" onclick="designLab.setPeriod(7)" aria-pressed="false">7 dní</button>
-              <button type="button" data-lab-days="30" onclick="designLab.setPeriod(30)" aria-pressed="false">30 dní</button>
-            </div>
+    <main id="page-lab" class="app-page lab" data-theme="light" data-variant="a" aria-labelledby="labTitle" hidden>
+      <aside class="lab-sidebar" aria-label="Nabídka Design Labu" onkeydown="if(event.key==='Escape')designLab.closeMenu()">
+        <button id="labNavToggle" class="lab-menu-toggle" type="button" aria-expanded="false" aria-controls="labSidebarPanel" onclick="designLab.toggleMenu()">
+          <span id="labNavCurrent">Aktuální počasí</span>
+        </button>
+        <div class="lab-sidebar-panel" id="labSidebarPanel">
+          <p class="lab-sidebar-title">Design Lab</p>
+          <nav class="lab-nav-group" aria-label="Pohledy Design Labu">
+            <button type="button" data-lab-choice="a" onclick="designLab.choose('a')" aria-controls="labVariantA" aria-pressed="true"><span class="lab-nav-icon" data-icon="weather" aria-hidden="true"></span>Aktuální počasí</button>
+            <button type="button" data-lab-choice="b" onclick="designLab.choose('b')" aria-controls="labVariantB" aria-pressed="false"><span class="lab-nav-icon" data-icon="chart" aria-hidden="true"></span>Historie a grafy</button>
+            <button type="button" data-lab-choice="c" onclick="designLab.choose('c')" aria-controls="labVariantC" aria-pressed="false"><span class="lab-nav-icon" data-icon="stations" aria-hidden="true"></span>Stanice v kostce</button>
+          </nav>
+          <div class="lab-nav-group lab-nav-secondary">
+            <button type="button" onclick="showAppPage('main');el('dashboardTab-hist').click()"><span class="lab-nav-icon" data-icon="history" aria-hidden="true"></span>Tabulka měření</button>
+            <a class="lab-link" href="#analytika"><span class="lab-nav-icon" data-icon="chart" aria-hidden="true"></span>Analytické grafy</a>
+            <button id="labTheme" type="button" onclick="designLab.toggleTheme()" aria-pressed="false"><span class="lab-nav-icon" data-icon="theme" aria-hidden="true"></span>Tmavý režim</button>
           </div>
-          <dl class="lab-figures">
-            <div><dt>Minimum</dt><dd><span id="labSeriesMin">–</span><span class="lab-stat-time" id="labSeriesMinTime"></span></dd></div>
-            <div><dt>Průměr</dt><dd id="labSeriesAvg">–</dd></div>
-            <div><dt>Maximum</dt><dd><span id="labSeriesMax">–</span><span class="lab-stat-time" id="labSeriesMaxTime"></span></dd></div>
-          </dl>
-          <div class="lab-plot" id="labPlot" hidden><canvas id="labCanvas" role="img" aria-label="Časový graf měření" aria-describedby="labSeriesStatus"></canvas></div>
-          <p class="lab-series-status" id="labSeriesStatus" role="status"></p>
-          <p class="lab-series-range" id="labSeriesRange" hidden></p>
-        </article>
-        <h3 style="margin-top:.9rem">Poslední měření</h3>
-        <dl id="labGraphMetrics" class="lab-metrics"></dl>
-      </section>
-      <section id="labVariantC" class="lab-bento" aria-labelledby="labStationsTitle" hidden>
-        <article class="lab-card lab-stations"><h2 id="labStationsTitle">Meteostanice</h2><div id="labStationCards"></div></article>
-        <article class="lab-card lab-current">
-          <h3 id="labBentoStation">Meteostanice</h3>
-          <div><strong id="labBentoTemp">–</strong> °C</div>
-          <p class="lab-subtitle" id="labBentoTime"></p>
-        </article>
-        <dl id="labBentoMetrics" class="lab-metrics"></dl>
-      </section>
-      <div class="lab-actions">
-        <button type="button" onclick="manualRefresh()">Obnovit data</button>
-        <button type="button" onclick="showAppPage('main');el('dashboardTab-hist').click()">Otevřít historii</button>
-        <a class="lab-link" href="#analytika">Analytické grafy</a>
+        </div>
+      </aside>
+      <div class="lab-content">
+        <div class="lab-heading">
+          <h1 id="labTitle">Aktuální počasí</h1>
+          <button type="button" onclick="manualRefresh()">Obnovit data</button>
+        </div>
+        <div class="lab-toolbar" id="labStationControl">
+          <label for="labStation">Meteostanice <select id="labStation" onchange="switchStation(Number(this.value))"></select></label>
+        </div>
+        <p class="lab-status" id="labStatus" role="status"></p>
+        <section id="labVariantA" aria-labelledby="labWeatherStation">
+          <div class="lab-hero" id="labHero">
+            <h2 id="labWeatherStation">Meteostanice</h2>
+            <div class="lab-hero-value"><span id="labHeroTemp">–</span><small> °C</small></div>
+            <p class="lab-caption" id="labWeatherTime"></p>
+            <dl class="lab-hero-metrics">
+              <div><dt>Vlhkost</dt><dd id="labHeroHum">–</dd></div>
+              <div><dt>Tlak</dt><dd id="labHeroPressure">–</dd></div>
+              <div><dt>Rosný bod</dt><dd id="labHeroDew">–</dd></div>
+            </dl>
+          </div>
+          <details class="lab-more"><summary>Další veličiny</summary><dl id="labWeatherMetrics" class="lab-metrics"></dl></details>
+        </section>
+        <section id="labVariantB" class="lab-graph" aria-labelledby="labGraphTitle" hidden>
+          <article class="lab-card">
+            <h2 id="labGraphTitle">Vývoj měření</h2>
+            <div class="lab-graph-controls">
+              <label for="labMetric">Veličina <select id="labMetric" onchange="designLab.chartChoice()"></select></label>
+              <div class="lab-toggle" role="group" aria-label="Období">
+                <button type="button" data-lab-days="1" onclick="designLab.setPeriod(1)" aria-pressed="true">24 h</button>
+                <button type="button" data-lab-days="7" onclick="designLab.setPeriod(7)" aria-pressed="false">7 dní</button>
+                <button type="button" data-lab-days="30" onclick="designLab.setPeriod(30)" aria-pressed="false">30 dní</button>
+              </div>
+            </div>
+            <dl class="lab-figures">
+              <div><dt>Minimum</dt><dd><span id="labSeriesMin">–</span><span class="lab-stat-time" id="labSeriesMinTime"></span></dd></div>
+              <div><dt>Průměr</dt><dd id="labSeriesAvg">–</dd></div>
+              <div><dt>Maximum</dt><dd><span id="labSeriesMax">–</span><span class="lab-stat-time" id="labSeriesMaxTime"></span></dd></div>
+            </dl>
+            <div class="lab-plot" id="labPlot" hidden><canvas id="labCanvas" role="img" aria-label="Časový graf měření" aria-describedby="labSeriesStatus"></canvas></div>
+            <p class="lab-series-status" id="labSeriesStatus" role="status"></p>
+            <p class="lab-series-range" id="labSeriesRange" hidden></p>
+          </article>
+          <h3 style="margin-top:.9rem">Poslední měření</h3>
+          <dl id="labGraphMetrics" class="lab-metrics"></dl>
+        </section>
+        <section id="labVariantC" class="lab-bento" aria-labelledby="labStationsTitle" hidden>
+          <article class="lab-card lab-stations"><h2 id="labStationsTitle">Meteostanice</h2><div id="labStationCards"></div></article>
+          <article class="lab-card lab-current">
+            <h3 id="labBentoStation">Meteostanice</h3>
+            <div><strong id="labBentoTemp">–</strong> °C</div>
+            <p class="lab-subtitle" id="labBentoTime"></p>
+          </article>
+          <dl id="labBentoMetrics" class="lab-metrics"></dl>
+        </section>
       </div>
     </main>
   </div><!-- /page-wrapper -->
@@ -7842,14 +7909,34 @@
         step();
       }
 
+      function toggleMenu() {
+        const toggle = el("labNavToggle");
+        toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+      }
+      function closeMenu(restoreFocus = true) {
+        const toggle = el("labNavToggle");
+        if (toggle.getAttribute("aria-expanded") !== "true") return;
+        toggle.setAttribute("aria-expanded", "false");
+        if (restoreFocus && toggle.getClientRects().length) toggle.focus({ preventScroll: true });
+      }
       function choose(next) {
-        if (!["a","b","c"].includes(next) || next === variant) return;
+        if (!["a","b","c"].includes(next)) return;
+        closeMenu();
+        if (next === variant) return;
         cleanup();
         variant = next;
         el("page-lab").dataset.variant = next;
         for (const key of ["a","b","c"]) el("labVariant" + key.toUpperCase()).hidden = key !== next;
         el("labStationControl").hidden = next === "c";
-        document.querySelectorAll("[data-lab-choice]").forEach(button => button.setAttribute("aria-pressed",String(button.dataset.labChoice === next)));
+        document.querySelectorAll("[data-lab-choice]").forEach(button => {
+          const selected = button.dataset.labChoice === next;
+          button.setAttribute("aria-pressed",String(selected));
+          if (selected) {
+            const title = button.textContent.trim();
+            setNodeText(el("labTitle"), title);
+            setNodeText(el("labNavCurrent"), title);
+          }
+        });
         render();
       }
       function setPeriod(next) {
@@ -7868,7 +7955,8 @@
         el("labTheme").setAttribute("aria-pressed",String(dark));
         if (variant === "b") renderSeries(true);
       }
-      return { render, renderStations, choose, setPeriod, toggleTheme, leave:cleanup,
+      return { render, renderStations, choose, setPeriod, toggleTheme, toggleMenu, closeMenu,
+        leave: () => { cleanup(); closeMenu(false); },
         chartChoice:renderSeries, chartReady:() => { if (currentPage === "lab" && variant === "b") renderSeries(true); } };
     })();
 

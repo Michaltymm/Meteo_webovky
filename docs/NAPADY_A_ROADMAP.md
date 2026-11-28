@@ -2920,3 +2920,7 @@ Ve v0.27.0 dává varianta A základní veličiny přímo pod teplotu. Další �
 jsou v rozbalovací části. B uvádí časy krajních platných hodnot a obou
 extrémů z úplného výřezu. Při shodné hodnotě ukazuje nejnovější výskyt.
 C uvádí u každé stanice čas záznamu vedle aktuálně dostupné teploty.
+
+Ve v0.28.0 má Design Lab samostatnou levou navigaci a výchozí světlý
+bílo-modrý motiv. Užší obrazovky používají rozbalovací nabídku pro stejná
+tlačítka a odkazy. Tmavý motiv je dostupný v nabídce.

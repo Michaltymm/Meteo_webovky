@@ -44,6 +44,7 @@ současnými konfiguracemi. Fyzický iPhone, živá oprávnění služeb a ESP
 zůstávají neověřené. Vydání v0.25.0 je na `codex-dev`. [GitHub Actions #92](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46082490820)
 
 ## QUICK CONTEXT
+- v0.28.0 doplňuje levou lištu v Design Labu, světlou bílo-modrou paletu a kompaktní rozbalovací nabídku do 820 px. Výběr pohledu i Escape zavírají nabídku a vrací fokus na její tlačítko.
 - v0.27.0 z `f836715` nasadily [GitHub Actions #94](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46162990429). Produkční větev byla ověřena na `2405c5d`.
 - v0.27.0 zpřehledňuje dočasný Design Lab. A zvýrazňuje vlhkost, tlak a rosný bod a skrývá ostatní veličiny pod rozbalení. B přidává skutečné časy extrémů a rozsah platné historie před vzorkováním grafu. C uvádí čas záznamu každé stanice pro srovnání různě čerstvých teplot.
 - V offline Chromiu se při šířce 390 px výška celé stránky varianty A s výchozím rozložením snížila z 1 306 na 900 px. Ověřeny všechny tři stanice, šířky 320–1440 px, oba motivy, původní Moderní přehled a 518 testů Node. Nové testovací snímky jsou v `/workspace/validation/design-lab-refined/`.

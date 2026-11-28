@@ -64,6 +64,27 @@ async def main():
         await page.wait_for_load_state('networkidle')
         lab = page.locator('#page-lab')
         assert await lab.is_visible() and await page.locator('#page-main').is_hidden()
+        assert await lab.get_attribute('data-theme') == 'light'
+        assert await page.locator('#headerStationName').evaluate('node=>getComputedStyle(node).color') == 'rgb(23, 41, 67)'
+        sidebar, content = await page.locator('.lab-sidebar').bounding_box(), await page.locator('.lab-content').bounding_box()
+        assert sidebar['x'] + sidebar['width'] <= content['x']
+        assert await page.locator('#labNavToggle').is_hidden()
+
+        menu = page.locator('#labNavToggle')
+
+        async def show_menu():
+            if await menu.is_visible() and await menu.get_attribute('aria-expanded') == 'false':
+                await menu.tap()
+
+        async def choose_variant(variant):
+            await show_menu()
+            choice = page.locator(f'[data-lab-choice="{variant}"]')
+            title = await choice.inner_text()
+            await choice.click()
+            assert await choice.get_attribute('aria-pressed') == 'true'
+            assert await page.locator('#labTitle').inner_text() == title.strip()
+            assert await menu.get_attribute('aria-expanded') == 'false'
+
         assert await page.locator('#labHeroTemp').inner_text() == '19,4'
         assert await page.locator('#labHeroHum').inner_text() == '63,0 %'
         assert '1 015,3 hPa' in await page.locator('#labHeroPressure').inner_text()
@@ -74,11 +95,11 @@ async def main():
         assert await page.locator('#labWeatherMetrics dd').count() == 7
         await page.locator('#labVariantA summary').tap()
         before = len(requests)
-        await page.locator('[data-lab-choice="c"]').click()
+        await choose_variant('c')
         assert await page.locator('#labBentoTemp').inner_text() == '19,4'
         assert await page.locator('#labStationCards button').count() == 3
         assert (await page.locator('#labStationCards .lab-station-meta').nth(1).inner_text()).endswith('11:55')
-        await page.locator('[data-lab-choice="b"]').click()
+        await choose_variant('b')
         await page.locator('#labPlot').wait_for(state='visible')
         assert '49 platných' in await page.locator('#labSeriesStatus').inner_text()
         assert '19,4 °C' in await page.locator('#labSeriesMax').inner_text()
@@ -92,7 +113,7 @@ async def main():
         await page.locator('#labMetric').select_option('voltage')
         assert await page.locator('#labSeriesMax').inner_text() == '4,12 V'
 
-        await page.locator('[data-lab-choice="c"]').click()
+        await choose_variant('c')
         for station, expected in [(1,'22,4'),(2,'25,4'),(0,'19,4')]:
             await page.locator('#labStationCards button').nth(station).tap()
             await page.wait_for_function('(i)=>activeIdx===i && store.rows.length===400', arg=station)
@@ -100,18 +121,23 @@ async def main():
             assert await page.locator('#labStationCards button').nth(station).get_attribute('aria-current') == 'true'
             voltage_tile = page.locator('#labBentoMetrics > div').filter(has_text='Napětí baterie')
             assert (await voltage_tile.locator('dd').inner_text()).startswith(['4,12','0,00','–'][station])
-        await page.locator('[data-lab-choice="b"]').click()
+        await choose_variant('b')
         await page.locator('#labMetric').select_option('temp')
         await page.locator('[data-lab-days="7"]').click()
         await page.wait_for_function('!el("labPlot").hidden && el("labSeriesStatus").textContent.includes("337 platných")')
 
         shots = []
-        for width,height,theme in [(1440,1000,'dark'), (390,840,'light')]:
+        await page.locator('#labTheme').click()
+        assert await lab.get_attribute('data-theme') == 'dark'
+        await page.locator('#labTheme').click()
+        assert await lab.get_attribute('data-theme') == 'light'
+        for width,height,theme in [(1440,1000,'light'), (390,840,'light')]:
             await page.set_viewport_size({'width':width,'height':height})
             if await lab.get_attribute('data-theme') != theme:
+                await show_menu()
                 await page.locator('#labTheme').click()
             for variant in 'abc':
-                await page.locator(f'[data-lab-choice="{variant}"]').click()
+                await choose_variant(variant)
                 assert await lab.get_attribute('data-variant') == variant
                 for other in 'abc':
                     assert (await page.locator('#labVariant'+other.upper()).is_visible()) == (variant == other)
@@ -122,14 +148,23 @@ async def main():
                 await page.screenshot(path=str(args.output / shot), full_page=True, animations='disabled')
                 shots.append(shot)
 
+        await menu.press('Enter')
+        assert await menu.get_attribute('aria-expanded') == 'true'
+        assert await page.locator('#labSidebarPanel').is_visible()
+        await page.screenshot(path=str(args.output / 'design-lab-menu-390-light.png'), full_page=False)
+        shots.append('design-lab-menu-390-light.png')
+        await page.locator('[data-lab-choice="a"]').press('Escape')
+        assert await page.locator('#labSidebarPanel').is_hidden()
+        assert await menu.evaluate('node=>document.activeElement===node')
+
         for width in (320,768):
             await page.set_viewport_size({'width':width,'height':844})
             for variant in 'abc':
-                await page.locator(f'[data-lab-choice="{variant}"]').click()
+                await choose_variant(variant)
                 await page.wait_for_timeout(180)
                 outside = await page.evaluate('''()=>[...document.querySelectorAll("#page-lab *")].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className).slice(0,10)''')
                 assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (variant,width,outside)
-        await page.locator('[data-lab-choice="b"]').click()
+        await choose_variant('b')
         assert await page.evaluate('!!Chart.getChart(el("labCanvas"))')
         await page.locator('[data-page="modern2"]').click()
         assert await page.locator('#page-modern2').is_visible()
