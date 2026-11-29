@@ -9,18 +9,27 @@ const PUBLIC_FILES = [
   'config_praha_okno.json',
   'config_stanice3.json'
 ];
+const CONCEPT_ASSETS = ['lab-concepts.js', 'lab-concepts.css'];
+
+function readRegularFile(source, name) {
+  const file = path.join(source, name);
+  if (!fs.lstatSync(file).isFile()) {
+    throw new Error(`Expected a regular public file: ${file}`);
+  }
+  return fs.readFileSync(file);
+}
 
 function buildPages(production, development, output) {
   // Read and validate both versions before creating any output. A missing development
   // branch or asset must fail the build instead of replacing it with production.
   const files = [];
   for (const [source, prefix] of [[production, ''], [development, 'dev']]) {
+    const index = readRegularFile(source, 'index.html');
     for (const name of PUBLIC_FILES) {
-      const file = path.join(source, name);
-      if (!fs.lstatSync(file).isFile()) {
-        throw new Error(`Expected a regular public file: ${file}`);
-      }
-      files.push([path.join(prefix, name), fs.readFileSync(file)]);
+      files.push([path.join(prefix, name), name === 'index.html' ? index : readRegularFile(source, name)]);
+    }
+    if (index.includes('id="labVariantX"')) {
+      for (const name of CONCEPT_ASSETS) files.push([path.join(prefix, name), readRegularFile(source, name)]);
     }
   }
 

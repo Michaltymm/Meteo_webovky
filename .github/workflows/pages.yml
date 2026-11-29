@@ -5,6 +5,8 @@ on:
     branches: [main, codex-dev]
     paths:
       - index.html
+      - lab-concepts.js
+      - lab-concepts.css
       - config*.json
       - scripts/build-pages.js
       - tests/**
@@ -14,6 +16,8 @@ on:
     branches: [main]
     paths:
       - index.html
+      - lab-concepts.js
+      - lab-concepts.css
       - config*.json
       - scripts/build-pages.js
       - tests/**

@@ -12,6 +12,7 @@ async def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--chartjs', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--concepts', action='store_true')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     html = Path('index.html').read_bytes()
@@ -20,7 +21,7 @@ async def main():
     configs = {name: json.loads(Path(name).read_text(encoding='utf-8-sig')) for name in config_names}
     sheets = {config['sheetId']: index for index, config in enumerate(configs.values())}
     now = datetime.fromisoformat('2026-11-28T12:00:00+01:00')
-    requests, errors = [], []
+    requests, errors, concept_assets = [], [], []
     csv = []
     for station in range(3):
         lines = ['Datum,Cas,Teplota,Tlak,Vlhkost,Prirustek,Dest,Nadrz,Napeti']
@@ -42,6 +43,11 @@ async def main():
             url = urlparse(route.request.url)
             if url.hostname == 'meteo.test' and url.path == '/dev/':
                 return await route.fulfill(body=html, content_type='text/html')
+            if url.hostname == 'meteo.test' and url.path in ('/dev/lab-concepts.js', '/dev/lab-concepts.css'):
+                file = Path(url.path).name
+                concept_assets.append(file)
+                kind = 'application/javascript' if file.endswith('.js') else 'text/css'
+                return await route.fulfill(path=file, content_type=kind)
             if 'chart.js' in url.path:
                 return await route.fulfill(body=chart, content_type='application/javascript',
                                            headers={'Access-Control-Allow-Origin':'*'})
@@ -171,8 +177,100 @@ async def main():
         assert await page.evaluate('!Chart.getChart(el("labCanvas"))')
         await page.go_back()
         assert await lab.is_visible()
+        assert concept_assets == []
+        concept_data = None
+        if args.concepts:
+            await page.set_viewport_size({'width':1440,'height':1000})
+            await page.wait_for_load_state('networkidle')
+            before_concepts = len(requests)
+            await choose_variant('x')
+            pick = page.locator('#cxLayout')
+            scene = page.locator('[data-cx-scene]')
+            await pick.wait_for(state='visible')
+            await scene.locator('canvas').first.wait_for(state='visible')
+            assert '#design-lab-koncepty' in page.url
+            layouts = await pick.locator('option').evaluate_all('nodes=>nodes.map(n=>n.value)')
+            assert layouts == ['sky','health','workbench','mosaic','protocol','folio','timeline','dispatch','signal','hybrid']
+            assert sorted(concept_assets) == ['lab-concepts.css','lab-concepts.js']
+            assert len(requests) == before_concepts
+            assert '49 záznamů' in await page.locator('#labConceptStatus').inner_text()
+            assert '19,4' in await scene.locator('.cx-hero-value').inner_text()
+            inspector = scene.locator('input[type="range"]').first
+            before_inspect = await scene.locator('output').first.inner_text()
+            await inspector.press('Home')
+            assert await scene.locator('output').first.inner_text() != before_inspect
+            await pick.select_option('health')
+            await scene.locator('[data-cx-metric="voltage"]').click()
+            assert await page.locator('#cxMetric').input_value() == 'voltage'
+            await page.locator('#cxMetric').select_option('temp')
+            await pick.select_option('protocol')
+            assert await scene.locator('.cx-raw tbody tr').count() == 16
+            await pick.select_option('timeline')
+            await scene.locator('.cx-timeline-events summary').first.click()
+            assert await scene.locator('.cx-timeline-events details[open] p').is_visible()
+            assert len(requests) == before_concepts
+
+            await pick.select_option('dispatch')
+            for station, expected in [(1,'0,00'),(2,'–'),(0,'4,12')]:
+                await scene.locator(f'[data-cx-station="{station}"]').click()
+                await page.wait_for_function('(i)=>activeIdx===i && store.rows.length===400',arg=station)
+                assert await scene.locator(f'[data-cx-station="{station}"]').get_attribute('aria-pressed') == 'true'
+                tile = scene.locator('.cx-station').nth(station)
+                assert expected in await tile.locator('dd').last.inner_text()
+            await page.wait_for_load_state('networkidle')
+            await pick.select_option('hybrid')
+            assert '48 platných' in await scene.locator('.cx-hybrid-compare section').last.inner_text()
+            before_full = len(requests)
+            await page.locator('#cxPeriod').select_option('30')
+            await page.wait_for_function('store.fullLoaded && el("labConceptStatus").textContent.includes("672 záznamů")')
+            assert requests[before_full:] == [[0,672]], requests[before_full:]
+            assert '0 platných' in await scene.locator('.cx-hybrid-compare section').last.inner_text()
+            await page.locator('#cxPeriod').select_option('7')
+            assert '337 záznamů' in await page.locator('#labConceptStatus').inner_text()
+
+            concept_shots, costs = [], {name:[] for name in layouts}
+            before_shots = len(requests)
+            for width, height, theme in [(1440,1000,'light'), (768,960,'light'), (390,840,'dark'), (320,800,'light')]:
+                await page.set_viewport_size({'width':width,'height':height})
+                if await lab.get_attribute('data-theme') != theme:
+                    await show_menu()
+                    await page.locator('#labTheme').click()
+                    if await menu.is_visible():
+                        await menu.tap()
+                for name in layouts:
+                    elapsed = await pick.evaluate('''(select,id)=>{
+                        const start=performance.now(); select.value=id;
+                        select.dispatchEvent(new Event('change',{bubbles:true}));
+                        return performance.now()-start;
+                    }''',name)
+                    costs[name].append(round(elapsed,2))
+                    assert await scene.get_attribute('data-layout') == name
+                    assert await scene.locator('canvas').first.is_visible()
+                    await page.evaluate('scrollTo(0,0)')
+                    assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (name,width)
+                    if width in (1440,390):
+                        shot = f'concept-{name}-{width}-{theme}.png'
+                        await page.screenshot(path=str(args.output / shot), full_page=True, animations='disabled')
+                        concept_shots.append(shot)
+            assert len(requests) == before_shots
+            assert len(concept_assets) == 2
+            await choose_variant('a')
+            assert await scene.locator('canvas').count() == 0
+            await page.go_back()
+            await pick.wait_for(state='visible')
+            assert await scene.locator('canvas').first.is_visible()
+            await page.reload()
+            await page.wait_for_function('store.rows.length===400 && document.querySelector("[data-cx-scene] canvas")')
+            assert await lab.get_attribute('data-variant') == 'x'
+            await page.evaluate('resetStationStore()')
+            assert '0 záznamů' in await page.locator('#labConceptStatus').inner_text()
+            for name in layouts:
+                await pick.select_option(name)
+                assert await scene.is_visible()
+                assert await scene.locator('canvas').count() == 0
+            concept_data = {'screenshots':concept_shots,'layoutSwitchMs':costs,'widths':[320,390,768,1440]}
         assert not errors, errors
-        (args.output / 'browser.json').write_text(json.dumps({'screenshots':shots,'requests':requests,'pageErrors':errors},indent=2)+'\n')
+        (args.output / 'browser.json').write_text(json.dumps({'screenshots':shots,'concepts':concept_data,'requests':requests,'pageErrors':errors},indent=2)+'\n')
         await browser.close()
 
 if __name__ == '__main__':

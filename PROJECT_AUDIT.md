@@ -44,6 +44,7 @@ současnými konfiguracemi. Fyzický iPhone, živá oprávnění služeb a ESP
 zůstávají neověřené. Vydání v0.25.0 je na `codex-dev`. [GitHub Actions #92](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46082490820)
 
 ## QUICK CONTEXT
+- v0.29.0 přidává deset živých konceptů Design Labu. Využívají původní historii a načítají se až při otevření galerie. Agregace včetně srovnání období čte všechny platné hodnoty, grafy používají omezený počet originálních bodů. [Hodnocení a testování](docs/DESIGN_LAB_KONCEPTY.md)
 - v0.28.0 z `a1986ca` nasadily [GitHub Actions #95](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46191165071). Prošlo 518 testů a dvě kontroly v Chromiu včetně rozbalení nabídky, ovládání klávesnicí a přepínání motivu. Snímky s ukázkovými daty jsou v `/workspace/validation/design-lab-sidebar/`.
 - v0.28.0 doplňuje levou lištu v Design Labu, světlou bílo-modrou paletu a kompaktní rozbalovací nabídku do 820 px. Výběr pohledu i Escape zavírají nabídku a vrací fokus na její tlačítko.
 - v0.27.0 z `f836715` nasadily [GitHub Actions #94](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46162990429). Produkční větev byla ověřena na `2405c5d`.

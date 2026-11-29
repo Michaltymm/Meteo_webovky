@@ -2924,3 +2924,6 @@ C uvádí u každé stanice čas záznamu vedle aktuálně dostupné teploty.
 Ve v0.28.0 má Design Lab samostatnou levou navigaci a výchozí světlý
 bílo-modrý motiv. Užší obrazovky používají rozbalovací nabídku pro stejná
 tlačítka a odkazy. Tmavý motiv je dostupný v nabídce.
+
+v0.29.0 zpřístupňuje v Design Labu deset dalších funkčních rozložení nad
+společnými měřeními a obdobími. [Hodnocení všech konceptů](DESIGN_LAB_KONCEPTY.md)

@@ -49,6 +49,20 @@ test('a missing development asset fails before creating a partial website', t =>
   assert.equal(fs.existsSync(output), false);
 });
 
+test('concept assets follow the HTML of their own branch and missing assets fail the build', t => {
+  const { production, development, output } = fixture(t);
+  fs.appendFileSync(path.join(development, 'index.html'), '<section id="labVariantX"></section>');
+  fs.writeFileSync(path.join(development, 'lab-concepts.js'), 'export {};');
+  assert.throws(() => buildPages(production, development, output), {code:'ENOENT'});
+  assert.equal(fs.existsSync(output), false);
+  fs.writeFileSync(path.join(development, 'lab-concepts.css'), '');
+  buildPages(production, development, output);
+  for (const name of ['lab-concepts.js','lab-concepts.css']) {
+    assert.ok(fs.existsSync(path.join(output, 'dev', name)));
+    assert.equal(fs.existsSync(path.join(output, name)), false);
+  }
+});
+
 test('rejects symlinks rather than publishing files outside the asset list', t => {
   const { production, development, output } = fixture(t);
   fs.unlinkSync(path.join(development, 'config.json'));

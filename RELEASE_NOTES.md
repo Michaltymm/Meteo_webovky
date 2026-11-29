@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.29.0
+
+- Design Lab má deset nových konceptů se společným výběrem stanice, období a veličiny. Přibyly například Meteo mozaika, Vědecký protokol, Dispečink stanic a srovnání dvou stejně dlouhých období.
+
 ## v0.28.0
 
 - Design Lab má levou navigaci a výchozí světlé rozhraní v bílé a jemně modré. Na telefonu se výběr pohledu otevírá rozbalovací nabídkou.
