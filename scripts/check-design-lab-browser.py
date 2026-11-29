@@ -29,8 +29,8 @@ async def main():
             dt = now - timedelta(minutes=30*i + 5*station)
             temp = 19.4 + station * 3 - (i % 48) / 8
             hum = 63 + i % 19
-            voltage = '4.12' if station == 0 else '0' if station == 1 else ''
-            lines.append(f'{dt:%d.%m.%Y},{dt:%H:%M:%S},{temp:.2f},1015.3,{hum},0,0,,{voltage}')
+            voltage = f'{4.12 - (i % 18) * .009:.3f}' if station == 0 else '0' if station == 1 else ''
+            lines.append(f'{dt:%d.%m.%Y},{dt:%H:%M:%S},{temp:.2f},1015.3,{hum},{0.4 if i % 11 == 3 else 0},0,,{voltage}')
         csv.append(lines)
 
     async with async_playwright() as playwright:
@@ -43,7 +43,7 @@ async def main():
             url = urlparse(route.request.url)
             if url.hostname == 'meteo.test' and url.path == '/dev/':
                 return await route.fulfill(body=html, content_type='text/html')
-            if url.hostname == 'meteo.test' and url.path in ('/dev/lab-concepts.js', '/dev/lab-concepts.css'):
+            if url.hostname == 'meteo.test' and url.path in ('/dev/lab-concepts.js', '/dev/lab-concepts.css', '/dev/lab-atlas.js'):
                 file = Path(url.path).name
                 concept_assets.append(file)
                 kind = 'application/javascript' if file.endswith('.js') else 'text/css'
@@ -187,11 +187,14 @@ async def main():
             pick = page.locator('#cxLayout')
             scene = page.locator('[data-cx-scene]')
             await pick.wait_for(state='visible')
+            await scene.locator('.at-almanac').wait_for(state='visible')
+            await pick.select_option('sky')
             await scene.locator('canvas').first.wait_for(state='visible')
             assert '#design-lab-koncepty' in page.url
             layouts = await pick.locator('option').evaluate_all('nodes=>nodes.map(n=>n.value)')
-            assert layouts == ['sky','health','workbench','mosaic','protocol','folio','timeline','dispatch','signal','hybrid']
-            assert sorted(concept_assets) == ['lab-concepts.css','lab-concepts.js']
+            atlas = ['almanac','clock','instruments','condensation','pairs','rainlog','coverage','bands','loupe','transect']
+            assert layouts == atlas + ['sky','health','workbench','mosaic','protocol','folio','timeline','dispatch','signal','hybrid']
+            assert sorted(concept_assets) == ['lab-atlas.js','lab-concepts.css','lab-concepts.js']
             assert len(requests) == before_concepts
             assert '49 záznamů' in await page.locator('#labConceptStatus').inner_text()
             assert '19,4' in await scene.locator('.cx-hero-value').inner_text()
@@ -228,6 +231,53 @@ async def main():
             await page.locator('#cxPeriod').select_option('7')
             assert '337 záznamů' in await page.locator('#labConceptStatus').inner_text()
 
+            await pick.select_option('almanac')
+            day = scene.locator('.at-day-index button').nth(1)
+            await day.click()
+            assert await day.get_attribute('aria-pressed') == 'true'
+            assert await scene.locator('.at-day-page .at-facts dd').last.inner_text() == '48'
+            await pick.select_option('clock')
+            await scene.locator('[data-at-select]').select_option('12')
+            assert '12' in await scene.locator('.at-clockface b').inner_text()
+            rect = await scene.locator('.at-clockface').bounding_box()
+            await page.touchscreen.tap(rect['x']+rect['width']*.9,rect['y']+rect['height']*.54)
+            assert await scene.locator('[data-at-select]').input_value() == '6'
+            await pick.select_option('instruments')
+            await scene.get_by_role('button',name='Tlak',exact=True).click()
+            assert await page.locator('#cxMetric').input_value() == 'pressure'
+            assert '1 015,3' in await scene.locator('.at-gauge strong').first.inner_text()
+            await page.locator('#cxMetric').select_option('temp')
+            await pick.select_option('condensation')
+            assert '7,2' in await scene.locator('.at-figure').inner_text()
+            await pick.select_option('pairs')
+            await scene.locator('[data-at-select]').select_option('0')
+            dot = await scene.locator('.at-scatter i').nth(3).bounding_box()
+            await page.touchscreen.tap(dot['x']+dot['width']/2,dot['y']+dot['height']/2)
+            assert await scene.locator('[data-at-select]').input_value() != '0'
+            assert await scene.locator('.at-scatter i.selected').count() == 1
+            assert '337 párů' in await scene.locator('.at-note').first.inner_text()
+            await pick.select_option('rainlog')
+            assert await scene.locator('.at-figure').inner_text() == '31'
+            await pick.select_option('coverage')
+            assert await scene.locator('.at-valid-row').count() == 7
+            await scene.get_by_role('button', name='Hladina nádrže').click()
+            assert await scene.locator('.at-facts dd').last.inner_text() == '337'
+            await page.locator('#cxMetric').select_option('temp')
+            await pick.select_option('bands')
+            assert sum(int(n) for n in await scene.locator('.at-bin b').all_text_contents()) == 337
+            await pick.select_option('loupe')
+            await scene.locator('.at-filmstrip button').nth(1).click()
+            assert '11:30' in await scene.locator('.at-receipt h4').inner_text()
+            await pick.select_option('transect')
+            await scene.locator('[data-cx-station="2"]').click()
+            await page.wait_for_function('activeIdx===2 && store.rows.length===400')
+            await pick.select_option('pairs')
+            assert 'Chybí vzorek' in await scene.locator('.at-empty').inner_text()
+            await page.locator('#labStation').select_option('0')
+            await page.wait_for_function('activeIdx===0 && store.rows.length>0')
+            await scene.locator('.at-scatter').wait_for()
+            await page.wait_for_load_state('networkidle')
+
             concept_shots, costs = [], {name:[] for name in layouts}
             before_shots = len(requests)
             for width, height, theme in [(1440,1000,'light'), (768,960,'light'), (390,840,'dark'), (320,800,'light')]:
@@ -245,7 +295,14 @@ async def main():
                     }''',name)
                     costs[name].append(round(elapsed,2))
                     assert await scene.get_attribute('data-layout') == name
-                    assert await scene.locator('canvas').first.is_visible()
+                    if name in atlas:
+                        assert await scene.locator('.at-surface').is_visible(), (name,width)
+                        history = scene.locator('.at-history')
+                        await history.locator('summary').click()
+                        assert await history.locator('canvas').is_visible()
+                        await history.locator('summary').click()
+                    else:
+                        assert await scene.locator('canvas').first.is_visible()
                     await page.evaluate('scrollTo(0,0)')
                     assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (name,width)
                     if width in (1440,390):
@@ -253,14 +310,14 @@ async def main():
                         await page.screenshot(path=str(args.output / shot), full_page=True, animations='disabled')
                         concept_shots.append(shot)
             assert len(requests) == before_shots
-            assert len(concept_assets) == 2
+            assert len(concept_assets) == 3
             await choose_variant('a')
             assert await scene.locator('canvas').count() == 0
             await page.go_back()
             await pick.wait_for(state='visible')
             assert await scene.locator('canvas').first.is_visible()
             await page.reload()
-            await page.wait_for_function('store.rows.length===400 && document.querySelector("[data-cx-scene] canvas")')
+            await page.wait_for_function('store.rows.length===400 && document.querySelector(".at-almanac")')
             assert await lab.get_attribute('data-variant') == 'x'
             await page.evaluate('resetStationStore()')
             assert '0 záznamů' in await page.locator('#labConceptStatus').inner_text()

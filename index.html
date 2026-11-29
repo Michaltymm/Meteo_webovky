@@ -2470,8 +2470,8 @@
   <header>
     <span class="site-title" style="min-width:140px">🌤 Meteostanice
       <a id="appVersion" class="app-version"
-        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0290"
-        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.29.0</a>
+        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0300"
+        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.30.0</a>
     </span>
     <span id="headerStationName"
       style="position:absolute;left:50%;transform:translateX(-50%);font-size:1.35rem;font-weight:700;color:#fff;letter-spacing:.02em;pointer-events:none;white-space:nowrap;max-width:60%">–</span>
@@ -3638,7 +3638,7 @@
             <button type="button" data-lab-choice="a" onclick="designLab.choose('a')" aria-controls="labVariantA" aria-pressed="true"><span class="lab-nav-icon" data-icon="weather" aria-hidden="true"></span>Aktuální počasí</button>
             <button type="button" data-lab-choice="b" onclick="designLab.choose('b')" aria-controls="labVariantB" aria-pressed="false"><span class="lab-nav-icon" data-icon="chart" aria-hidden="true"></span>Historie a grafy</button>
             <button type="button" data-lab-choice="c" onclick="designLab.choose('c')" aria-controls="labVariantC" aria-pressed="false"><span class="lab-nav-icon" data-icon="stations" aria-hidden="true"></span>Stanice v kostce</button>
-            <button type="button" data-lab-choice="x" onclick="designLab.choose('x')" aria-controls="labVariantX" aria-pressed="false"><span class="lab-nav-icon" data-icon="stations" aria-hidden="true"></span>10 nových konceptů</button>
+            <button type="button" data-lab-choice="x" onclick="designLab.choose('x')" aria-controls="labVariantX" aria-pressed="false"><span class="lab-nav-icon" data-icon="stations" aria-hidden="true"></span>Galerie konceptů</button>
           </nav>
           <div class="lab-nav-group lab-nav-secondary">
             <button type="button" onclick="showAppPage('main');el('dashboardTab-hist').click()"><span class="lab-nav-icon" data-icon="history" aria-hidden="true"></span>Tabulka měření</button>
@@ -3701,13 +3701,13 @@
           </article>
           <dl id="labBentoMetrics" class="lab-metrics"></dl>
         </section>
-        <section id="labVariantX" aria-label="Srovnání konceptů" hidden>
+        <section id="labVariantX" data-collection="atlas" aria-label="Srovnání konceptů" hidden>
           <div id="labConceptControls" class="cx-controls" hidden>
             <label for="cxLayout">Koncept<select id="cxLayout"></select></label>
             <label for="cxPeriod">Období<select id="cxPeriod">
               <option value="1">Posledních 24 h</option><option value="7">Posledních 7 dní</option><option value="30">Posledních 30 dní</option>
             </select></label>
-            <label for="cxMetric">Veličina<select id="cxMetric"></select></label>
+            <label for="cxMetric"><span id="cxMetricLabel">Veličina</span><select id="cxMetric"></select></label>
           </div>
           <p id="labConceptStatus" class="cx-status" data-cx-status role="status">Načítám koncepty…</p>
           <button id="labConceptRetry" type="button" onclick="designLab.render()" hidden>Zkusit načíst znovu</button>

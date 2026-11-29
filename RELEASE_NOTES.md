@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.30.0
+
+- V Design Labu otevři Galerii konceptů. Nový Atlas měření přidává deset pohledů včetně denního almanachu, hodinového ciferníku, blízkosti rosy a porovnání napětí s teplotou. Při přepnutí mezi oběma kolekcemi si galerie pamatuje stanici, období a veličinu.
+
 ## v0.29.0
 
 - Design Lab má deset nových konceptů se společným výběrem stanice, období a veličiny. Přibyly například Meteo mozaika, Vědecký protokol, Dispečink stanic a srovnání dvou stejně dlouhých období.

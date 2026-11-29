@@ -2927,3 +2927,5 @@ tlačítka a odkazy. Tmavý motiv je dostupný v nabídce.
 
 v0.29.0 zpřístupňuje v Design Labu deset dalších funkčních rozložení nad
 společnými měřeními a obdobími. [Hodnocení všech konceptů](DESIGN_LAB_KONCEPTY.md)
+
+v0.30.0 dokončuje druhou kolekci **Atlas měření**. Deset návrhů zahrnuje denní a hodinový profil, kvalitu záznamů, párové měření baterie a další pohledy. Obě kolekce jsou dostupné v galerii. Další rozhodnutí je výběr designu uživatelem. [Porovnání, snímky a výsledky](DESIGN_LAB_KONCEPTY.md#atlas-měření--v0300)

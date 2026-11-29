@@ -1,5 +1,7 @@
 // Design Lab concepts share the existing station store. The render samples never
 // feed the statistics or the source record table.
+import { atlasLayouts, atlasRow, atlasValue, atlasView, makeAtlas } from './lab-atlas.js';
+
 const DAY = 86400000;
 const BUCKETS = 72;
 const layouts = [
@@ -63,7 +65,7 @@ function pushBucket(buckets, slot, value, time, row) {
   if (!bucket.high || value > bucket.high.value) setPoint(bucket,'high',value,time,row);
 }
 
-export function* measureConcepts(rows, fields, days, sorted) {
+export function* measureConcepts(rows, fields, days, sorted, withAtlas = false) {
   const endTime = readTime(rows[0]);
   const span = DAY * days;
   const startTime = endTime - span;
@@ -72,6 +74,7 @@ export function* measureConcepts(rows, fields, days, sorted) {
     active:emptyStats(), previous:emptyStats(), buckets:new Array(BUCKETS), points:[],
   }]));
   const model = { startTime, endTime, previousStart, measured, recent:[], recordCount:0, previousCount:0 };
+  if (withAtlas) model.atlas = makeAtlas(fields);
   if (!Number.isFinite(endTime)) return model;
 
   for (let index = 0; index < rows.length; index++) {
@@ -82,12 +85,22 @@ export function* measureConcepts(rows, fields, days, sorted) {
     const current = time >= startTime;
     if (current) {
       model.recordCount++;
-      if (model.recent.length < 16) model.recent.push(row);
+      if (sorted) {
+        if (model.recent.length < 16) model.recent.push(row);
+      } else if (model.recent.length < 16 || time > readTime(model.recent.at(-1))) {
+        const next = model.recent.findIndex(other=>readTime(other)<time);
+        model.recent.splice(next<0 ? model.recent.length : next,0,row);
+        if (model.recent.length>16) model.recent.pop();
+      }
     } else model.previousCount++;
     const slot = Math.min(BUCKETS - 1, Math.floor((time - startTime) / span * BUCKETS));
+    const group = withAtlas && current ? atlasRow(model.atlas,row,time,slot) : null;
     for (const field of fields) {
       const value = field.read(row), series = measured[field.key];
-      if (Number.isFinite(value)) addValue(current ? series.active : series.previous, value, time, row);
+      if (Number.isFinite(value)) {
+        addValue(current ? series.active : series.previous, value, time, row);
+        if (group) atlasValue(group,field.key,value);
+      }
       if (current) pushBucket(series.buckets, slot, value, time, row);
     }
   }
@@ -189,12 +202,19 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
   const metrics = root.querySelector('#cxMetric');
   const period = root.querySelector('#cxPeriod');
   const plots = new Map();
-  let layout = layouts[0][0], key = 'temp', days = 1;
+  const atlasIds = new Set(atlasLayouts.map(([id])=>id));
+  let layout = atlasLayouts[0][0], key = 'temp', days = 1, selection = '';
   let model = null, pending = null, active = false, source = null, current = null;
   let snapshotKey = '', sourceLength = -1, firstRow = null, frame = 0, loading = false;
   let generation = 0;
 
-  picks.replaceChildren(...layouts.map(([id,label]) => new Option(label,id)));
+  const group = (title,choices) => {
+    const element = document.createElement('optgroup');
+    element.label = title;
+    element.append(...choices.map(([id,label]) => new Option(label,id)));
+    return element;
+  };
+  picks.replaceChildren(group('Nové · Atlas měření',atlasLayouts),group('První kolekce',layouts));
   metrics.replaceChildren(...fields.map(field => new Option(field.name + (field.compute ? ' · výpočet' : ''),field.key)));
 
   const getField = target => byKey.get(target);
@@ -423,15 +443,23 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
     const previousFocus = scene.contains(document.activeElement) ? document.activeElement.dataset : null;
     clearPlots();
     scene.dataset.layout = layout;
-    scene.innerHTML = renderers[layout]();
+    root.querySelector('#cxMetricLabel').textContent = ['pairs','rainlog','condensation'].includes(layout) ? 'Veličina v historii' : 'Veličina';
+    const openDetails = Array.from(scene.querySelectorAll(':scope > details'),d=>d.open);
+    const isAtlas = atlasIds.has(layout);
+    scene.innerHTML = isAtlas ? atlasView(layout,{ model,current,fields,field:getField(key),getField,latest,stats,
+      metricText,metricValue,number,timeTag,dateText,escapeText,plot,statsStrip,listDetails,selection }) : renderers[layout]();
+    if (isAtlas) scene.querySelectorAll(':scope > details').forEach((d,i)=>{ d.open = !!openDetails[i]; });
     layoutCharts();
     if (previousFocus?.cxStation) scene.querySelector(`[data-cx-station="${previousFocus.cxStation}"]`)?.focus({preventScroll:true});
     if (previousFocus?.cxMetric && byKey.has(previousFocus.cxMetric)) {
       scene.querySelector(`[data-cx-metric="${previousFocus.cxMetric}"]`)?.focus({preventScroll:true});
     }
+    if (previousFocus && 'atSelect' in previousFocus) scene.querySelector('[data-at-select]')?.focus({preventScroll:true});
+    if (previousFocus?.atChoice) scene.querySelector(`[data-at-choice="${previousFocus.atChoice}"]`)?.focus({preventScroll:true});
     const scope = current.full ? 'Celý dostupný export' : current.canLoad ? 'Dostupná část historie' : 'Záznamy této relace';
     const rainNote = key === 'rain' || key === 'rainInc' ? ' · Úhrn vyžaduje ověření srážkoměru' : '';
-    status.textContent = `${number(model.recordCount,0)} záznamů ve výřezu · ${scope}${rainNote}`;
+    const stamp = isAtlas && Number.isFinite(model.endTime) ? ' · Poslední záznam '+dateText(model.endTime) : '';
+    status.textContent = `${number(model.recordCount,0)} záznamů ve výřezu · ${scope}${stamp}${rainNote}`;
     const button = scene.querySelector('[data-cx-full]');
     if (button) button.disabled = loading || !current.canLoad;
   }
@@ -459,7 +487,7 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
     const sameSource = source === fresh.rows && sourceLength === fresh.rows.length && firstRow === fresh.rows[0];
     current = fresh;
     if (sameSource && model) {
-      if (signature !== snapshotKey && (layout === 'dispatch' || fresh.full !== previousFull)) renderScene();
+      if (signature !== snapshotKey && (layout === 'dispatch' || layout === 'transect' || fresh.full !== previousFull)) renderScene();
     } else if (!sameSource || !pending) {
       if (frame) cancelAnimationFrame(frame);
       source = fresh.rows;
@@ -469,7 +497,7 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
       clearPlots();
       scene.textContent = '';
       status.textContent = 'Připravuji měření…';
-      pending = measureConcepts(source,fields,days,fresh.sorted);
+      pending = measureConcepts(source,fields,days,fresh.sorted,atlasIds.has(layout));
       pump();
     }
     snapshotKey = signature;
@@ -495,9 +523,11 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
   }
 
   picks.addEventListener('change',()=>{
-    if (!layouts.some(([id])=>id===picks.value)) return;
+    if (!atlasIds.has(picks.value) && !Object.hasOwn(renderers,picks.value)) return;
     layout = picks.value;
-    renderScene();
+    selection = '';
+    if (atlasIds.has(layout) && !model?.atlas) { source = null; update(); }
+    else renderScene();
   });
   metrics.addEventListener('change',()=>{
     if (!byKey.has(metrics.value)) return;
@@ -514,9 +544,37 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
     const newest = readTime(current.rows[0]);
     if (next>1 && !current.full && (!Number.isFinite(oldest) || newest-oldest < next*DAY)) requestHistory();
   });
+  scene.addEventListener('change',event=>{
+    if (!event.target.matches('[data-at-select]')) return;
+    selection = event.target.value;
+    renderScene();
+  });
   scene.addEventListener('click',event=>{
+    const dial = event.target.closest('[data-at-clock]');
+    const scatter = event.target.closest('[data-at-scatter]');
+    if (dial || scatter) {
+      const rect = (dial || scatter).getBoundingClientRect();
+      const x = event.clientX-rect.left, y = event.clientY-rect.top;
+      if (dial) {
+        const angle = Math.atan2(x-rect.width/2,rect.height/2-y);
+        selection = String(Math.floor((angle+2*Math.PI)%(2*Math.PI)*24/(2*Math.PI)));
+      } else {
+        const points = Array.from(scatter.children);
+        const distance = node=>Math.hypot(x-parseFloat(node.style.left)*rect.width/100,
+          y-(100-parseFloat(node.style.bottom))*rect.height/100);
+        const closest = points.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+        selection = String(points.indexOf(closest));
+      }
+      renderScene();
+      return;
+    }
     const control = event.target.closest('button');
     if (!control) return;
+    if (control.hasAttribute('data-at-choice')) {
+      selection = control.dataset.atChoice;
+      renderScene();
+      return;
+    }
     const next = control.dataset.cxMetric;
     if (byKey.has(next)) {
       key = next;

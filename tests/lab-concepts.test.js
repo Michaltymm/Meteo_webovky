@@ -58,3 +58,31 @@ test('mixed transport continues past out-of-order rows and empty sensors stay em
   assert.equal(snapshot.measured.voltage.active.count,0);
   assert.deepEqual((await model([])).recent,[]);
 });
+
+test('atlas groups original samples by local day/hour, excludes prior window and preserves zero and missing sensors', async () => {
+  const {measureConcepts} = await import('../lab-concepts.js');
+  const metrics = ['temp','voltage','rainInc'].map(key=>({key,read:r=>r[key]}));
+  const rows = [[0,10,0,0],[60000,0,4,0.3],[120000,-5,null,null],[DAY,30,4.1,1],[DAY+1,0,3,5]]
+    .map(([offset,temp,voltage,rainInc])=>({...row(offset,temp,voltage),rainInc}));
+  const work=measureConcepts(rows,metrics,1,true,true);
+  let step;
+  do { step=work.next(); } while (!step.done);
+  const {atlas}=step.value;
+  assert.deepEqual(atlas.bands.temp,[0,1,1,1,0,1]);
+  assert.equal(atlas.pairCount,3);
+  assert.equal(atlas.pairs.filter(Boolean).length,2);
+  assert.equal(atlas.pairs.at(-1).y,0);
+  assert.equal(Array.from(atlas.days.values()).reduce((n,d)=>n+d.wet,0),2);
+  assert.equal(atlas.slots.reduce((n,s)=>n+(s.valid.voltage||0),0),3);
+  const atHour=atlas.hours[rows[0].ts.getHours()].temp;
+  const originals=rows.slice(0,4).filter(r=>r.ts.getHours()===rows[0].ts.getHours());
+  assert.equal(atHour.sum,originals.reduce((n,r)=>n+r.temp,0));
+  assert.equal(atHour.count,originals.length);
+  assert.equal(atlas.slots[0].rows,1);
+});
+
+test('the measuring loupe takes the most recent originals from a mixed source', async () => {
+  const rows=Array.from({length:25},(_,i)=>row(i*1000,i,4));
+  const snapshot=await model([rows[0],...rows.slice(1).reverse()],1,false);
+  assert.deepEqual(snapshot.recent,rows.slice(0,16));
+});

@@ -29,7 +29,8 @@ function buildPages(production, development, output) {
       files.push([path.join(prefix, name), name === 'index.html' ? index : readRegularFile(source, name)]);
     }
     if (index.includes('id="labVariantX"')) {
-      for (const name of CONCEPT_ASSETS) files.push([path.join(prefix, name), readRegularFile(source, name)]);
+      const assets = index.includes('data-collection="atlas"') ? [...CONCEPT_ASSETS,'lab-atlas.js'] : CONCEPT_ASSETS;
+      for (const name of assets) files.push([path.join(prefix, name), readRegularFile(source, name)]);
     }
   }
 

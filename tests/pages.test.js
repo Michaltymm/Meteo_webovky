@@ -79,3 +79,16 @@ test('never merges a new build into a directory containing stale artifacts', t =
   assert.equal(fs.readFileSync(path.join(output, 'old-secret.txt'), 'utf8'), 'existing content');
   assert.equal(fs.existsSync(path.join(output, 'index.html')), false);
 });
+
+test('the atlas module is required only for versions using the second collection', t => {
+  const {production,development,output} = fixture(t);
+  for (const folder of [production,development]) {
+    fs.appendFileSync(path.join(folder,'index.html'), '<section id="labVariantX" '+(folder===development?'data-collection="atlas"':'')+'></section>');
+    for (const name of ['lab-concepts.js','lab-concepts.css']) fs.writeFileSync(path.join(folder,name),'');
+  }
+  assert.throws(()=>buildPages(production,development,output),{code:'ENOENT'});
+  fs.writeFileSync(path.join(development,'lab-atlas.js'),'export {};');
+  buildPages(production,development,output);
+  assert.ok(fs.existsSync(path.join(output,'dev','lab-atlas.js')));
+  assert.equal(fs.existsSync(path.join(output,'lab-atlas.js')),false);
+});
