@@ -4,6 +4,8 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.async_api import async_playwright
+
+from browser_navigation import navigate_page
 async def main():
  parser=argparse.ArgumentParser();parser.add_argument('--chartjs',required=True);parser.add_argument('--paho',required=True);parser.add_argument('--output',required=True);args=parser.parse_args()
  output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
@@ -50,7 +52,7 @@ async def main():
   await page.evaluate('globalThis.sameRows=store.rows;globalThis.sameCfg=CFG')
   await page.locator('.simple-more').click();await page.wait_for_function('currentPage==="modern"')
   assert await page.locator('#curTemp').inner_text()=='23.7'
-  await page.locator('[data-page="modern2"]').click();await page.wait_for_function('currentPage==="modern2"')
+  await navigate_page(page, 'modern2');await page.wait_for_function('currentPage==="modern2"')
   await page.go_back();await page.wait_for_function('currentPage==="modern"')
   await page.go_forward();await page.wait_for_function('currentPage==="modern2"')
   assert len(requests)==before;assert await page.evaluate('store.rows===sameRows&&CFG===sameCfg')
@@ -61,7 +63,8 @@ async def main():
    for theme in ['darkblue','dark','light']:
     await page.evaluate('(t)=>setTheme(t)',theme);await page.wait_for_timeout(100)
     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,height,theme)
-    boxes=await page.locator('.page-link').evaluate_all('(links)=>links.map(a=>{const r=a.getBoundingClientRect();return {width:r.width,height:r.height}})')
+    controls = page.locator('#pageNavigationToggle' if width < 768 else '.page-link')
+    boxes=await controls.evaluate_all('(links)=>links.map(a=>{const r=a.getBoundingClientRect();return {width:r.width,height:r.height}})')
     assert all(b['width']>=44 and b['height']>=44 for b in boxes),(width,boxes)
     assert await page.locator('#simpleStation').evaluate('(s)=>s.getBoundingClientRect().height>=44&&parseFloat(getComputedStyle(s).fontSize)>=16')
     layouts.append([width,height,theme])

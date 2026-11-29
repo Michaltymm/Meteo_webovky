@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 from playwright.async_api import async_playwright
 
+from browser_navigation import navigate_page
+
 async def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--html',default='index.html');parser.add_argument('--baseline',action='store_true')
@@ -33,7 +35,7 @@ async def main():
         await page.route('**/*',route);await page.goto('http://meteo.test/dev/')
         await page.wait_for_function('store.rows.length===1');await page.wait_for_load_state('networkidle')
         for view in ['main','modern','analytics']:
-            await page.locator(f'[data-page="{view}"]').click()
+            await navigate_page(page, view)
             for theme in ['darkblue','light']:
                 await page.evaluate('(t)=>setTheme(t)',theme)
                 for width,height in [(320,740),(375,812),(390,844),(430,932),(540,900),(650,900),(767,900),(667,375),(767,430),(1024,900),(1440,900)]:
@@ -64,7 +66,7 @@ async def main():
                     layouts.append({'view':view,'theme':theme,'width':width,'height':height,'boxes':boxes})
         if not args.baseline:
             await page.set_viewport_size({'width':375,'height':812})
-            await page.locator('[data-page="main"]').click()
+            await navigate_page(page, 'main')
             for index in [1,2,0]:
                 await page.locator('.nav-pills>.dd-wrap:first-child .pill').tap()
                 await page.locator(f'#ddStation .dd-item:nth-of-type({index+2})').tap()

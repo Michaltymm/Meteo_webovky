@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 
+from browser_navigation import navigate_page
+
 async def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--chartjs',required=True);parser.add_argument('--paho',required=True);parser.add_argument('--output',required=True)
@@ -86,10 +88,10 @@ async def main():
         checks.append('three configs: two offscreen full commits coalesce, stats stay current, one reveal from latest data, exact original chart, V/0/null')
         await page.evaluate('fetchSheets(true)')
         before=await page.evaluate('draws.length')
-        await page.locator('[data-page="analytics"]').click()
+        await navigate_page(page, 'analytics')
         await page.evaluate('refreshTab("now")')
         assert await page.evaluate('(n)=>draws.length===n && tabDirtyState.now',before)
-        await page.locator('[data-page="modern"]').click()
+        await navigate_page(page, 'modern')
         await page.evaluate('scrollTo(0,0)');await page.wait_for_timeout(150)
         assert await page.evaluate('(n)=>draws.length===n && tabDirtyState.now',before)
         await page.locator('#chart24h').scroll_into_view_if_needed();await page.wait_for_function('!tabDirtyState.now')
@@ -182,7 +184,7 @@ async def main():
         }''')
         await page.mouse.click(legend['x'],legend['y'])
         assert await page.evaluate('!chart24.isDatasetVisible(1)')
-        await page.locator('[data-page="main"]').click();await page.locator('#chart24h').scroll_into_view_if_needed()
+        await navigate_page(page, 'main');await page.locator('#chart24h').scroll_into_view_if_needed()
         assert await page.evaluate('!chart24.isDatasetVisible(1) && chart24.options.scales.x.type==="linear"')
         await page.evaluate('chart24.setDatasetVisibility(1,true);chart24.update("none")')
         await page.evaluate('setTheme("darkblue")')

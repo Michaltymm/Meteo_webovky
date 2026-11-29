@@ -5,7 +5,7 @@ const { app } = require('./helpers/app');
 function ready({ realRefresh = false } = {}) {
   const a = app({ realRefresh });
   a.run(`
-    globalThis.pageLinks=['main','analytics','modern'].map(page=>({dataset:{page},attributes:{},
+    globalThis.pageLinks=['main','analytics','modern'].map(page=>({dataset:{page},textContent:page,attributes:{},
       setAttribute(key,value){this.attributes[key]=value},removeAttribute(key){delete this.attributes[key]}}));
     globalThis.selectedTab={dataset:{tab:'now'}};
     document.querySelector=selector=>selector==='.tab-btn.active'?selectedTab:null;
@@ -50,8 +50,10 @@ test('page URLs support direct selection and history without duplicate entries o
   assert.equal(a.run('builds'), 1);
   assert.equal(a.run('JSON.stringify(visits)'), '["#analytika"]');
   assert.equal(a.run('appPageFromHash()'), 'analytics');
+  assert.equal(a.nodes.get('pageNavigationCurrent').textContent, 'analytics');
   a.run('location.hash="#prehled";showAppPage(appPageFromHash(),{updateHistory:false})');
   assert.equal(a.run('analyticsActive()'), false);
+  assert.equal(a.nodes.get('pageNavigationCurrent').textContent, 'main');
   assert.equal(a.run('visits.length'), 1);
   a.run('location.hash="#analytika";showAppPage(appPageFromHash(),{updateHistory:false});showAppPage(appPageFromHash(),{updateHistory:false})');
   assert.equal(a.run('builds'), 2);

@@ -44,6 +44,7 @@ současnými konfiguracemi. Fyzický iPhone, živá oprávnění služeb a ESP
 zůstávají neověřené. Vydání v0.25.0 je na `codex-dev`. [GitHub Actions #92](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46082490820)
 
 ## QUICK CONTEXT
+- v0.30.1 sbaluje pět hlavních stránek do mobilní roletky (METEO-010). Lišta má do 767 px výšku 52 px místo 104 px. Roletka zobrazuje aktuální stránku, reaguje na návrat v historii a zavírá se po výběru, dotyku mimo ni nebo stisku Escape.
 - v0.30.0 přidává do galerie Atlas měření s deseti specializovanými pohledy nad původními daty. Ověřeno 525 testů Node a obě kolekce v Chromiu při 320–1440 px. Integrita denních souhrnů, párování vzorků, chybějící hodnoty a oddělení souborů obou verzí mají regresní testy. [Návrhy, snímky a omezení](docs/DESIGN_LAB_KONCEPTY.md#atlas-měření--v0300)
 - v0.29.0 z `0858bcb` nasadily [GitHub Actions #96](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46291416518). Prošlo 522 testů Node a offline Chromium se 20 snímky konceptů při ověření šířek 320–1440 px a obou motivů. Produkční větev je na `2405c5d`. Snímky jsou v `/workspace/validation/design-lab-concepts/`.
 - v0.29.0 přidává deset živých konceptů Design Labu. Využívají původní historii a načítají se až při otevření galerie. Agregace včetně srovnání období čte všechny platné hodnoty, grafy používají omezený počet originálních bodů. [Hodnocení a testování](docs/DESIGN_LAB_KONCEPTY.md)

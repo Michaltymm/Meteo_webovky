@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 
+from browser_navigation import navigate_page
+
 
 async def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -58,7 +60,7 @@ async def main():
         await page.evaluate('()=>{fetchSheets(true)}');await page.wait_for_timeout(50)
         assert len(requests)==count
         # Navigation remains usable; parsing intentionally survives view changes.
-        await page.locator('[data-page="modern"]').click()
+        await navigate_page(page, 'modern')
         assert await page.evaluate('store.rows===quickRows && heldCSV!==null')
         await page.evaluate('pauseCSV=false')
         await page.wait_for_function('heldRows!==null')

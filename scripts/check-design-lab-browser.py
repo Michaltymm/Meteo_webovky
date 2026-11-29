@@ -75,6 +75,10 @@ async def main():
         sidebar, content = await page.locator('.lab-sidebar').bounding_box(), await page.locator('.lab-content').bounding_box()
         assert sidebar['x'] + sidebar['width'] <= content['x']
         assert await page.locator('#labNavToggle').is_hidden()
+        page_menu = page.locator('#pageNavigationToggle')
+        page_links = page.locator('.page-link')
+        assert await page_menu.is_hidden() and len(await page_links.all()) == 5
+        assert all([await link.is_visible() for link in await page_links.all()])
 
         menu = page.locator('#labNavToggle')
 
@@ -163,8 +167,26 @@ async def main():
         assert await page.locator('#labSidebarPanel').is_hidden()
         assert await menu.evaluate('node=>document.activeElement===node')
 
+        assert await page_menu.inner_text() == 'Design Lab'
+        assert await page_links.first.is_hidden()
+        assert (await page.locator('#pageNavigation').bounding_box())['height'] == 52
+        await page_menu.press('Enter')
+        assert await page_menu.get_attribute('aria-expanded') == 'true'
+        assert all([await link.is_visible() for link in await page_links.all()])
+        assert (await page.locator('#pageNavigation').bounding_box())['height'] == 52
+        await page.screenshot(path=str(args.output / 'main-navigation-open-390.png'))
+        await page_links.first.press('Escape')
+        assert await page_links.first.is_hidden()
+        assert await page_menu.evaluate('node=>document.activeElement===node')
+        await page_menu.tap()
+        await page.locator('.site-title').tap(position={'x':8,'y':5})
+        assert await page_links.first.is_hidden()
+        await page.screenshot(path=str(args.output / 'main-navigation-closed-390.png'))
+
         for width in (320,768):
             await page.set_viewport_size({'width':width,'height':844})
+            assert await page_menu.is_visible() == (width < 768)
+            assert await page_links.first.is_visible() == (width >= 768)
             for variant in 'abc':
                 await choose_variant(variant)
                 await page.wait_for_timeout(180)
@@ -172,11 +194,20 @@ async def main():
                 assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (variant,width,outside)
         await choose_variant('b')
         assert await page.evaluate('!!Chart.getChart(el("labCanvas"))')
-        await page.locator('[data-page="modern2"]').click()
+        await page.set_viewport_size({'width':390,'height':844})
+        await page_menu.tap()
+        await page.locator('.page-link[data-page="modern2"]').press('Enter')
         assert await page.locator('#page-modern2').is_visible()
+        assert await page_menu.inner_text() == 'Moderní přehled 2'
+        assert await page_links.first.is_hidden()
+        assert await page_menu.evaluate('node=>document.activeElement===node')
         assert await page.evaluate('!Chart.getChart(el("labCanvas"))')
         await page.go_back()
         assert await lab.is_visible()
+        assert await page_menu.inner_text() == 'Design Lab'
+        await page.go_forward()
+        assert await page_menu.inner_text() == 'Moderní přehled 2'
+        await page.go_back()
         assert concept_assets == []
         concept_data = None
         if args.concepts:
@@ -319,6 +350,7 @@ async def main():
             await page.reload()
             await page.wait_for_function('store.rows.length===400 && document.querySelector(".at-almanac")')
             assert await lab.get_attribute('data-variant') == 'x'
+            assert await page_menu.inner_text() == 'Design Lab'
             await page.evaluate('resetStationStore()')
             assert '0 záznamů' in await page.locator('#labConceptStatus').inner_text()
             for name in layouts:

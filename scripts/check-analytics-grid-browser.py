@@ -298,8 +298,12 @@ async def main():
                 await page.evaluate('(t)=>setTheme(t)',theme)
                 await page.wait_for_timeout(100)
                 assert not await page.evaluate('document.documentElement.scrollWidth>innerWidth')
-                assert await page.locator('.page-link[data-page="main"]').is_visible()
-                assert await page.locator('.page-link[data-page="analytics"]').is_visible()
+                toggle = page.locator('#pageNavigationToggle')
+                assert await toggle.is_visible() == (width < 768)
+                assert await page.locator('.page-link[data-page="main"]').is_visible() == (width >= 768)
+                assert await page.locator('.page-link[data-page="analytics"]').is_visible() == (width >= 768)
+                if width < 768:
+                    assert 'Analytické grafy' in await toggle.inner_text()
                 actual_columns = await page.locator('#anaCard0').evaluate('e=>getComputedStyle(e.parentElement).gridTemplateColumns.split(" ").length')
                 assert actual_columns == columns, (width,actual_columns,columns)
                 if width in [1440,390] and theme == 'darkblue':

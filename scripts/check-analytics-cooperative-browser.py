@@ -12,6 +12,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from playwright.async_api import async_playwright
 
+from browser_navigation import navigate_page
+
 
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -85,7 +87,7 @@ async def main():
           };
           seedLargeHistory();
         }''')
-        await page.locator('[data-page="analytics"]').click()
+        await navigate_page(page, 'analytics')
         await page.wait_for_function('analyticsState.model!==null')  # Default seven-day selection is small.
 
         async def start_paused():
@@ -130,14 +132,14 @@ async def main():
         checks.append('invalid custom dates cancel pending computation')
 
         await start_paused()
-        await page.locator('[data-page="main"]').click()
+        await navigate_page(page, 'main')
         await page.evaluate('realModelRun(staleModel)')
         assert await page.evaluate('analyticsState.job===null && analyticsState.model===null && analyticsCharts.size===0')
         assert await page.evaluate('Object.keys(Chart.instances).length') == baseline_charts
         checks.append('navigation cancels, destroys charts and rejects late computation')
 
         # Original configs and CSV loader still handle each real station index.
-        await page.locator('[data-page="analytics"]').click()
+        await navigate_page(page, 'analytics')
         await page.wait_for_function('analyticsState.job!==null && heldModel===analyticsState.job')
         await page.evaluate('globalThis.staleModel=analyticsState.job')
         await page.select_option('#anaStation', '1')
@@ -153,10 +155,10 @@ async def main():
         assert await page.evaluate('CFG.name') == configs[0]['name']
         checks.append('station switch cancels old work; original three Sheets configs retain zero/missing voltage')
 
-        await page.locator('[data-page="main"]').click()
+        await navigate_page(page, 'main')
         await page.evaluate('seedLargeHistory();pauseModel=false')
         count_before = len(requests)
-        await page.locator('[data-page="analytics"]').click()
+        await navigate_page(page, 'analytics')
         await page.wait_for_function('analyticsState.model!==null && analyticsState.job===null')
         assert len(requests) == count_before
         assert await page.evaluate('''analyticsState.model.source===largeOriginal &&
@@ -338,12 +340,12 @@ async def main():
           delete readyModel.comparison;delete readyModel.comparisonSignature;analyticsDrawCard(7)}''')
         await page.wait_for_function('heldComparison===analyticsState.comparisonJob && heldComparison!==null')
         await page.evaluate('globalThis.exitComparison=analyticsState.comparisonJob')
-        await page.locator('[data-page="main"]').click()
+        await navigate_page(page, 'main')
         await page.evaluate('realComparisonRun(exitComparison)')
         assert await page.evaluate('analyticsState.comparisonJob===null && !readyModel.comparison')
         checks.append('100k comparison: only card7 busy, other graphs usable, no partial result/request, cache replacement rejects stale work, PNG after completion, two themes/widths, navigation cancels')
 
-        await page.locator('[data-page="main"]').click()
+        await navigate_page(page, 'main')
         assert await page.evaluate('analyticsCharts.size===0 && analyticsState.job===null && analyticsState.model===null')
         assert await page.evaluate('Object.keys(Chart.instances).length') == baseline_charts
         assert not errors, errors

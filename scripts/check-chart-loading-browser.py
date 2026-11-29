@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 from playwright.async_api import async_playwright
 
+from browser_navigation import navigate_page
+
 
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -63,11 +65,11 @@ async def main():
             await page.select_option('#simpleStation', '1')
             await page.wait_for_function('el("simpleTemp").textContent==="21.0" && activeIdx===1')
             if scenario == 'analytics':
-                await page.locator('[data-page="analytics"]').click()
+                await navigate_page(page, 'analytics')
                 await page.locator('#anaCard0').scroll_into_view_if_needed()
                 await page.wait_for_function('analyticsState.visible.has(0) && el("anaExport0").disabled')
             else:
-                await page.locator('[data-page="modern"]').click()
+                await navigate_page(page, 'modern')
                 await page.locator('.tab-btn[data-tab="explorer"]').click()
                 await page.wait_for_function('store.fullLoaded && !chartExplorer')
                 await page.select_option('#expMetric', 'temp')
@@ -90,10 +92,10 @@ async def main():
                 await page.locator('.tab-btn[data-tab="hist"]').click()
                 assert not await status.is_visible()
                 assert '21.0' in await page.locator('#histTableBody').inner_text()
-                await page.locator('[data-page="analytics"]').click()
+                await navigate_page(page, 'analytics')
                 await page.locator('#anaCard8').scroll_into_view_if_needed()
                 await page.wait_for_function('analyticsState.heat!==null && !chartLibraryReady()')
-                await page.locator('[data-page="modern2"]').click()
+                await navigate_page(page, 'modern2')
                 assert await page.locator('#simpleTemp').inner_text() == '21.0'
             assert requests == ['chart'] and not errors, (scenario, requests, errors)
             checks.append(scenario)

@@ -2929,3 +2929,10 @@ v0.29.0 zpřístupňuje v Design Labu deset dalších funkčních rozložení na
 společnými měřeními a obdobími. [Hodnocení všech konceptů](DESIGN_LAB_KONCEPTY.md)
 
 v0.30.0 dokončuje druhou kolekci **Atlas měření**. Deset návrhů zahrnuje denní a hodinový profil, kvalitu záznamů, párové měření baterie a další pohledy. Obě kolekce jsou dostupné v galerii. Další rozhodnutí je výběr designu uživatelem. [Porovnání, snímky a výsledky](DESIGN_LAB_KONCEPTY.md#atlas-měření--v0300)
+
+## METEO-010 — mobilní navigace, v0.30.1
+
+Na šířkách do 767 px je pět odkazů v jedné roletce. Otevření seznamu
+neposouvá obsah a po volbě roletka ukáže novou stránku. Výběr klávesnicí
+i Escape vracejí fokus na tlačítko. Přímé odkazy a historie prohlížeče
+aktualizují název aktivní stránky.

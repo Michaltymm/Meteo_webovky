@@ -11,6 +11,8 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
 
+from browser_navigation import navigate_page
+
 parser = argparse.ArgumentParser()
 parser.add_argument('--chartjs', required=True)
 parser.add_argument('--paho', required=True)
@@ -188,7 +190,7 @@ async def main():
         assert await page.locator('#curVoltage').inner_text() == '–'
         assert await page.evaluate('dataStatus.sheets.validation.sensors[6].empty===4')
         for view in ['main', 'modern', 'analytics']:
-            await page.locator(f'[data-page="{view}"]').click()
+            await navigate_page(page, view)
             if view == 'analytics':
                 # Charts intentionally initialize only when visible. At a narrow
                 # viewport an expanded diagnostic panel can put them below fold.
@@ -269,7 +271,7 @@ async def main():
         # SRI Paho file was loaded, but no broker/socket is contacted by this QA.
         future = False
         await page.evaluate('fetchSheets(true)')
-        await page.locator('[data-page="main"]').click()
+        await navigate_page(page, 'main')
         await page.wait_for_load_state('networkidle')
         await page.evaluate('loadMQTTLibrary()')
         await page.wait_for_function('mqttLibraryPhase === "ready"')
@@ -337,7 +339,7 @@ async def main():
         assert await page.locator('#mqttTransport').is_visible()
         assert 'Příjem:' in await page.locator('#dataStatusSummary').inner_text()
         for view in ['main', 'modern', 'analytics']:
-            await page.locator(f'[data-page="{view}"]').click()
+            await navigate_page(page, view)
             await page.wait_for_load_state('networkidle')
             for theme in ['darkblue', 'light']:
                 await page.evaluate('(theme)=>setTheme(theme)', theme)

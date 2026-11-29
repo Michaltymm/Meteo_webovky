@@ -7,6 +7,8 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
 
+from browser_navigation import navigate_page
+
 parser=argparse.ArgumentParser()
 parser.add_argument('--chartjs',required=True)
 parser.add_argument('--paho',required=True)
@@ -83,7 +85,7 @@ async def main():
         assert requests[before:]==[{'station':0,'quick':False}],requests[before:]
         await page.evaluate('globalThis.savedRows=store.rows;globalThis.savedChart=chart24')
         count=len(requests)
-        await page.locator('[data-page="modern"]').click()
+        await navigate_page(page, 'modern')
         assert await page.evaluate('currentPage==="modern" && store.rows===savedRows && chart24===savedChart')
         assert await page.locator('#modernIntro').is_visible()
         assert await page.locator('#tab-daily').is_visible()
@@ -113,9 +115,9 @@ async def main():
         await page.evaluate('setModernCardVisible("vpd",false)')
         assert await page.locator('#infoPopover').is_hidden()
         assert await page.locator('#modernCardCount').inner_text()=='3/7'
-        await page.locator('[data-page="main"]').click()
+        await navigate_page(page, 'main')
         assert await page.locator('.sensor-tile:visible').count()==7
-        await page.locator('[data-page="modern"]').click()
+        await navigate_page(page, 'modern')
         assert await page.locator('.sensor-tile:visible').count()==3
         assert len(requests)==count
         await page.reload()
@@ -162,7 +164,7 @@ async def main():
             ('main','darkblue',320,844),('main','light',667,375),
             ('modern','darkblue',667,375),('modern','light',320,844),
         ]:
-            await page.locator(f'[data-page="{view}"]').click()
+            await navigate_page(page, view)
             await page.set_viewport_size({'width':width,'height':height})
             await page.evaluate('(t)=>setTheme(t)',theme)
             await page.locator('#dashboardTab-now').focus()
@@ -227,12 +229,12 @@ async def main():
         await page.evaluate('''()=>{globalThis.savedRows=store.rows;globalThis.navigationFetches=[];
             const originalFetch=fetch;globalThis.fetch=(url,options)=>{navigationFetches.push({view:currentPage,url:String(url)});return originalFetch(url,options)};}''')
         count=len(requests)
-        await page.locator('[data-page="analytics"]').click()
+        await navigate_page(page, 'analytics')
         await page.wait_for_function('analyticsState.model!==null')
         assert await page.locator('#page-main').is_hidden()
         await page.wait_for_load_state('networkidle')
         assert not any(r['station']==0 for r in requests[count:]),requests[count:]
-        await page.locator('[data-page="modern"]').click()
+        await navigate_page(page, 'modern')
         assert await page.locator('#tab-hist').is_visible()
         assert await page.evaluate('analyticsCharts.size===0 && store.rows===savedRows')
         navigation=await page.evaluate('navigationFetches')

@@ -110,17 +110,13 @@
     /* Top-level pages share data and configuration, but have separate content. */
     .page-navigation { position:sticky; top:52px; z-index:99; height:52px; background:var(--bg3); border-bottom:1px solid var(--border); }
     .page-navigation-inner { max-width:1300px; height:100%; margin:auto; padding:4px 1rem; display:flex; gap:.5rem; }
+    .page-navigation-toggle { display:none; }
     .page-link { display:flex; align-items:center; justify-content:center; min-height:44px; padding:.4rem .9rem; border:1px solid var(--border); border-radius:6px; color:var(--text); text-decoration:none; font-size:.85rem; }
     .page-link[aria-current="page"] { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
     .page-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .app-page[hidden], #dashboardBars[hidden], #anaGrid[hidden] { display:none; }
     .app-page { min-width:0; }
     .analytics-heading { margin:0 0 .8rem; font-size:1.3rem; }
-    @media(max-width:480px) {
-      .page-navigation { top:48px; }
-      .page-navigation-inner { padding:4px .6rem; gap:.4rem; }
-      .page-link { flex:1; padding:.4rem .5rem; font-size:.8rem; }
-    }
 
     /* Analytical workspace: no chart instances until this page is visible. */
     .ana-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:.7rem; padding:.9rem; background:var(--bg2); border:1px solid var(--border); border-radius:8px; }
@@ -2126,7 +2122,6 @@
       body[data-view="modern"] .chart-wrapper,body[data-view="modern"] .chart-card { padding:.85rem; border-radius:16px; }
       body[data-view="modern"] .chart-canvas-wrap { height:280px; }
     }
-    @media(max-width:480px) { .page-link { font-size:.7rem; padding:.35rem .3rem; text-align:center; } }
 
     .modern-toolbar { display:flex; align-items:end; gap:.75rem; min-width:0; }
     .modern-card-picker { position:relative; flex-shrink:0; }
@@ -2202,11 +2197,28 @@
       .dd-menu { position:fixed; top:60px; right:12px; left:auto; width:min(360px,calc(100vw - 24px)); min-width:0!important; max-height:calc(100dvh - 136px); overflow-y:auto; overscroll-behavior:contain; border-radius:12px; }
       .dd-item, .theme-btn, .cfg-full-btn, #gearSource { min-height:44px; }
       .dd-item { white-space:normal; }
-      .page-navigation { top:56px; height:104px; }
+      .page-navigation { top:56px; padding:3px .65rem 4px; }
       #dashboardTabList .tab-btn { min-height:44px; }
-      #dashboardTabList, .tab-pane, #cfgDetails { scroll-margin-block-start:168px; }
-      .page-navigation-inner { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:5px .65rem; gap:.35rem; }
-      .page-link { min-width:0; padding:.3rem; font-size:.78rem; line-height:1.25; text-align:center; border-radius:10px; }
+      #dashboardTabList, .tab-pane, #cfgDetails { scroll-margin-block-start:116px; }
+      .page-navigation-toggle {
+        display:flex; align-items:center; justify-content:space-between; gap:.65rem;
+        width:100%; min-height:44px; padding:0 .8rem; font:inherit; font-size:.9rem;
+        color:var(--text); background:var(--bg2); border:1px solid var(--border); border-radius:10px; cursor:pointer;
+      }
+      .page-navigation-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+      .page-navigation-toggle::after {
+        content:""; flex:none; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid;
+        transform:translateY(-2px) rotate(45deg);
+      }
+      .page-navigation-toggle[aria-expanded="true"]::after { transform:translateY(2px) rotate(225deg); }
+      .page-navigation-toggle[aria-expanded="false"] + .page-navigation-inner { display:none; }
+      .page-navigation-inner {
+        position:absolute; top:100%; inset-inline:.65rem; height:auto; max-height:min(17rem, 50dvh);
+        display:grid; gap:.25rem; padding:.35rem; overflow-y:auto; overscroll-behavior:contain;
+        background:var(--bg2); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px #0003;
+      }
+      .page-link { justify-content:flex-start; min-width:0; padding:.4rem .7rem; border-radius:7px; }
+      .page-link:focus-visible { outline-offset:-3px; }
       .sticky-bars { position:relative; top:auto; }
       #dashboardBars>summary { display:list-item; min-height:44px; padding:.8rem 1rem; cursor:pointer; color:var(--text); font-size:.8rem; }
       .sun-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.15rem .5rem; padding:.35rem .65rem; font-size:.73rem; }
@@ -2367,8 +2379,6 @@
       .lab[data-variant="c"] .lab-toggle button[aria-pressed="true"] { background:var(--lab-chip); }
     }
     @media(max-width:767px) {
-      .page-navigation-inner { grid-template-columns:repeat(3,minmax(0,1fr)); }
-      .page-navigation-inner .page-link[data-page="lab"] { grid-column:span 2; }
       .lab-metrics,.lab-bento { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .lab .lab-toggle button { font-size:.82rem; }
       .lab-hero-value { font-size:clamp(3rem,14vw,4.4rem); }
@@ -2470,8 +2480,8 @@
   <header>
     <span class="site-title" style="min-width:140px">🌤 Meteostanice
       <a id="appVersion" class="app-version"
-        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0300"
-        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.30.0</a>
+        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0301"
+        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.30.1</a>
     </span>
     <span id="headerStationName"
       style="position:absolute;left:50%;transform:translateX(-50%);font-size:1.35rem;font-weight:700;color:#fff;letter-spacing:.02em;pointer-events:none;white-space:nowrap;max-width:60%">–</span>
@@ -2523,8 +2533,12 @@
     </div>
   </header>
 
-  <nav class="page-navigation" aria-label="Hlavní stránky">
-    <div class="page-navigation-inner">
+  <nav class="page-navigation" id="pageNavigation" aria-label="Hlavní stránky">
+    <button type="button" id="pageNavigationToggle" class="page-navigation-toggle"
+      aria-expanded="false" aria-controls="pageNavigationLinks">
+      <span id="pageNavigationCurrent">Hlavní přehled</span>
+    </button>
+    <div class="page-navigation-inner" id="pageNavigationLinks">
       <a class="page-link" href="#prehled" data-page="main" aria-current="page" aria-controls="page-main">Hlavní přehled</a>
       <a class="page-link" href="#moderni" data-page="modern" aria-controls="page-main">Moderní přehled</a>
       <a class="page-link" href="#moderni2" data-page="modern2" aria-controls="page-modern2">Moderní přehled 2</a>
@@ -8103,8 +8117,15 @@
       if (select.innerHTML !== options) select.innerHTML = options;
       select.value = String(activeIdx);
     }
+    function closePageNavigation(restoreFocus = false) {
+      const toggle = el("pageNavigationToggle");
+      if (toggle.getAttribute?.("aria-expanded") !== "true") return;
+      toggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus && toggle.getClientRects().length) toggle.focus({ preventScroll:true });
+    }
     function showAppPage(page, { updateHistory = true, scroll = true } = {}) {
       if (!["main", "modern", "modern2", "analytics", "lab"].includes(page)) return;
+      closePageNavigation(el("pageNavigationLinks").contains?.(document.activeElement));
       const changed = currentPage !== page;
       if (changed) closeInfoPopover();
       if (changed && currentPage === "analytics") analyticsStop();
@@ -8125,8 +8146,10 @@
       if (page === "modern2" || page === "lab") renderDataStatus();
       else renderMeasurementCadence();
       document.querySelectorAll(".page-link").forEach(link => {
-        if (link.dataset.page === page) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
+        if (link.dataset.page === page) {
+          link.setAttribute("aria-current", "page");
+          setNodeText(el("pageNavigationCurrent"), link.textContent.trim());
+        } else link.removeAttribute("aria-current");
       });
       const hash = page === "lab" ? designLab.conceptHash() : page === "analytics" ? "#analytika" : page === "modern2" ? "#moderni2" : page === "modern" ? "#moderni" : "#prehled";
       if (updateHistory && location.hash !== hash) window.history?.pushState(null, "", hash);
@@ -8146,6 +8169,16 @@
         if (tab) { refreshTab(tab); setTimeout(() => resizeChartsInTab(tab), 50); }
       }
     }
+    el("pageNavigationToggle").addEventListener("click", event => {
+      const toggle = event.currentTarget;
+      toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    });
+    el("pageNavigation").addEventListener("keydown", event => {
+      if (event.key === "Escape") closePageNavigation(true);
+    });
+    document.addEventListener("click", event => {
+      if (!el("pageNavigation").contains(event.target)) closePageNavigation();
+    });
     document.querySelectorAll(".page-link").forEach(link => link.addEventListener("click", event => {
       if (event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -9855,6 +9888,7 @@
     initCurrentChartVisibility();
     const mobileLayout = window.matchMedia("(max-width:767px)");
     const syncMobileLayout = () => {
+      closePageNavigation(mobileLayout.matches && el("pageNavigationLinks").contains(document.activeElement));
       el("dashboardBars").open = !mobileLayout.matches;
       for (const id of ["riseWrap", "sunWrap", "uvWrap", "moonWrap"]) el(id).classList.remove("popup-open");
     };
