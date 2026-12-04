@@ -140,6 +140,10 @@
   #labVariantX .cx-controls { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
   #labVariantX .cx-controls label:first-child { grid-column:1/-1; }
   #labVariantX .cx-controls select { width:100%; }
+  @media(max-width:460px) {
+    /* Native selected labels need room for text and the dropdown indicator. */
+    #labVariantX .cx-controls label { grid-column:1/-1; }
+  }
   #labVariantX :is(.cx-workbench,.cx-timeline-grid,.cx-dispatch-bottom,.cx-hybrid,.cx-folio-grid,.cx-sky-hero) { grid-template-columns:minmax(0,1fr); }
   #labVariantX .cx-work-summary .cx-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
   #labVariantX .cx-health-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }

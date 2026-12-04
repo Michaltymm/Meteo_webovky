@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.30.3
+
+- Na úzkém mobilním displeji se v galerii Design Lab zobrazí celý název vybraného období.
+
 ## v0.30.2
 
 - Galerie Design Lab po změně stanice automaticky dočte historii, pokud úvodní měření nepokrývají zvolených 7 nebo 30 dní.

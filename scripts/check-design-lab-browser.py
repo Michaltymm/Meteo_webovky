@@ -313,6 +313,19 @@ async def main():
             before_shots = len(requests)
             for width, height, theme in [(1440,1000,'light'), (768,960,'light'), (390,840,'dark'), (320,800,'light')]:
                 await page.set_viewport_size({'width':width,'height':height})
+                if width in (320,390):
+                    period_width = await page.locator('#cxPeriod').evaluate('''select=>{
+                        const measure = select.cloneNode(false);
+                        measure.removeAttribute('id');
+                        measure.append(...Array.from(select.options, option=>option.cloneNode(true)));
+                        Object.assign(measure.style,{position:'absolute', visibility:'hidden',
+                            width:'max-content', maxWidth:'none'});
+                        select.after(measure);
+                        const result = [select.getBoundingClientRect().width, measure.getBoundingClientRect().width];
+                        measure.remove();
+                        return result;
+                    }''')
+                    assert period_width[0] + 1 >= period_width[1], (width,period_width)
                 if await lab.get_attribute('data-theme') != theme:
                     await show_menu()
                     await page.locator('#labTheme').click()
