@@ -206,7 +206,7 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
   let layout = atlasLayouts[0][0], key = 'temp', days = 1, selection = '';
   let model = null, pending = null, active = false, source = null, current = null;
   let snapshotKey = '', sourceLength = -1, firstRow = null, frame = 0, loading = false;
-  let generation = 0;
+  let generation = 0, attemptedHistory = '';
 
   const group = (title,choices) => {
     const element = document.createElement('optgroup');
@@ -501,11 +501,18 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
       pump();
     }
     snapshotKey = signature;
+
+    // Recheck after a station's quick rows arrive, not just on a period change.
+    if (days > 1 && !fresh.full && fresh.canLoad && !loading && attemptedHistory !== `${fresh.active}:${days}`) {
+      const newest = readTime(fresh.rows[0]), oldest = readTime(fresh.rows.at(-1));
+      if (Number.isFinite(newest) && (!Number.isFinite(oldest) || newest-oldest < days*DAY)) requestHistory();
+    }
   }
 
   async function requestHistory() {
     if (!active || loading || !current?.canLoad) return;
     loading = true;
+    attemptedHistory = `${current.active}:${days}`;
     const id = generation, selected = current.active;
     const button = scene.querySelector('[data-cx-full]');
     if (button) button.disabled = true;
@@ -537,12 +544,10 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
   period.addEventListener('change',()=>{
     const next = Number(period.value);
     if (![1,7,30].includes(next)) return;
+    if (days !== next) attemptedHistory = '';
     days = next;
     source = null;
     update();
-    const oldest = readTime(current.rows.at(-1));
-    const newest = readTime(current.rows[0]);
-    if (next>1 && !current.full && (!Number.isFinite(oldest) || newest-oldest < next*DAY)) requestHistory();
   });
   scene.addEventListener('change',event=>{
     if (!event.target.matches('[data-at-select]')) return;

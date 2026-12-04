@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.30.2
+
+- Galerie Design Lab po změně stanice automaticky dočte historii, pokud úvodní měření nepokrývají zvolených 7 nebo 30 dní.
+
 ## v0.30.1
 
 - Pět hlavních stránek je na telefonu v jedné roletce. Ve sbaleném stavu ukazuje název aktuální stránky a zabírá jeden řádek.

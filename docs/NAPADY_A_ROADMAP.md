@@ -2936,3 +2936,19 @@ Na šířkách do 767 px je pět odkazů v jedné roletce. Otevření seznamu
 neposouvá obsah a po volbě roletka ukáže novou stránku. Výběr klávesnicí
 i Escape vracejí fokus na tlačítko. Přímé odkazy a historie prohlížeče
 aktualizují název aktivní stránky.
+
+## METEO-085 — načtení delší historie v galerii Design Lab
+
+Na vývojovém webu v0.30.1 bylo v galerii u Mšených lázní po rychlé
+volbě týdenního období vidět jen 400 záznamů i po ustálení. Přepnutí
+z 24 hodin na 7 dní po načtení stanice spustilo plný export a výřez
+ukázal 2 010 záznamů. Limit 400 patří úvodnímu načtení, ne databázi.
+
+Kandidát ověřuje pokrytí i po příchodu úvodních dat, nejen při změně
+volby období. Cílené testy pokrývají změnu stanice, volbu období ještě
+před příjmem dat, zachování rychlé cesty pro 24 hodin a ochranu proti
+smyčce při neúplném exportu. Cílená regrese i celá sada 529 testů Node
+prošly. Chromium při 390 a 1440 px na testovacích datech potvrdilo
+jediný plný požadavek na stanici po úvodním načtení, zachované týdenní
+období a rychlou 24hodinovou cestu. Oprava je připravená pro v0.30.2;
+živé nasazení se ověřuje samostatně.
