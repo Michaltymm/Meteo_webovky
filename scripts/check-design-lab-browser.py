@@ -124,6 +124,7 @@ async def main():
         assert requests[before:] == [[0,672]], requests[before:]
         await page.locator('#labMetric').select_option('voltage')
         assert await page.locator('#labSeriesMax').inner_text() == '4,12 V'
+        await page.locator('[data-lab-days="1"]').click()
 
         await choose_variant('c')
         for station, expected in [(1,'22,4'),(2,'25,4'),(0,'19,4')]:
@@ -133,6 +134,16 @@ async def main():
             assert await page.locator('#labStationCards button').nth(station).get_attribute('aria-current') == 'true'
             voltage_tile = page.locator('#labBentoMetrics > div').filter(has_text='Napětí baterie')
             assert (await voltage_tile.locator('dd').inner_text()).startswith(['4,12','0,00','–'][station])
+            if station == 2:
+                await choose_variant('b')
+                await page.locator('#labMetric').select_option('voltage')
+                await page.wait_for_function('el("labSeriesStatus").textContent.startsWith("Pro vybrané období")')
+                assert 'částečná historie' in await page.locator('#labSeriesStatus').inner_text()
+                assert await page.locator('#labPlot').is_hidden()
+                assert await page.locator('#labSeriesRange').is_hidden()
+                await page.locator('#labMetric').select_option('temp')
+                await page.wait_for_function('!el("labPlot").hidden && el("labSeriesStatus").textContent.includes("částečná historie")')
+                await choose_variant('c')
         await choose_variant('b')
         await page.locator('#labMetric').select_option('temp')
         await page.locator('[data-lab-days="7"]').click()
@@ -263,6 +274,11 @@ async def main():
             assert '0 platných' in await scene.locator('.cx-hybrid-compare section').last.inner_text()
             await page.locator('#cxPeriod').select_option('7')
             assert '337 záznamů' in await page.locator('#labConceptStatus').inner_text()
+            range_caption = await page.evaluate("""end=>{
+                const fmt = new Intl.DateTimeFormat('cs-CZ',{dateStyle:'short',timeStyle:'short'});
+                return 'Období do posledního měření: '+fmt.format(end-7*86400000)+' – '+fmt.format(end);
+            }""", now.timestamp()*1000)
+            assert range_caption in await page.locator('#labConceptStatus').inner_text()
 
             await pick.select_option('almanac')
             day = scene.locator('.at-day-index button').nth(1)
@@ -373,6 +389,24 @@ async def main():
                 assert await scene.is_visible()
                 assert await scene.locator('canvas').count() == 0
             concept_data = {'screenshots':concept_shots,'layoutSwitchMs':costs,'widths':[320,390,768,1440]}
+        # A fresh user session must retain 30 days when changing station
+        # and upgrade only after the new station's quick rows arrive.
+        retained = await browser.new_page(viewport={'width':1440,'height':1000}, timezone_id='Europe/Prague')
+        await retained.clock.set_fixed_time(now)
+        retained.on('pageerror', lambda e: errors.append(str(e)))
+        await retained.route('**/*', serve)
+        await retained.goto('https://meteo.test/dev/#design-lab')
+        await retained.wait_for_function('activeIdx===0 && store.rows.length===400')
+        await retained.locator('[data-lab-choice="b"]').click()
+        await retained.locator('[data-lab-days="30"]').click()
+        await retained.wait_for_function('store.fullLoaded && el("labSeriesStatus").textContent.includes("672 platných")')
+        before_switch = len(requests)
+        await retained.locator('#labStation').select_option('2')
+        await retained.wait_for_function('activeIdx===2 && store.fullLoaded && el("labSeriesStatus").textContent.includes("672 platných")', timeout=8000)
+        assert await retained.locator('[data-lab-days="30"]').get_attribute('aria-pressed') == 'true'
+        assert [request for request in requests[before_switch:] if request[0] == 2 and request[1] > 6] == [[2,400],[2,672]]
+        assert '25,4 °C' in await retained.locator('#labSeriesMax').inner_text()
+        await retained.close()
         assert not errors, errors
         (args.output / 'browser.json').write_text(json.dumps({'screenshots':shots,'concepts':concept_data,'requests':requests,'pageErrors':errors},indent=2)+'\n')
         await browser.close()

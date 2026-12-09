@@ -7760,6 +7760,7 @@
       const markup = new Map();
       let variant = "a", days = 1, chart = null, frame = null, model = null;
       let concepts = null, conceptLoading = null;
+      let historyAttempt = null;
 
       function showConcepts() {
         if (concepts) { concepts.show(); return; }
@@ -7858,6 +7859,7 @@
           updateMarkup("labGraphMetrics", tiles(false, () => true));
           updateMarkup("labMetric", fields.map(field => `<option value="${field.key}">${field.name}${field.compute ? " · výpočet" : ""}</option>`).join(""));
           renderSeries();
+          ensureSeriesHistory();
         } else {
           setNodeText(el("labBentoStation"), name);
           setNodeText(el("labBentoTemp"), format(row?.temp,1));
@@ -8022,14 +8024,24 @@
         if (location.hash === "#design-lab-koncepty") choose("x",false);
         else if (variant === "x") choose("a",false);
       }
+      function ensureSeriesHistory(explicit = false) {
+        if (days <= 1 || store.fullLoaded || store._fullLoadPending ||
+            (CFG.source !== "sheets" && CFG.source !== "both")) return;
+        // Automatic upgrades are for validated quick rows; wait out cached data,
+        // station switches and the in-flight quick request.
+        if (!explicit && dataStatus.sheets.phase !== "ok") return;
+        const newest = store.rows[0]?.ts?.getTime(), oldest = store.rows.at(-1)?.ts?.getTime();
+        if (!Number.isFinite(newest) || (Number.isFinite(oldest) && newest - oldest >= days * 86400000)) return;
+        const signal = stationContext().signal;
+        if (!explicit && historyAttempt?.signal === signal && historyAttempt.days === days) return;
+        historyAttempt = { signal, days };
+        ensureFullData(() => {});
+      }
       function setPeriod(next) {
         days = next;
         document.querySelectorAll("[data-lab-days]").forEach(button => button.setAttribute("aria-pressed",String(Number(button.dataset.labDays) === days)));
         renderSeries();
-        const rows = store.rows, coversPeriod = rows.length && rows.at(-1).ts.getTime() <= rows[0].ts.getTime() - days * 86400000;
-        if (next > 1 && !coversPeriod && !store.fullLoaded && !store._fullLoadPending && (CFG.source === "sheets" || CFG.source === "both")) {
-          fetchSheets(true);
-        }
+        ensureSeriesHistory(true);
       }
       function toggleTheme() {
         const lab = el("page-lab");

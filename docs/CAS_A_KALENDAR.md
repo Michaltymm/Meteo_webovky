@@ -48,6 +48,14 @@ offset/UTC timestamp nebo jiný ověřený kontrakt, nelze druhý výskyt spoleh
 odvodit. Test se dvěma explicitními offsety ověřuje již rozlišené okamžiky;
 nedokazuje odstranění nejednoznačnosti CSV.
 
+## Výřez v galerii Design Labu (METEO-048/038)
+
+Galerie ukazuje časové hranice vybraného výřezu v pásmu prohlížeče.
+Pravá hranice je poslední dostupné měření stanice, nikoli dnešek; interval
+je stejný napříč koncepty. Rozsah není důkaz souvislého pokrytí: počet záznamů
+a informace o částečném exportu zůstávají vedle něj. U prázdné historie
+se časové hranice nezobrazují. Časový kontrakt zdroje se nemění.
+
 ## Co zbývá v METEO-048
 
 1. Potvrdit, v jaké zóně a s jakými pravidly firmware/Sheets skutečně exportují

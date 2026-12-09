@@ -92,3 +92,18 @@ test('partial result does not cause a retry loop after an automatic request', as
   rig.concept('workbench');
   assert.deepEqual(rig.requests, [0]);
 });
+
+test('stale measurements show the calendar bounds of the selected period across concepts', async () => {
+  const rig = await setup();
+  assert.doesNotMatch(rig.status(), /Období do posledního měření/);
+  const history = rows(400);
+  const end = history[0].ts.getTime();
+  const format = new Intl.DateTimeFormat('cs-CZ', { dateStyle:'short', timeStyle:'short' });
+  rig.update({rows:history,full:true});
+  rig.period(7);
+  const expected = 'Období do posledního měření: ' + format.format(end - 7*DAY) + ' – ' + format.format(end);
+  assert.ok(rig.status().includes(expected), rig.status());
+  rig.concept('mosaic');
+  assert.ok(rig.status().includes(expected), rig.status());
+  assert.deepEqual(rig.requests, []);
+});

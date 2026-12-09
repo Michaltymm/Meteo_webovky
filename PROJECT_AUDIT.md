@@ -44,6 +44,7 @@ současnými konfiguracemi. Fyzický iPhone, živá oprávnění služeb a ESP
 zůstávají neověřené. Vydání v0.25.0 je na `codex-dev`. [GitHub Actions #92](https://github.com/Michaltymm/Meteo_webovky/actions/runs/46082490820)
 
 ## QUICK CONTEXT
+- METEO-085: v Design Labu (Historie a grafy) zachová změna stanice delší období. Pokud rychlá data nedosahují začátku výřezu, po úspěšném načtení se jednou vyžádá celý export; denní volba, MQTT-only a dostatečný rozsah další požadavek nevyvolají. Test používá syntetická data.
 - METEO-009, pracovní větev: Historie a grafy v Design Labu uvádějí rozsah zdroje také bez hodnot; načtení celého exportu upraví popisek i při stejných řádcích. Testy používají syntetická data. Nejde o nové nasazení ani o ověření měřicího plánu.
 - METEO-085: na vývojovém webu v0.30.1 zůstalo po rychlé volbě týdenního období jen 400 záznamů; přepnutí z 24 h na 7 dní po načtení stanice zobrazilo 2 010 záznamů ve výřezu. Oprava pro v0.30.2 prošla 529 testy Node a lokálním scénářem v Chromiu při 390 a 1440 px; před opravou scénář po změně stanice selhal na obou šířkách.
 - v0.30.1 sbaluje pět hlavních stránek do mobilní roletky (METEO-010). Lišta má do 767 px výšku 52 px místo 104 px. Roletka zobrazuje aktuální stránku, reaguje na návrat v historii a zavírá se po výběru, dotyku mimo ni nebo stisku Escape.

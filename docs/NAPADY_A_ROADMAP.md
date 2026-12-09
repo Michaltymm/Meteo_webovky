@@ -617,6 +617,11 @@ stále osm. Neoptimalizovali jsme paměť ani agregace a neměřili Web Vitals.
 
 ### Doporučené pořadí po této etapě
 
+**METEO-085 (Historie a grafy):** po změně stanice se zachová délka období a podle platných rychlých dat se jednou dočte celý export, pokud je nutný. Stav částečného zdroje zůstává viditelný.
+
+Dílčí UI krok **METEO-048/038**: galerie při vybraném období uvádí jeho
+časové hranice do posledního měření. [Časový kontrakt zdrojů](CAS_A_KALENDAR.md) zůstává otevřený.
+
 1. **METEO-048 / AUD-010:** sjednotit lokální den a zónu; získat časový kontrakt
    exportu včetně opakované hodiny DST. Předpoklad všech denních analýz.
 2. **METEO-038 + 005:** sdílet agregace dle revize a dne, přerušit polling na
