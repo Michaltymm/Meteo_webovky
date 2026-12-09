@@ -67,6 +67,8 @@ Historické nálezy se nemažou; současný stav se zaznamenává zde a v pamět
 
 ## 2. Uživatelské rozhraní a responzivita
 
+- METEO-009 (Design Lab → Historie a grafy): popisek zdroje rozlišuje částečnou historii, celý dostupný export a MQTT zprávy relace i u chybějících hodnot. Nemění načítání ani měření dostupnosti podle METEO-027/045. Regrese: `tests/lab-series-status.test.js`.
+
 | ID / název a přínos | Data | N / P | Dopad na výkon | Závislosti | Stav |
 | --- | --- | --- | --- | --- | --- |
 | METEO-009 Stav a stáří: rozlišit poslední měření, poslední sync, chybu zdroje a neúplnou historii | Timestampy / stav transportu | S / P1 | v0.15.0 O(1) panel; v0.18.9 podrobnosti pod šipkou, stáří a problémy viditelné i při zavření, nepoužívané zdroje skryté; bez dalších fetchů | Stávající časový kontrakt; explicitní zóna dále METEO-048, rozsah v STAV_DAT.md | Dokončeno |

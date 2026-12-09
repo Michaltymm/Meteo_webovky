@@ -7875,6 +7875,15 @@
         chart = null;
       }
 
+      function setSeriesStatus(stats) {
+        const historyScope = CFG.source === "mqtt" ? "zprávy této relace"
+          : store.fullLoaded ? "celý dostupný export" : "částečná historie";
+        setNodeText(el("labSeriesStatus"), (stats.valid
+          ? `${stats.valid.toLocaleString("cs-CZ")} platných hodnot z ${stats.total.toLocaleString("cs-CZ")} záznamů`
+          : "Pro vybrané období nejsou dostupné hodnoty.") +
+          " · " + historyScope + (stats.valid && !chartLibraryReady() ? " · graf nedostupný" : ""));
+      }
+
       function drawSeries(job) {
         if (job !== model || !job.points) return;
         const { stats, field, from, to, points } = job;
@@ -7889,9 +7898,7 @@
           const first = fmtDT(new Date(stats.first)), last = fmtDT(new Date(stats.last));
           setNodeText(range, first === last ? "Platná hodnota · " + first : "Platné hodnoty od " + first + " do " + last);
         }
-        setNodeText(el("labSeriesStatus"), stats.valid
-          ? `${stats.valid.toLocaleString("cs-CZ")} platných hodnot z ${stats.total.toLocaleString("cs-CZ")} záznamů${store.fullLoaded ? "" : " · dostupná historie"}${chartLibraryReady() ? "" : " · graf nedostupný"}`
-          : "Pro vybrané období nejsou dostupné hodnoty.");
+        setSeriesStatus(stats);
         const visible = !!stats.valid && chartLibraryReady();
         if (el("labPlot").hidden !== !visible) el("labPlot").hidden = !visible;
         if (!visible) return;
@@ -7923,6 +7930,7 @@
         const field = fields.find(item => item.key === el("labMetric").value) || fields[0];
         if (model && model.rows === rows && model.length === rows.length && model.field === field && model.days === days) {
           if (repaint) drawSeries(model);
+          else if (model.points) setSeriesStatus(model.stats);
           return;
         }
         if (frame !== null) cancelAnimationFrame(frame);

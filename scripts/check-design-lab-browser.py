@@ -112,6 +112,7 @@ async def main():
         await choose_variant('b')
         await page.locator('#labPlot').wait_for(state='visible')
         assert '49 platných' in await page.locator('#labSeriesStatus').inner_text()
+        assert 'částečná historie' in await page.locator('#labSeriesStatus').inner_text()
         assert '19,4 °C' in await page.locator('#labSeriesMax').inner_text()
         assert (await page.locator('#labSeriesMaxTime').inner_text()).endswith('12:00')
         assert (await page.locator('#labSeriesMinTime').inner_text()).endswith('12:30')
@@ -119,6 +120,7 @@ async def main():
         assert len(requests) == before
         await page.locator('[data-lab-days="30"]').click()
         await page.wait_for_function('store.fullLoaded && el("labSeriesStatus").textContent.includes("672 platných")')
+        assert 'celý dostupný export' in await page.locator('#labSeriesStatus').inner_text()
         assert requests[before:] == [[0,672]], requests[before:]
         await page.locator('#labMetric').select_option('voltage')
         assert await page.locator('#labSeriesMax').inner_text() == '4,12 V'
