@@ -44,7 +44,7 @@ vývojové větve. Samotná dostupnost staršího `/dev/` proto nedokazuje úsp�
 - Po kontrole vývojové verze otevřít PR `codex-dev` → `main` a zkontrolovat celý diff.
 - Push/merge do `main` publikuje stabilní verzi. Obě verze se vždy sestaví společně:
   novým nasazením se tak neztratí obsah druhé adresy.
-- Workflow se spouští při změně HTML, JSON konfigurací nebo publikačních nástrojů.
+- Workflow filtruje větve a cesty podle [pages.yml](../.github/workflows/pages.yml); samotná dokumentace nasazení nespouští.
   Pro jiné potřebné nasazení použít Run workflow.
 - Pull requesty pouze ověřují sestavení; nenasazují.
 - Chybějící větev, soubor nebo neúspěšný test zablokuje nové nasazení.
@@ -53,8 +53,8 @@ vývojové větve. Samotná dostupnost staršího `/dev/` proto nedokazuje úsp�
 
 ## Co se publikuje a jak testovat
 
-`scripts/build-pages.js` kopíruje výhradně `index.html` a čtyři explicitně vyjmenované JSON
-konfigurace z každé větve. Zdrojové nástroje, audity, testy a Git metadata se nepublikují.
+[scripts/build-pages.js](../scripts/build-pages.js) kopíruje `index.html`, čtyři explicitně vyjmenované JSON
+konfigurace a podpůrné JS/CSS soubory podle obsahu Design Labu dané větve. Zdrojové nástroje, audity, testy a Git metadata se nepublikují.
 Při přidání externích CSS/JS nebo obrázků aktualizovat seznam veřejných souborů i testy.
 Každá stránka načítá své JSON soubory relativně; zachovat tento způsob adresování.
 

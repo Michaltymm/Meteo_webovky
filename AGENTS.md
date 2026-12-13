@@ -1,14 +1,10 @@
-# Pokyny pro práci v projektu
+# Meteo_webovky: pokyny pro Codex
 
-- Před změnou přečti `PROJECT_AUDIT.md`, nejprve QUICK CONTEXT a poté relevantní ID a rizika. Audit ověř proti aktuálnímu kódu.
-- Aktivní aplikace je kořenový `index.html`; `Git/MQTT_webovky/index.html` je odlišná starší stránka. Bez zadání do ní změny nekopíruj ani ji nemaž.
-- Projekt je statický, bez npm instalace a buildu. Start: `node server.js`. Regresní testy: `node --test tests/*.test.js` (server, Pages, načítání a kvalita dat). Sdílená VM v `tests/helpers/app.js` spouští skutečný inline JS.
-- Zachovej sestupné řazení `store.rows` (nejnovější první), podporu chybějících senzorů jako `null`, konfigurace tří stanic a líné vykreslování.
-- Pracuj v existujícím izolovaném checkoutu; Git worktree vytvářej jen na výslovnou žádost. Zachovej rozpracované cizí změny.
-- Měň jen rozsah úkolu, přidej smysluplné regresní ověření a aktualizuj dotčená ID v auditu. DONE označ až po ověření.
-- Nové nálezy zapisuj se stabilními ID; odlišuj potvrzenou chybu od hypotézy, chybu sítě od chyby aplikace a provedený test od plánu.
-- Centrální backlog je `docs/NAPADY_A_ROADMAP.md`; při každé etapě aktualizuj dotčená METEO ID, důkazy a závislosti. Původní audity zachovej.
-- Při vydání změn webu zvyš verzi v `index.html` (`#appVersion`, včetně kotvy odkazu) a přidej záznam nahoru do `RELEASE_NOTES.md`. Formát X.Y.Z: oprava zvyšuje Z, nová funkce Y, nekompatibilní změna X. Soubor obsahuje pouze verze a stručné změny pro uživatele; staré záznamy zachovej. Samostatná změna dokumentace verzi nezvyšuje. Číslo označuje obsah souboru HTML, ne úspěch nasazení; samotný merge stejné verze do main číslo nemění.
-- Statistiky a regrese počítej z úplných validních dat; redukce min/max patří pouze vykreslení. Při mutaci `store.rows` invaliduj odvozenou cache (`invalidateDerivedData`); zachovej sestupné pořadí pro binární výběr rozsahu.
-- Výkon měř před/po na stejných scénářích. Volitelný `scripts/benchmark-browser.py` používá skutečné Chromium/Chart.js se syntetickými daty; není měřením reálné sítě ani Web Vitals.
+1. Začni v [KONTEXT.md](docs/KONTEXT.md). Podle úkolu otevři jen potřebný řádek [mapy kódu a testů](docs/ARCHITECTURE.md).
+2. V [roadmapě](docs/NAPADY_A_ROADMAP.md) a [auditu](PROJECT_AUDIT.md#quick-context) dohledávej dotčená ID, důkazy a rizika, ne celou historii. Tvrzení ověř proti kódu na aktuální větvi.
+3. Pracuj v izolovaném checkoutu bez zásahu do cizích změn; worktree nevytvářej bez zadání. Aktivní je kořenový `index.html`; starší `Git/MQTT_webovky/index.html` nech beze změny. Produkční `main` až po schválení.
+
+- Zachovej tři stanice, `null` pro chybějící měření, sestupné `store.rows` a líné vykreslování. Po mutaci řádků volej `invalidateDerivedData`. Statistiky/regrese počítej z úplných validních dat, min/max redukci používej jen k vykreslení.
+- Ověř cílenou regresi a spusť `node --test tests/*.test.js`; při změně výkonu porovnávej shodné scénáře. U dotčených stabilních ID zapiš stav a důkaz, odliš hypotézu, problém sítě a potvrzenou chybu. Nemazat původní audity.
+- Při vydávání změny webu uprav `#appVersion` včetně kotvy a [RELEASE_NOTES.md](RELEASE_NOTES.md): oprava Z, funkce Y, nekompatibilní změna X. Dokumentace ani merge téže verze číslo nemění; verze souboru nepotvrzuje nasazení.
 - Nevkládej tajné údaje do zdrojů, konfigurací ani logů. Klientský zámek nastavení není autentizace.
