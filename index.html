@@ -7804,6 +7804,7 @@
       const markup = new Map();
       let variant = "a", days = 1, chart = null, frame = null, model = null;
       let concepts = null, conceptLoading = null;
+      let historyAttempt = null;
 
       function showConcepts() {
         if (concepts) { concepts.show(); return; }
@@ -7902,6 +7903,7 @@
           updateMarkup("labGraphMetrics", tiles(false, () => true));
           updateMarkup("labMetric", fields.map(field => `<option value="${field.key}">${field.name}${field.compute ? " · výpočet" : ""}</option>`).join(""));
           renderSeries();
+          ensureSeriesHistory();
         } else {
           setNodeText(el("labBentoStation"), name);
           setNodeText(el("labBentoTemp"), format(row?.temp,1));
@@ -7919,6 +7921,15 @@
         chart = null;
       }
 
+      function setSeriesStatus(stats) {
+        const historyScope = CFG.source === "mqtt" ? "zprávy této relace"
+          : store.fullLoaded ? "celý dostupný export" : "částečná historie";
+        setNodeText(el("labSeriesStatus"), (stats.valid
+          ? `${stats.valid.toLocaleString("cs-CZ")} platných hodnot z ${stats.total.toLocaleString("cs-CZ")} záznamů`
+          : "Pro vybrané období nejsou dostupné hodnoty.") +
+          " · " + historyScope + (stats.valid && !chartLibraryReady() ? " · graf nedostupný" : ""));
+      }
+
       function drawSeries(job) {
         if (job !== model || !job.points) return;
         const { stats, field, from, to, points } = job;
@@ -7933,9 +7944,7 @@
           const first = fmtDT(new Date(stats.first)), last = fmtDT(new Date(stats.last));
           setNodeText(range, first === last ? "Platná hodnota · " + first : "Platné hodnoty od " + first + " do " + last);
         }
-        setNodeText(el("labSeriesStatus"), stats.valid
-          ? `${stats.valid.toLocaleString("cs-CZ")} platných hodnot z ${stats.total.toLocaleString("cs-CZ")} záznamů${store.fullLoaded ? "" : " · dostupná historie"}${chartLibraryReady() ? "" : " · graf nedostupný"}`
-          : "Pro vybrané období nejsou dostupné hodnoty.");
+        setSeriesStatus(stats);
         const visible = !!stats.valid && chartLibraryReady();
         if (el("labPlot").hidden !== !visible) el("labPlot").hidden = !visible;
         if (!visible) return;
@@ -7967,6 +7976,7 @@
         const field = fields.find(item => item.key === el("labMetric").value) || fields[0];
         if (model && model.rows === rows && model.length === rows.length && model.field === field && model.days === days) {
           if (repaint) drawSeries(model);
+          else if (model.points) setSeriesStatus(model.stats);
           return;
         }
         if (frame !== null) cancelAnimationFrame(frame);
@@ -8058,14 +8068,24 @@
         if (location.hash === "#design-lab-koncepty") choose("x",false);
         else if (variant === "x") choose("a",false);
       }
+      function ensureSeriesHistory(explicit = false) {
+        if (days <= 1 || store.fullLoaded || store._fullLoadPending ||
+            (CFG.source !== "sheets" && CFG.source !== "both")) return;
+        // Automatic upgrades are for validated quick rows; wait out cached data,
+        // station switches and the in-flight quick request.
+        if (!explicit && dataStatus.sheets.phase !== "ok") return;
+        const newest = store.rows[0]?.ts?.getTime(), oldest = store.rows.at(-1)?.ts?.getTime();
+        if (!Number.isFinite(newest) || (Number.isFinite(oldest) && newest - oldest >= days * 86400000)) return;
+        const signal = stationContext().signal;
+        if (!explicit && historyAttempt?.signal === signal && historyAttempt.days === days) return;
+        historyAttempt = { signal, days };
+        ensureFullData(() => {});
+      }
       function setPeriod(next) {
         days = next;
         document.querySelectorAll("[data-lab-days]").forEach(button => button.setAttribute("aria-pressed",String(Number(button.dataset.labDays) === days)));
         renderSeries();
-        const rows = store.rows, coversPeriod = rows.length && rows.at(-1).ts.getTime() <= rows[0].ts.getTime() - days * 86400000;
-        if (next > 1 && !coversPeriod && !store.fullLoaded && !store._fullLoadPending && (CFG.source === "sheets" || CFG.source === "both")) {
-          fetchSheets(true);
-        }
+        ensureSeriesHistory(true);
       }
       function toggleTheme() {
         const lab = el("page-lab");

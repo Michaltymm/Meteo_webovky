@@ -458,7 +458,8 @@ export function createConceptWorkspace({ root, fields, snapshot, switchStation, 
     if (previousFocus?.atChoice) scene.querySelector(`[data-at-choice="${previousFocus.atChoice}"]`)?.focus({preventScroll:true});
     const scope = current.full ? 'Celý dostupný export' : current.canLoad ? 'Dostupná část historie' : 'Záznamy této relace';
     const rainNote = key === 'rain' || key === 'rainInc' ? ' · Úhrn vyžaduje ověření srážkoměru' : '';
-    const stamp = isAtlas && Number.isFinite(model.endTime) ? ' · Poslední záznam '+dateText(model.endTime) : '';
+    const stamp = Number.isFinite(model.endTime)
+      ? ' · Období do posledního měření: '+dateText(model.startTime)+' – '+dateText(model.endTime) : '';
     status.textContent = `${number(model.recordCount,0)} záznamů ve výřezu · ${scope}${stamp}${rainNote}`;
     const button = scene.querySelector('[data-cx-full]');
     if (button) button.disabled = loading || !current.canLoad;
