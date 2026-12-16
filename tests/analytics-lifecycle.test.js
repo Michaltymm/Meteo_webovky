@@ -100,3 +100,17 @@ test('250k raw rows retain global spikes and complete statistics within one boun
  assert.ok(a.run('m.samples.length<=600 && m.xy.length<=580 && m.summary.rates.length<=600'));
  a.run('globalThis.initial=reads;globalThis.second=analyticsModel(0)');assert.equal(a.run('m===second'),true);assert.equal(a.run('reads'),a.run('initial'));
 });
+
+test('two unusable CSV responses must not replace the last valid station comparison', async () => {
+  const a = ready(), initial = a.run('analyticsLoadStations()');
+  await config(a, 0, 1); a.respond(1, csv); await settle();
+  await config(a, 2, 2); a.respond(3, csv); await initial;
+  const previous = a.run('analyticsStationCache.get(1)'), again = a.run('analyticsLoadStations(true)');
+  await config(a, 4, 1);
+  a.respond(5, 'Datum,Cas,Teplota'); await settle();
+  a.respond(6, '31.02.2026,12:00,45'); await settle();
+  await config(a, 7, 2); a.respond(8, csv); await again;
+  assert.match(a.run('analyticsState.errors.get(1)'), /platnou historii/);
+  assert.equal(a.run('analyticsStationCache.get(1)'), previous);
+  assert.equal(a.run('store.rows===original'), true);
+});

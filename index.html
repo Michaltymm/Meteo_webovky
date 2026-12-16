@@ -5207,18 +5207,55 @@
 
     const CSV_SENSOR_FIELDS = ["temp", "pressure", "hum", "rainInc", "rain", "tank", "voltage"];
     const CSV_SENSOR_LABELS = ["Teplota", "Tlak", "Vlhkost", "Přírůstek deště", "Čítač deště", "Nádrž", "Napětí"];
-    const CSV_REJECTION_LABELS = { DATE_MISSING: "Chybějící nebo nečitelný údaj data", DATETIME_INVALID: "Neplatné datum nebo čas" };
+    // CSV is a measurement contract; a parseFloat prefix such as "12bad" is
+    // not a value. Keep the more permissive legacy MQTT/settings parser separate.
+    const CSV_UNITS = [/°C$/i, /hPa$/i, /%$/, /mm$/i, /mm$/i, /mm$/i, /^v|v$/ig];
+    const CSV_DECIMAL = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
+    function csvSensor(value, field) {
+      if (!value) return null;
+      let text = value;
+      if (!CSV_DECIMAL.test(text)) {
+        text = (field === 6 ? stripQ(text) : text.trim()).replace(CSV_UNITS[field], "").trim();
+        if (/[ \u00A0\u202F\u2009]/.test(text)) {
+          // Localized thousands are fine; joining arbitrary digits ("1 2") is not.
+          if (!/^[+-]?\d+(?:[ \u00A0\u202F\u2009]\d{3})*(?:[ \u00A0\u202F\u2009]?[,.]\d+)?$/.test(text)) return null;
+          text = text.replace(/[ \u00A0\u202F\u2009]/g, "");
+        }
+        if (!CSV_DECIMAL.test(text)) return null;
+      }
+      const n = Number(text.replace(",", "."));
+      return Number.isFinite(n) ? n : null;
+    }
+    function hasCSVMeasurements(validation) {
+      return validation.complete && validation.sensors.some(sensor => sensor.valid > 0);
+    }
+    // A displayed minute and rounded values do not identify a physical sample.
+    // Count exact cell matches as ambiguous, never collapse them. Only ties
+    // need a composite key; the transient index is not stored in the report.
+    function repeatedCSVRecord(seen, time, cells) {
+      let bucket = seen.get(time);
+      if (!bucket) { seen.set(time, cells); return false; }
+      if (Array.isArray(bucket)) {
+        bucket = new Set([JSON.stringify(bucket)]);
+        seen.set(time, bucket);
+      }
+      const key = JSON.stringify(cells);
+      if (bucket.has(key)) return true;
+      bucket.add(key);
+      return false;
+    }
+    const CSV_REJECTION_LABELS = { DATE_MISSING: "Chybějící nebo nečitelný údaj data", DATETIME_INVALID: "Neplatné datum nebo čas", ROW_SHORT: "Chybí sloupce měření" };
     const CSV_REJECTION_SAMPLE_LIMIT = 8;
     function newCSVValidation(scope = "unknown") {
       return { scope, checkedAt: Date.now(), complete: false, failure: null, total: 0, empty: 0, leading: 0,
-        accepted: 0, rejected: 0, reasons: { DATE_MISSING: 0, DATETIME_INVALID: 0 }, samples: [],
+        accepted: 0, rejected: 0, duplicates: 0, reasons: { DATE_MISSING: 0, DATETIME_INVALID: 0, ROW_SHORT: 0 }, samples: [],
         sensors: CSV_SENSOR_FIELDS.map(() => ({ valid: 0, empty: 0, invalid: 0 })) };
     }
     function publishCSVValidation(validation, context) {
       if (!isCurrentStation(context)) return;
       validation.checkedAt = Date.now();
       dataStatus.sheets.validation = validation;
-      if (validation.complete && validation.accepted > 0) dataStatus.sheets.acceptedValidation = validation;
+      if (hasCSVMeasurements(validation)) dataStatus.sheets.acceptedValidation = validation;
       if (activeInfo?.trigger === el("dataValidationTrigger")) renderCSVValidation();
     }
     function parseHistoryCSV(text, validation = null) {
@@ -5262,6 +5299,8 @@
       };
 
       const parsed = [];
+      const seen = validation ? new Map() : null;
+      let hasReadings = false;
       const yearState = {
         lastDt: new Date(),
         inferredYear: new Date().getFullYear(),
@@ -5274,24 +5313,26 @@
         const c = lines[i];
         const ds = stripQ(c[0]), ts2 = stripQ(c[1]);
         if (!ds || !/\d/.test(ds)) { rejected(i, "DATE_MISSING"); continue; }
+        if (c.length < 3) { rejected(i, "ROW_SHORT"); continue; }
         const ts = parseCSDateTime(ds, ts2, yearState);
         if (!ts || isNaN(ts.getTime())) { rejected(i, "DATETIME_INVALID"); continue; }
         const noteRaw = (c[9] || "").trim();
-        const voltageText = stripQ(c[8] || "").replace(/[Vv]/g, "");
         parsed.push({
           date: ds, time: ts2, ts,
-          temp: pf(c[2]),
-          pressure: pf(c[3]),
-          hum: pf(c[4]),
-          rainInc: pf(c[5]),
-          rain: pf(c[6]),
-          tank: pf(c[7]),
-          voltage: voltageText.trim() ? pf(voltageText) : null,
+          temp: csvSensor(c[2], 0),
+          pressure: csvSensor(c[3], 1),
+          hum: csvSensor(c[4], 2),
+          rainInc: csvSensor(c[5], 3),
+          rain: csvSensor(c[6], 4),
+          tank: csvSensor(c[7], 5),
+          voltage: csvSensor(c[8], 6),
           note: noteRaw || null
         });
+        const row = parsed[parsed.length - 1];
+        if (!hasReadings) hasReadings = CSV_SENSOR_FIELDS.some(key => row[key] !== null);
         if (validation) {
           validation.accepted++;
-          const row = parsed[parsed.length - 1];
+          if (repeatedCSVRecord(seen, ts.getTime(), c)) validation.duplicates++;
           for (let field = 0; field < CSV_SENSOR_FIELDS.length; field++) {
             const bucket = validation.sensors[field];
             if (row[CSV_SENSOR_FIELDS[field]] !== null) bucket.valid++;
@@ -5306,7 +5347,9 @@
         ? yield* stableHistorySortSteps(parsed)
         : parsed.sort((a, b) => b.ts.getTime() - a.ts.getTime());
       if (validation) validation.complete = true;
-      return ordered;
+      // Null rows mark gaps within an otherwise usable history. On their own
+      // they must never replace a last known good active or comparison source.
+      return hasReadings ? ordered : [];
     }
 
     function* stableHistorySortSteps(rows) {
@@ -7616,7 +7659,8 @@
       html += '<p><strong>Přijato: ' + count(validation.accepted) + ' · Vyřazeno: ' + count(validation.rejected) + '</strong><br>' +
         'Celkem logických záznamů: ' + count(validation.total) + '. Prázdných: ' + count(validation.empty) +
         '. Úvodních přeskočených: ' + count(validation.leading) + '.</p>';
-      if (!validation.accepted) html += '<p>Export nebyl přijat. Případná dříve načtená měření zůstávají zachována.</p>';
+      if (validation.duplicates > 0) html += '<p>Shodné řádky navíc: ' + count(validation.duplicates) + '. CSV nemusí rozlišit dvě měření ve stejné minutě. Bez ověřeného ID se započítávají oba řádky; opakovaný přenos může ovlivnit průměry.</p>';
+      if (!hasCSVMeasurements(validation)) html += '<p>Export nebyl přijat. Případná dříve načtená měření zůstávají zachována.</p>';
       const reasons = Object.entries(CSV_REJECTION_LABELS).filter(([code]) => validation.reasons[code] > 0);
       if (reasons.length) html += '<ul>' + reasons.map(([code, label]) => '<li>' + label + ': ' + count(validation.reasons[code]) + '</li>').join('') + '</ul>';
       html += '<table class="csv-validation-table"><caption>Hodnoty v přijatých záznamech</caption><thead><tr><th scope="col">Veličina</th><th scope="col">Číslo</th><th scope="col">Prázdné</th><th scope="col">Nečíselné</th></tr></thead><tbody>' +
@@ -7628,7 +7672,7 @@
         validation.samples.map(sample => '<li>Záznam #' + count(sample.record) + ': ' +
           (Object.hasOwn(CSV_REJECTION_LABELS, sample.code) ? CSV_REJECTION_LABELS[sample.code] + ' <code>' + sample.code + '</code>' : 'Neznámý důvod') + '</li>').join('') + '</ul>';
       html += '<p>Pořadí zahrnuje úvodní a prázdné záznamy; víceřádková poznámka patří k jedinému záznamu. Obsah odmítnutých řádků se neukládá.</p>' +
-        '<p>Přijetí znamená použitelný čas, nikoli ověřenou fyzikální správnost. Chybějící či nečíselná hodnota se nenahrazuje nulou; naměřená nula zůstává číslem. Samotné chybějící hodnoty neprokazují poruchu čidla. Duplicitní měření se zachovávají.</p>' +
+        '<p>Přijetí znamená použitelný čas, nikoli ověřenou fyzikální správnost. Chybějící či nečíselná hodnota se nenahrazuje nulou; naměřená nula zůstává číslem. Samotné chybějící hodnoty neprokazují poruchu čidla. Různá měření ve stejné minutě se neslučují.</p>' +
         '<p>Rozbor se týká uvedeného CSV exportu, nikoli filtru grafu nebo později přijatých MQTT zpráv. Nezměněný export se znovu neparsuje; čas posledního přenosu je uveden zvlášť.</p>';
       panel.innerHTML = html;
     }
@@ -8942,8 +8986,9 @@
             if (/^\d{1,2}\.\d/.test(c0)) {
               const ts = parseCSDateTime(stripQ(c[0]), stripQ(c[1]));
               if (ts && !isNaN(ts.getTime())) {
-                const rawV = stripQ(c[8] || "").replace(/[Vv]/g, "").trim();
-                ovStores[idx] = { ts, temp: pf(c[2]), pressure: pf(c[3]), hum: pf(c[4]), voltage: rawV ? pf(rawV) : null };
+                const sample = { ts, temp: csvSensor(c[2], 0), pressure: csvSensor(c[3], 1), hum: csvSensor(c[4], 2), voltage: csvSensor(c[8], 6) };
+                if (![sample.temp, sample.pressure, sample.hum, sample.voltage].some(Number.isFinite)) continue;
+                ovStores[idx] = sample;
                 updateOvBar();
                 return;
               }
@@ -9458,7 +9503,7 @@
               parsed=parseHistoryCSV(text);if(!parsed.length)throw new Error('Zdroj neobsahuje platnou historii');break;
             }catch(error){lastError=error;if(!current())return;}
           }
-          if(!parsed)throw lastError||new Error('Historie není dostupná');
+          if(!parsed?.length)throw lastError||new Error('Historie není dostupná');
           const columns=analyticsCompact(parsed);parsed=null;
           if(columns.bytes>ANA_CACHE_LIMIT/2)throw new Error('Teplotní historie přesahuje limit 8 MiB této stanice');
           if(!current()||preferences!==analyticsSourceSignature(index))return;

@@ -72,3 +72,33 @@ odděluje přenos, parser a synchronní práci přehledu od celkového čekání
 Ve v0.18.0 dokončené [čítače MQTT](MQTT_DIAGNOSTIKA.md) uzavírají METEO-050
 v rozsahu provozního panelu. Log/export zůstává METEO-064;
 anomálie/duplikace a fyzikální kvalita patří METEO-047.
+
+## METEO-047 / METEO-050: zpřesnění po v0.30.3
+
+Následující pravidla pro Sheets nahrazují původní toleranci číselných
+prefixů popsanou výše. MQTT, vstupy nastavení, časové pásmo a odvození roku
+se nemění.
+
+- Pro C–I je potřeba celé konečné číslo; např. „12chyba“ nebo „4V0“ nejsou
+  12 ani 40. Desetinná čárka, tisíce oddělené mezerou a očekávaná označení
+  jednotek včetně „4,43 V“ jsou podporovány. Platná nula se nemění.
+  Stejná pravidla platí pro lištu stanic.
+- Záznam bez sloupce C je odmítnut jako ROW_SHORT. Čas s prázdnými
+  nebo neplatnými čidly v jinak použitelné historii zůstává mezerou, nikoli
+  nulou. Neobsahuje-li **celý** export jedinou číselnou hodnotu čidla,
+  nenahradí poslední přijatá měření ani jejich diagnostiku pro obnovu.
+  Počet „Přijato“ v rozboru znamená použitelnou strukturu a čas řádků,
+  nikoli potvrzení celého exportu. Dvě neplatné odpovědi nesmažou stará
+  data jiné stanice ani v analytickém porovnání.
+- „Shodné řádky navíc“ počítá další výskyty téhož času a všech stejných
+  dekódovaných buněk včetně případné poznámky a sloupců za ní. Jde o celý
+  přijatý výřez, nikoli filtr grafu. Do diagnostiky neputuje obsah buněk.
+  Minutová přesnost a zaokrouhlení v CSV nestačí k určení identity měření:
+  řádky zachováváme, neslučujeme je podle času ani hodnot. Opakování přenosu
+  od dvou shodně zobrazených měření spolehlivě odliší až potvrzené ID
+  vzorku. Do té doby mohou být počty a vzorkové průměry ovlivněny.
+
+Regrese na syntetických datech: tests/sheets-integrity.test.js a poslední případ
+v tests/analytics-lifecycle.test.js. Na 4be6640 všech šest scénářů selhalo;
+po opravě ověřují také souběžně zpracované CSV o 11 003 řádcích, stabilní
+pořadí, uchování posledního načtení a rozdíl mezi nulou a neplatnou buňkou.

@@ -13,12 +13,14 @@ async function fetchCSV(a, full = false, text = valid) {
   a.respond(a.requests.length-1, text); await settle(); a.tick(); await promise;
 }
 
-test('diagnostics preserve all original rows, ordering, duplicates, notes, numeric prefixes and midnight fallback', () => {
+test('diagnostics preserve rows, ordering, duplicates, notes and midnight fallback but reject numeric garbage', () => {
   const a = app(), text = header+'\n'+valid+'\n'+valid+'\n22.10.2026,,12suffix,1000,,,,,4 V,"literal <b>note</b>"';
   a.run(`globalThis.text=${JSON.stringify(text)};globalThis.report=newCSVValidation();globalThis.plain=parseHistoryCSV(text);globalThis.reported=parseHistoryCSV(text,report)`);
   assert.equal(a.run('JSON.stringify(plain)===JSON.stringify(reported)'), true);
   assert.equal(a.run('report.accepted'), 3);
-  assert.equal(a.run('reported[2].temp'), 12);
+  assert.equal(a.run('reported[2].temp'), null);
+  assert.equal(a.run('report.sensors[0].invalid'), 1);
+  assert.equal(a.run('reported[2].pressure'), 1000);
   assert.equal(a.run('reported[2].ts.getHours()'), 0);
   assert.equal(a.run('report.complete'), true);
 });
