@@ -48,11 +48,14 @@ test('existing error/future/invalid time warnings and MQTT receipt labels stay v
  assert.equal(a.nodes.get('simpleTimeLabel').textContent,'Poslední příjem MQTT');
 });
 
-test('large history status projection only reads latest row and escapes configured station names',()=>{
+test('a repeated large-history status update reuses the measured series and still escapes station names',()=>{
  const a=ready();a.run(`globalThis.visitsToRows=0;globalThis.row=store.rows[0];
- store.rows=new Proxy({length:250000,0:row},{get(t,k){if(/^\\d+$/.test(String(k))){visitsToRows++;if(k!=='0')throw Error('full scan')}return t[k]}});
- stations[1].name='<img src=x onerror=bad()>"';activeIdx=1;CFG=stations[1];currentPage='modern2';renderDataStatus()`);
- assert.equal(a.run('visitsToRows'),2);assert.equal(a.requests.length,0);
+ const history=Array.from({length:250000},(_,i)=>({...row,ts:new Date(row.ts.getTime()-i*300000)}));
+ store.rows=new Proxy(history,{get(t,k){if(/^\\d+$/.test(String(k)))visitsToRows++;return t[k]}});
+ stations[1].name='<img src=x onerror=bad()>"';activeIdx=1;CFG=stations[1];currentPage='modern2';
+ renderDataStatus();globalThis.lastSeries=quickState.series;visitsToRows=0;renderDataStatus()`);
+ assert.equal(a.run('quickState.series===lastSeries'),true);
+ assert.ok(a.run('visitsToRows')<=3);assert.equal(a.requests.length,0);
  assert.match(a.nodes.get('simpleStation').innerHTML,/&lt;img/);assert.doesNotMatch(a.nodes.get('simpleStation').innerHTML,/<img/);
  assert.equal(a.nodes.get('simpleStation').value,'1');
 });

@@ -1,5 +1,13 @@
 # Přehled změn
 
+## v0.31.0
+
+- Výchozí Přehled počasí: výběr stanice, čas posledního měření, dostupné veličiny a hlavní graf s rychlými obdobími i vlastním datovým rozsahem. Starší podrobné pohledy zůstávají dostupné.
+- Rozlišuje čas měření, načtení, neúplnou historii a chybu přenosu. Zachová dostupné řádky i při neúspěšném dočtení plné historie. Nepřeklenuje chybějící údaje v novém grafu.
+- Tabulka ve výběru a odečet konkrétního záznamu kliknutím nebo klávesnicí. Souhrny počítané z plných platných dat. Srážkový čítač se v přehledu nesčítá.
+- Přísnější čtení čísel a prázdných exportů. Shodné řádky jsou označeny, nikoli nevratně odstraněny bez ID. Design Lab zachovává období při změně stanice.
+- [Ověření vydání a jeho omezení](docs/REDESIGN_031.md). Aktualizace verze v souboru nepotvrzuje nasazení.
+
 ## v0.30.3
 
 - Na úzkém mobilním displeji se v galerii Design Lab zobrazí celý název vybraného období.

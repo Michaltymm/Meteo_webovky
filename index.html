@@ -2424,35 +2424,53 @@
     #deviceSettings p { font-size:.85rem;line-height:1.5;overflow-wrap:anywhere; }
     #deviceSettings .device-actions { display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem; }
     #deviceSettings summary { min-height:44px;padding:.6rem 0;box-sizing:border-box;cursor:pointer; }
-    .simple-view { max-width:880px;margin:0 auto;padding:.25rem 0 1.5rem; }
-    .simple-heading { display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.4rem 0 1rem; }
-    .simple-heading h1 { font-size:1.3rem;font-weight:600;margin:0; }
-    .simple-heading select { min-width:0;max-width:65%;min-height:44px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.55rem;font:inherit;font-size:1rem; }
-    .simple-temperature { background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:18px;padding:1.4rem 1.5rem; }
-    .simple-label { color:var(--muted);font-size:.85rem; }
-    .simple-temperature-value { display:flex;align-items:baseline;gap:.5rem;margin:.4rem 0; }
-    #simpleTemp { font-size:clamp(4rem,14vw,7rem);line-height:1.1;font-weight:500;letter-spacing:-.05em;overflow-wrap:anywhere;min-width:0; }
-    .simple-temperature-value .simple-unit { font-size:1.7rem;color:var(--muted); }
-    .simple-time { color:var(--muted);font-size:.78rem;line-height:1.6;margin:.7rem 0 0;overflow-wrap:anywhere; }
-    .simple-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.75rem 0; }
-    .simple-metric { background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1rem;min-width:0;margin:0; }
-    .simple-metric dt { color:var(--muted);font-size:.78rem;min-height:2.6em; }
-    .simple-metric dd { margin:.35rem 0 0;font-variant-numeric:tabular-nums; }
-    .simple-number { font-size:clamp(1.15rem,5vw,1.8rem);font-weight:600;overflow-wrap:anywhere; }
-    .simple-metric .simple-unit { display:block;color:var(--muted);font-size:.75rem;margin-top:.2rem; }
-    .simple-status { color:var(--muted);font-size:.85rem;line-height:1.5;margin:1rem 0 .5rem;overflow-wrap:anywhere; }
-    .simple-status.data-state-error { color:var(--red); }
-    .simple-status.data-state-warning { color:var(--yellow); }
-    .simple-more { display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-size:.85rem;text-underline-offset:4px; }
-    body[data-view="modern2"] #headerStationPicker,body[data-view="modern2"] #headerStationName { display:none; }
-    body[data-view="modern2"] .status-bar,body[data-view="modern2"] #dataStatusDetails { display:none; }
-    body[data-view="modern2"] .nav-pills { justify-content:flex-end; }
-    @media(max-width:480px) {
-      .simple-heading { align-items:flex-start;flex-direction:column;gap:.6rem; }
-      .simple-heading select { width:100%;max-width:100%; }
-      .simple-temperature { padding:1.15rem; }
-      .simple-metric { padding:.8rem .65rem; }
-    }
+    .simple-heading{display:flex;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
+    .simple-heading select{min-width:0;min-height:44px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.45rem .65rem;font:inherit}
+    .simple-status.data-state-error{color:var(--red)}
+    .simple-status.data-state-warning{color:var(--yellow)}
+    body[data-view="modern2"] :is(#headerStationPicker,#headerStationName,.status-bar,#dataStatusDetails){display:none}
+    body[data-view="modern2"] .nav-pills{justify-content:flex-end}
+    .quick-overview{max-width:1060px;padding:clamp(.65rem,2vw,1.3rem) 0 2rem;display:grid;gap:1rem}
+    .quick-overview[hidden],.quick-overview [hidden]{display:none!important}
+    .quick-header,.quick-card{min-width:0;border:1px solid var(--border);border-radius:16px;background:var(--bg2);color:var(--text);padding:clamp(.8rem,2.4vw,1.5rem)}
+    .quick-header{border-top:3px solid var(--accent)}
+    .quick-overview .simple-heading{margin:0 0 .7rem;align-items:end}
+    .quick-overview .simple-heading h1{font-size:clamp(1.35rem,4vw,2.05rem);font-weight:750}
+    .quick-overview .simple-heading label{color:var(--muted);max-width:100%;font-size:.82rem}
+    .quick-overview .simple-heading select{display:block;width:100%;max-width:100%;margin-top:.25rem}
+    .quick-kicker{color:var(--muted);margin:0 0 .25rem;font-size:.81rem;font-weight:650}
+    .quick-current,.quick-section-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap}
+    .quick-current .simple-time{margin:0;font-size:.85rem}
+    .quick-current strong{display:block;margin-top:.15rem;color:var(--text);font-size:1.04rem}
+    .quick-overview .simple-status{margin:.45rem 0 .8rem}
+    .quick-card h2{margin:0;font-size:1.14rem}
+    .quick-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:.5rem}
+    .quick-metrics button,.quick-periods button,.quick-button,#quickDates input{min-height:44px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:.5rem .76rem;font:inherit;max-width:100%;box-sizing:border-box}
+    .quick-metrics button{min-width:0;text-align:left;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between;gap:.3rem}
+    .quick-metrics button>span,.quick-caption{color:var(--muted);font-size:.8rem;line-height:1.5}
+    .quick-metrics strong{font-size:clamp(1.15rem,4vw,1.62rem);font-variant-numeric:tabular-nums}
+    .quick-metrics small{font-size:.78rem;color:var(--muted)}
+    .quick-overview button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+    .quick-overview :is(button,input,select,a,summary,canvas):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .quick-periods,#quickDates{display:flex;align-items:end;gap:.45rem;flex-wrap:wrap;margin:.75rem 0}
+    #quickDates label{display:grid;gap:.3rem;min-width:0;font-size:.82rem}
+    .quick-caption{margin:.4rem 0}
+    .quick-caption:empty{display:none}
+    #quickChartWrap{width:100%;height:clamp(190px,32vw,315px);margin:.6rem 0}
+    #quickChart{display:block;width:100%;height:100%}
+    .quick-empty{padding:1rem;border:1px dashed var(--border);border-radius:9px;color:var(--muted);margin:.65rem 0 0}
+    .quick-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:.45rem;margin:.75rem 0 0}
+    .quick-stats:empty{display:none}
+    .quick-stats div{padding:.52rem .65rem;background:var(--bg3);border-radius:8px;min-width:0}
+    .quick-stats dt,.quick-stats dd{margin:0;overflow-wrap:anywhere}
+    .quick-stats dt{color:var(--muted);font-size:.78rem}
+    .quick-stats dd{font-weight:650;font-size:.95rem;margin-top:.16rem}
+    .quick-records{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.87rem}
+    .quick-records th,.quick-records td{text-align:left;padding:.45rem 0;border-bottom:1px solid var(--border)}
+    .quick-records :is(th,td):last-child{text-align:right}
+    .quick-overview a{color:var(--text);text-underline-offset:3px}
+    .quick-diagnostics p{color:var(--muted);margin:.55rem 0;white-space:pre-line}
+    @media(max-width:480px){.quick-overview .simple-heading{align-items:stretch}.quick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
   <dialog id="deviceSettings" aria-labelledby="deviceSettingsTitle">
     <div class="device-heading"><h2 id="deviceSettingsTitle">Nastavení meteostanice</h2>
@@ -2480,8 +2498,8 @@
   <header>
     <span class="site-title" style="min-width:140px">🌤 Meteostanice
       <a id="appVersion" class="app-version"
-        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0303"
-        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.30.3</a>
+        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0310"
+        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.31.0</a>
     </span>
     <span id="headerStationName"
       style="position:absolute;left:50%;transform:translateX(-50%);font-size:1.35rem;font-weight:700;color:#fff;letter-spacing:.02em;pointer-events:none;white-space:nowrap;max-width:60%">–</span>
@@ -2536,12 +2554,12 @@
   <nav class="page-navigation" id="pageNavigation" aria-label="Hlavní stránky">
     <button type="button" id="pageNavigationToggle" class="page-navigation-toggle"
       aria-expanded="false" aria-controls="pageNavigationLinks">
-      <span id="pageNavigationCurrent">Hlavní přehled</span>
+      <span id="pageNavigationCurrent">Přehled počasí</span>
     </button>
     <div class="page-navigation-inner" id="pageNavigationLinks">
-      <a class="page-link" href="#prehled" data-page="main" aria-current="page" aria-controls="page-main">Hlavní přehled</a>
-      <a class="page-link" href="#moderni" data-page="modern" aria-controls="page-main">Moderní přehled</a>
-      <a class="page-link" href="#moderni2" data-page="modern2" aria-controls="page-modern2">Moderní přehled 2</a>
+      <a class="page-link" href="#moderni2" data-page="modern2" aria-current="page" aria-controls="page-modern2">Přehled počasí</a>
+      <a class="page-link" href="#prehled" data-page="main" aria-controls="page-main">Podrobná měření</a>
+      <a class="page-link" href="#moderni" data-page="modern" aria-controls="page-main">Přizpůsobitelné karty</a>
       <a class="page-link" href="#analytika" data-page="analytics" aria-controls="tab-analytics">📊 Analytické grafy</a>
       <a class="page-link" href="#design-lab" data-page="lab" aria-controls="page-lab">Design Lab</a>
     </div>
@@ -3623,23 +3641,57 @@
       </div>
       <details class="comparison-data" data-info><summary>Ovládání a výpočty analytických grafů</summary><p class="ana-note">Časy jsou v zóně prohlížeče; CSV neobsahuje jednoznačnou zónu stanice. Grafické body se pro velké rozsahy redukují se zachováním extrémů; statistiky se počítají z úplných původních měření. Přetažení vodorovně posouvá čas, svislý pohyb nechává posun stránky. +/− a šipky ovládají graf s fokusem. Regrese ani napětí neurčují kapacitu baterie nebo příčinu změn.</p></details>
     </main>
-    <main id="page-modern2" class="app-page simple-view" aria-label="Moderní přehled 2" hidden>
-      <div class="simple-heading">
-        <h1>Počasí právě teď</h1>
-        <select id="simpleStation" aria-label="Meteostanice" onchange="switchStation(Number(this.value))"></select>
-      </div>
-      <section class="simple-temperature" aria-label="Aktuální teplota">
-        <div class="simple-label">Teplota</div>
-        <div class="simple-temperature-value"><span id="simpleTemp">–</span><span class="simple-unit">°C</span></div>
-        <p class="simple-time"><span id="simpleTimeLabel">Poslední záznam</span>: <time id="simpleTime">Zatím bez dat</time></p>
+    <main id="page-modern2" class="app-page simple-view quick-overview" aria-labelledby="quickHeading" hidden>
+      <section class="quick-header" aria-labelledby="quickHeading">
+        <div class="simple-heading">
+          <div><p class="quick-kicker">Měření meteostanice</p><h1 id="quickHeading">Přehled počasí</h1></div>
+          <label for="simpleStation">Stanice <select id="simpleStation" onchange="switchStation(Number(this.value))"></select></label>
+        </div>
+        <div class="quick-current"><p class="simple-time"><span id="simpleTimeLabel">Poslední měření</span><strong><time id="simpleTime">Zatím bez dat</time></strong></p><button class="quick-button" type="button" id="quickRefresh" onclick="manualRefresh()">↻ Obnovit</button></div>
+        <p id="simpleStatus" class="simple-status" role="status" aria-atomic="true">Zatím bez dat</p>
+        <div class="quick-metrics" id="quickMetrics" role="group" aria-label="Veličina grafu">
+          <button type="button" data-quick-metric="temp" aria-pressed="true" hidden><span>Teplota</span><strong><span id="simpleTemp">–</span> <small>°C</small></strong></button>
+          <button type="button" data-quick-metric="hum" aria-pressed="false" hidden><span>Vlhkost</span><strong><span id="simpleHum">–</span> <small>%</small></strong></button>
+          <button type="button" data-quick-metric="pressure" aria-pressed="false" hidden><span>Tlak</span><strong><span id="simplePressure">–</span> <small>hPa</small></strong></button>
+          <button type="button" data-quick-metric="rainInc" aria-pressed="false" hidden><span>Přírůstek srážek</span><strong><span id="simpleRainInc">–</span> <small>mm</small></strong></button>
+          <button type="button" data-quick-metric="voltage" aria-pressed="false" hidden><span>Napětí baterie</span><strong><span id="simpleVoltage">–</span> <small>V</small></strong></button>
+          <button type="button" data-quick-metric="rain" aria-pressed="false" hidden><span>Srážkový čítač</span><strong><span id="simpleRain">–</span> <small>mm</small></strong></button>
+          <button type="button" data-quick-metric="tank" aria-pressed="false" hidden><span>Údaj nádrže</span><strong><span id="simpleTank">–</span></strong></button>
+        </div>
+        <p id="quickMetricNotice" class="quick-caption" role="status"></p>
       </section>
-      <div class="simple-grid">
-        <dl class="simple-metric"><dt>Vlhkost</dt><dd><span class="simple-number" id="simpleHum">–</span><span class="simple-unit">%</span></dd></dl>
-        <dl class="simple-metric"><dt>Tlak</dt><dd><span class="simple-number" id="simplePressure">–</span><span class="simple-unit">hPa</span></dd></dl>
-        <dl class="simple-metric"><dt>Napětí baterie</dt><dd><span class="simple-number" id="simpleVoltage">–</span><span class="simple-unit">V</span></dd></dl>
-      </div>
-      <p id="simpleStatus" class="simple-status" role="status" aria-atomic="true">Zatím bez dat</p>
-      <a class="simple-more" href="#moderni">Podrobný přehled →</a>
+      <section class="quick-card" aria-labelledby="quickGraphTitle">
+        <div class="quick-section-heading"><h2 id="quickGraphTitle">Historie měření</h2><p id="quickSeriesSource" class="quick-caption"></p></div>
+        <div id="quickPeriods" class="quick-periods" role="group" aria-label="Období grafu">
+          <button type="button" data-quick-period="today" aria-pressed="false">Dnes</button>
+          <button type="button" data-quick-period="day" aria-pressed="true">24 h</button>
+          <button type="button" data-quick-period="week" aria-pressed="false">7 dní</button>
+          <button type="button" data-quick-period="month" aria-pressed="false">30 dní</button>
+          <button type="button" data-quick-period="custom" aria-pressed="false" aria-controls="quickDates">Vlastní rozsah</button>
+        </div>
+        <form id="quickDates" hidden>
+          <label>Od <input id="quickFrom" type="date" required></label>
+          <label>Do <input id="quickTo" type="date" required></label>
+          <button class="quick-button" type="submit">Zobrazit</button>
+        </form>
+        <p id="quickRange" class="quick-caption" role="status"></p>
+        <p id="quickCoverage" class="quick-caption"></p>
+        <button id="quickFull" class="quick-button" type="button" onclick="manualRefresh()" hidden>Načíst celou historii</button>
+        <div id="quickChartWrap" hidden><canvas id="quickChart" tabindex="0" role="img" aria-labelledby="quickGraphTitle" aria-describedby="quickRange quickStats quickChartHelp"></canvas></div>
+        <p id="quickChartHelp" class="quick-caption" hidden>Klepnutím do grafu nebo šipkami zobrazíš hodnotu konkrétního záznamu.</p>
+        <p id="quickReading" role="status" class="quick-caption"></p>
+        <p id="quickEmpty" class="quick-empty" role="status">Zatím bez měření.</p>
+        <dl id="quickStats" class="quick-stats"></dl>
+      </section>
+      <section class="quick-card" aria-labelledby="quickRowsTitle">
+        <div class="quick-section-heading"><h2 id="quickRowsTitle">Záznamy ve výběru</h2><a href="#prehled" id="quickAllRows">Celá tabulka →</a></div>
+        <p class="quick-caption">Posledních až 12 záznamů vybrané veličiny a období.</p>
+        <table class="quick-records"><thead><tr><th scope="col">Čas záznamu</th><th scope="col" id="quickColumn">Hodnota</th></tr></thead><tbody id="quickRows"></tbody></table>
+      </section>
+      <details class="quick-card quick-diagnostics"><summary>Stav dat</summary>
+        <p id="quickTransfer"></p><p id="quickSync"></p><p id="quickHistory"></p><p id="quickDuplicates" class="quick-caption"></p>
+        <a href="#prehled">Podrobný přehled a diagnostika →</a>
+      </details>
     </main>
     <main id="page-lab" class="app-page lab" data-theme="light" data-variant="a" aria-labelledby="labTitle" hidden>
       <aside class="lab-sidebar" aria-label="Nabídka Design Labu" onkeydown="if(event.key==='Escape')designLab.closeMenu()">
@@ -4016,6 +4068,7 @@
       updateThemeBtns();
       closeAllDD();
       if (analyticsActive()) analyticsRedraw();
+      if (currentPage === "modern2") paintQuickChart();
     }
     function updateThemeBtns() {
       document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
@@ -6442,6 +6495,8 @@
     const EXPLORER_SLICED_RANGE = 75000;
 
     function invalidateDerivedData({ keepDataDiagnostics = false } = {}) {
+      quickState.revision++;
+      quickState.available = quickState.series = null;
       hideCurrentChart();
       if (!keepDataDiagnostics || !activeInfo || activeInfo.trigger !== el("dataValidationTrigger")) closeInfoPopover();
       analyticsInvalidate();
@@ -7724,8 +7779,172 @@
       if (currentPage === "lab") designLab.render();
     }
 
-    // A compact projection of the same latest row/status, without a second
-    // store, data fetch, aggregation or chart. Missing values stay missing.
+    // The primary overview is a projection of the existing station store.
+    // These controls never call the transport; full history/refresh is explicit.
+    const QUICK_DAY = 86400000;
+    const QUICK_FIELDS = {
+      temp: ["Teplota", "°C", 1, "simpleTemp"], hum: ["Vlhkost", "%", 1, "simpleHum"],
+      pressure: ["Tlak", "hPa", 1, "simplePressure"], rainInc: ["Přírůstek srážek", "mm", 1, "simpleRainInc"],
+      voltage: ["Napětí baterie", "V", 2, "simpleVoltage"], rain: ["Srážkový čítač", "mm", 1, "simpleRain"],
+      tank: ["Údaj nádrže", "", 1, "simpleTank"]
+    };
+    const quickState = { metric:"temp", period:"day", from:"", to:"", revision:0, available:null, series:null, cursor:null };
+    function quickBounds(period, latest, from, to, now = Date.now()) {
+      if (period === "custom") {
+        const first = localDayBounds(from), last = localDayBounds(to);
+        return first && last && first.from <= last.to ? { from:first.from, to:last.to } : null;
+      }
+      if (period === "today") return localDayBounds(localDateKey(new Date(now)));
+      const span = { day:1, week:7, month:30 }[period];
+      if (!span || !Number.isFinite(latest)) return null;
+      const end = Math.min(now,latest);
+      return { from:end-span*QUICK_DAY, to:end };
+    }
+    function quickCadence(source, start, end) {
+      const differences = [];
+      for (let i=start+1; i<Math.min(end,start+200); i++) {
+        const delta = source[i-1].ts.getTime()-source[i].ts.getTime();
+        if (delta>0) differences.push(delta);
+      }
+      differences.sort((a,b)=>a-b);
+      return differences.length ? Math.max(900000,differences[differences.length>>1]*3) : 5400000;
+    }
+    function quickMissingCalendarDay(previous, current) {
+      // Only construct dates near a day-sized jump. Include short DST days.
+      if (current-previous < 22*3600000) return false;
+      const tomorrow = localCalendarDay(1,new Date(previous));
+      const d = new Date(current);
+      return localDateKey(d)>localDateKey(tomorrow);
+    }
+    function quickSeries(source, key, range, buckets = 180) {
+      const {start,end}=historyRangeBounds(source,range.from,range.to);
+      const stats={count:0,sum:0,min:Infinity,max:-Infinity};
+      const columns=new Array(buckets), step=Math.max((range.to-range.from+1)/buckets,1);
+      const maxGap=quickCadence(source,start,end);
+      let previous=null, gap=false;
+      for(let i=end-1;i>=start;i--){
+        const row=source[i], at=row.ts.getTime(), value=row[key];
+        if(!Number.isFinite(value)){gap=true;continue;}
+        stats.count++;stats.sum+=value;stats.min=Math.min(stats.min,value);stats.max=Math.max(stats.max,value);
+        const slot=Math.min(buckets-1,Math.floor((at-range.from)/step));
+        const point={at,value};
+        const separated=gap||(previous!==null&&(at-previous>maxGap||quickMissingCalendarDay(previous,at)));
+        const current=columns[slot];
+        if(current){
+          if(separated)current.fragmented=true;
+          current.last=point;
+          if(value<current.low.value)current.low=point;
+          if(value>current.high.value)current.high=point;
+        }else columns[slot]={first:point,last:point,low:point,high:point,breakBefore:separated,fragmented:false};
+        previous=at;gap=false;
+      }
+      const points=[];
+      for (const column of columns) {
+        if(!column)continue;
+        // A reduced bucket with gaps is drawn as isolated points. It must
+        // never hide a gap by falsely connecting points across it.
+        if(column.breakBefore||column.fragmented)points.push(null);
+        for(const point of [...new Set([column.first,column.low,column.high,column.last])].sort((a,b)=>a.at-b.at)){
+          points.push(point);
+          if(column.fragmented)points.push(null);
+        }
+      }
+      return {stats,points,start,end,range};
+    }
+    function quickFormat(value, key) {
+      const [,unit,precision]=QUICK_FIELDS[key];
+      return Number.isFinite(value)?fmt(value,precision)+(unit?" "+unit:""):"–";
+    }
+    function paintQuickChart() {
+      if(currentPage!=="modern2")return;
+      const canvas=el("quickChart"), model=quickState.series, measure=canvas.getBoundingClientRect?.();
+      if(!measure||measure.width<10||measure.height<10||!model?.stats.count)return;
+      const ctx=canvas.getContext("2d");if(!ctx)return;
+      const {width:w,height:h}=measure, scale=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);ctx.scale(scale,scale);
+      const colors=getComputedStyle(canvas);
+      const get=(name, fallback)=>colors.getPropertyValue(name).trim()||fallback;
+      const {min,max}=model.stats, pad=max===min?Math.max(.15,Math.abs(max)*.005):(max-min)*.09;
+      const left=w<360?55:65,right=w-12,top=13,bottom=h-30,span=Math.max(1,model.range.to-model.range.from);
+      const x=at=>left+(at-model.range.from)/span*(right-left);
+      const y=value=>bottom-(value-(min-pad))/(max-min+2*pad)*(bottom-top);
+      ctx.font="11px system-ui";ctx.fillStyle=get("--text","#172431");ctx.strokeStyle=get("--border","#b9ccd4");ctx.lineWidth=1;
+      ctx.textAlign="right";
+      for(let i=0;i<5;i++){
+        const py=top+i*(bottom-top)/4,value=max+pad-i*(max-min+2*pad)/4;
+        ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(right,py);ctx.stroke();
+        ctx.fillText(fmt(value,QUICK_FIELDS[model.key][2]),left-6,py+4);
+      }
+      const long=span>QUICK_DAY*1.1,ticks=w<370?3:5;
+      for(let i=0;i<ticks;i++){
+        const part=i/(ticks-1),at=new Date(model.range.from+span*part);
+        ctx.textAlign=i===0?"left":i===ticks-1?"right":"center";
+        ctx.fillText(long?at.toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"}):fmtTime(at),left+part*(right-left),h-9);
+      }
+      ctx.strokeStyle=ctx.fillStyle=get("--accent","#008877");ctx.lineWidth=2;
+      ctx.beginPath();let drawing=false;
+      for(const point of model.points){
+        if(!point){drawing=false;continue;}
+        const px=x(point.at),py=y(point.value);
+        if(drawing&&model.key!=="rainInc")ctx.lineTo(px,py);
+        else ctx.moveTo(px,py);
+        drawing=true;
+      }
+      ctx.stroke();
+      for(let i=0;i<model.points.length;i++){
+        const p=model.points[i];
+        if(!p)continue;
+        if(model.key==="rainInc"||!model.points[i-1]||!model.points[i+1]){
+          ctx.beginPath();ctx.arc(x(p.at),y(p.value),model.points.length<80?2.6:1.55,0,Math.PI*2);ctx.fill();
+        }
+      }
+      const row=quickState.cursor===null?null:model.source[quickState.cursor];
+      if(row){
+        const px=x(row.ts.getTime());
+        ctx.strokeStyle=get("--text","#172431");ctx.lineWidth=1;ctx.setLineDash([4,3]);
+        ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();ctx.setLineDash([]);
+        if(Number.isFinite(row[model.key])){
+          ctx.beginPath();ctx.arc(px,y(row[model.key]),4,0,2*Math.PI);ctx.fill();
+        }
+      }
+    }
+    function renderQuickHistory(key, latest) {
+      const range=quickBounds(quickState.period,latest,quickState.from,quickState.to);
+      const hasRange=Boolean(range), source=store.rows, field=QUICK_FIELDS[key];
+      const cached=quickState.series;
+      if(cached && hasRange && cached.source===source && cached.revision===quickState.revision &&
+        cached.key===key && cached.range.from===range.from && cached.range.to===range.to)return;
+      const model=hasRange?quickSeries(source,key,range):null;
+      quickState.series=model?{...model,source,key,revision:quickState.revision}:null;
+      quickState.cursor=null;
+      setNodeText(el("quickReading"),"");
+      setNodeText(el("quickGraphTitle"),field[0]+(field[1]?" · "+field[1]:"")+" v čase");
+      setNodeText(el("quickColumn"),field[0]+(field[1]?" ("+field[1]+")":""));
+      const stamp=at=>fmtDT(new Date(at));
+      const newest=source[0]?.ts?.getTime?.(), oldest=source.at(-1)?.ts?.getTime?.();
+      const incomplete=hasRange&&source.length&&!store.fullLoaded&&range.from<oldest;
+      el("quickFull").hidden=!(incomplete&&CFG.source!=="mqtt");
+      setNodeText(el("quickRange"),hasRange?"Vybráno: "+stamp(range.from)+" až "+stamp(range.to):quickState.period==="custom"?"Vyber platné datum od a do.":"Čekám na čas prvního záznamu.");
+      const observed=model?.end>model?.start? "Záznamy ve výběru: "+stamp(source[model.end-1].ts.getTime())+" až "+stamp(source[model.start].ts.getTime())+".":"";
+      setNodeText(el("quickCoverage"),(incomplete?"Načtený výřez nepokrývá celé období. ":"")+observed+
+        (Number.isFinite(newest)&&newest>Date.now()?" Zdroj uvádí i časy v budoucnosti.":""));
+      const hasValues=Boolean(model?.stats.count),stats=model?.stats;
+      el("quickChartWrap").hidden=!hasValues;
+      el("quickChartHelp").hidden=!hasValues;
+      el("quickEmpty").hidden=hasValues;
+      setNodeText(el("quickEmpty"),!source.length?"Zatím bez záznamů. Zkontroluj stav dat.":!hasRange?"Neplatný nebo neúplný rozsah.":model.start===model.end?"V tomto období nejsou načtené záznamy.":"Pro tuto veličinu nejsou v období platné hodnoty.");
+      const showStats=hasValues&&!["rainInc","rain","tank"].includes(key);
+      const statsList=hasValues?[["Platné hodnoty",stats.count.toLocaleString("cs-CZ")]]:[];
+      if(showStats)statsList.push(["Minimum",quickFormat(stats.min,key)],["Průměr",quickFormat(stats.sum/stats.count,key)],["Maximum",quickFormat(stats.max,key)]);
+      el("quickStats").innerHTML=statsList.map(([label,value])=>"<div><dt>"+label+"</dt><dd>"+value+"</dd></div>").join("");
+      const rows=model?source.slice(model.start,Math.min(model.end,model.start+12)):[];
+      el("quickRows").innerHTML=rows.length?rows.map(row=>"<tr><td>"+fmtDT(row.ts)+"</td><td>"+quickFormat(row[key],key)+"</td></tr>").join(""):'<tr><td colspan="2">Žádné načtené záznamy.</td></tr>';
+      paintQuickChart();
+    }
+    function syncQuickControls() {
+      for(const button of document.querySelectorAll("[data-quick-period]"))button.setAttribute("aria-pressed",String(button.dataset.quickPeriod===quickState.period));
+      el("quickDates").hidden=quickState.period!=="custom";
+    }
     function renderSimpleOverview() {
       if (currentPage !== "modern2") return;
       const select = el("simpleStation");
@@ -7733,18 +7952,96 @@
       if (select.innerHTML !== options) select.innerHTML = options;
       if (select.value !== String(activeIdx)) select.value = String(activeIdx);
       const row = store.rows[0];
-      for (const [id, key, decimals] of [["simpleTemp", "temp", 1], ["simpleHum", "hum", 1], ["simplePressure", "pressure", 1], ["simpleVoltage", "voltage", 2]])
-        setNodeText(el(id), Number.isFinite(row?.[key]) ? fmt(row[key], decimals) : "–");
+      const keys=Object.keys(QUICK_FIELDS);
+      if(quickState.available?.revision!==quickState.revision||quickState.available?.source!==store.rows){
+        const missing=new Set(keys);
+        for(const r of store.rows){
+          for(const k of missing)if(Number.isFinite(r[k]))missing.delete(k);
+          if(!missing.size)break;
+        }
+        quickState.available={source:store.rows,revision:quickState.revision,fields:new Set(keys.filter(k=>!missing.has(k)))};
+      }
+      const available=quickState.available.fields;
+      const key=available.has(quickState.metric)?quickState.metric:keys.find(k=>available.has(k))||quickState.metric;
+      setNodeText(el("quickMetricNotice"),available.size&&quickState.metric!==key?QUICK_FIELDS[quickState.metric][0]+" tu není v načtených datech. Zobrazuji: "+QUICK_FIELDS[key][0]+".":"");
+      for(const [k,[, ,decimals,id]] of Object.entries(QUICK_FIELDS))
+        setNodeText(el(id),Number.isFinite(row?.[k])?fmt(row[k],decimals):"–");
+      for(const button of document.querySelectorAll("[data-quick-metric]")){
+        button.hidden=!available.has(button.dataset.quickMetric);
+        button.setAttribute("aria-pressed",String(button.dataset.quickMetric===key));
+      }
       const ts = row?.ts?.getTime?.(), date = Number.isFinite(ts) ? new Date(ts) : null;
       const time = el("simpleTime");
       setNodeText(time, date ? fmtDT(date) : row ? "Čas není dostupný" : "Zatím bez dat");
       time.title = date ? intervalTimestamp(date) : "";
       if (date) time.setAttribute?.("datetime", date.toISOString());
       else time.removeAttribute?.("datetime");
-      setNodeText(el("simpleTimeLabel"), el("dataRecordLabel").textContent);
+      const mqttRow=row&&dataStatus.latestRow===row&&dataStatus.latestKind==="mqtt";
+      setNodeText(el("simpleTimeLabel"),mqttRow?"Poslední příjem MQTT":"Poslední měření");
       setNodeText(el("simpleStatus"), el("dataStatusSummary").textContent);
       el("simpleStatus").className = "simple-status " + (el("dataStatusSummary").className || "");
+      setNodeText(el("quickSeriesSource"),CFG.source==="mqtt"?"Živé zprávy MQTT · čas příjmu":CFG.source==="both"?"Google Sheets a příjem MQTT":"Historie z Google Sheets");
+      for(const [target,source] of [["quickTransfer","dataTransferState"],["quickSync","dataLastSync"],["quickHistory","dataHistoryScope"]])
+        setNodeText(el(target),el(source).textContent);
+      const duplicates=dataStatus.sheets.acceptedValidation?.duplicates;
+      setNodeText(el("quickDuplicates"),duplicates?"Shodné řádky v CSV: "+duplicates.toLocaleString("cs-CZ")+". Bez identifikátoru nelze potvrdit opakovaný přenos. Hodnoty zůstávají zachované.":"");
+      renderQuickHistory(key,ts);
     }
+    el("quickMetrics").addEventListener("click",event=>{
+      const key=event.target.closest("[data-quick-metric]")?.dataset.quickMetric;
+      if(!Object.hasOwn(QUICK_FIELDS,key))return;
+      quickState.metric=key;renderSimpleOverview();
+    });
+    el("quickPeriods").addEventListener("click",event=>{
+      const period=event.target.closest("[data-quick-period]")?.dataset.quickPeriod;
+      if(!["today","day","week","month","custom"].includes(period))return;
+      if(period==="custom"&&!quickState.from){
+        const d=store.rows[0]?.ts||new Date();
+        quickState.from=quickState.to=localDateKey(d);
+        el("quickFrom").value=el("quickTo").value=quickState.from;
+      }
+      quickState.period=period;syncQuickControls();renderSimpleOverview();
+    });
+    el("quickDates").addEventListener("submit",event=>{
+      event.preventDefault();
+      quickState.from=el("quickFrom").value;quickState.to=el("quickTo").value;
+      renderSimpleOverview();
+    });
+    el("quickAllRows").addEventListener("click",event=>{
+      if(event.button>0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();showAppPage("main");el("dashboardTab-hist").click();
+    });
+    function setQuickCursor(index) {
+      const model=quickState.series;
+      if(!model||model.start===model.end)return;
+      quickState.cursor=Math.max(model.start,Math.min(model.end-1,index));
+      const row=model.source[quickState.cursor];
+      const value=Number.isFinite(row[model.key])?quickFormat(row[model.key],model.key):"Hodnota v záznamu chybí.";
+      setNodeText(el("quickReading"),intervalTimestamp(row.ts)+" · "+value);
+      paintQuickChart();
+    }
+    el("quickChart").addEventListener("click",event=>{
+      const model=quickState.series;
+      if(!model||model.start===model.end)return;
+      const rect=event.currentTarget.getBoundingClientRect(), left=rect.width<360?55:65;
+      const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left-left)/(rect.width-left-12)));
+      const at=model.range.from+ratio*(model.range.to-model.range.from);
+      const n=historyRangeBounds(model.source,at,at).start;
+      const candidates=[n-1,n].filter(i=>i>=model.start&&i<model.end);
+      if(candidates.length)setQuickCursor(candidates.reduce((a,b)=>
+        Math.abs(model.source[a].ts.getTime()-at)<=Math.abs(model.source[b].ts.getTime()-at)?a:b));
+    });
+    el("quickChart").addEventListener("keydown",event=>{
+      const model=quickState.series;
+      if(!model||!["ArrowLeft","ArrowRight","Home","End","Escape"].includes(event.key))return;
+      event.preventDefault();
+      if(event.key==="Escape"){quickState.cursor=null;setNodeText(el("quickReading"),"");paintQuickChart();return;}
+      if(event.key==="Home")setQuickCursor(model.end-1);
+      else if(event.key==="End")setQuickCursor(model.start);
+      else setQuickCursor(quickState.cursor===null?model.start:quickState.cursor+(event.key==="ArrowLeft"?1:-1));
+    });
+    if(typeof ResizeObserver==="function")new ResizeObserver(paintQuickChart).observe(el("quickChartWrap"));
+    else window.addEventListener?.("resize",paintQuickChart);
 
     function updateVisibleDataStatus() {
       if (document.hidden) return;
@@ -7785,7 +8082,7 @@
     let currentPage = "main";
     function appPageFromHash() {
       if (["#design-lab", "#design-lab-koncepty"].includes(location.hash)) return "lab";
-      return location.hash === "#analytika" ? "analytics" : location.hash === "#moderni2" ? "modern2" : location.hash === "#moderni" ? "modern" : "main";
+      return location.hash === "#analytika" ? "analytics" : !location.hash || location.hash === "#moderni2" ? "modern2" : location.hash === "#moderni" ? "modern" : "main";
     }
     const designLab = (() => {
       const fields = [
@@ -8207,7 +8504,7 @@
       el("page-lab").hidden = page !== "lab";
       if (page === "lab" && !updateHistory) designLab.syncRoute();
       updateChartLibraryStatus();
-      if (page === "modern2" || page === "lab") renderDataStatus();
+      if (page === "modern2" || page === "lab") { renderDataStatus(); if(page==="modern2")paintQuickChart(); }
       else renderMeasurementCadence();
       document.querySelectorAll(".page-link").forEach(link => {
         if (link.dataset.page === page) {
@@ -8310,6 +8607,8 @@
         const tab = btn.dataset.tab;
         selectDashboardTab(tab);
         if (dashboardHeavyTabs.has(tab) && !store.fullLoaded) {
+          // A failed full download must not hide already loaded measurements.
+          if(tab==="hist"&&store.rows.length)refreshTab("hist");
           el("yearStatsContent") && (el("yearStatsContent").innerHTML = '<p style="color:var(--muted);padding:1rem">Načítám celou historii…</p>');
           ensureFullData(() => {
             tabDirtyState[tab] = true;

@@ -2,7 +2,7 @@
 
 **Co to je:** statický dashboard tří meteostanic. Aplikace běží v prohlížeči; místní Node server jen obsluhuje soubory. Bez instalace npm a kompilace. Zdrojová měření čte z Google Sheets CSV, MQTT je volitelný, UV má vlastní zdroj.
 
-**Výchozí stav (ověřeno 13. 12. 2026):** `codex-dev` na `0f1b369` obsahuje v0.30.3 (celý název období v mobilní galerii Design Lab). Produkční `main` je samostatná větev: její obsah nenahrazuj vývojovou verzí bez schválení. Číslo v HTML ani záznam v [přehledu verzí](../RELEASE_NOTES.md) neprokazují nasazení.
+**Kandidát v0.31.0:** výchozí Přehled počasí staví na původním Moderním přehledu 2 a sdílí jeden store. Data ze tří stanic a výpadky ověřeny podle [reportu](REDESIGN_031.md). Výchozí `codex-dev` na `4be6640`; nasazení kandidáta až po výslovném souhlasu. Produkční `main` neměnit.
 
 **Start:** z kořene `node server.js` → `http://localhost:8080/`. Bez živé sítě: `node --test tests/*.test.js` (CI používá Node 24). Pro konkrétní změnu nejdřív vyber cílený test v [mapě architektury](ARCHITECTURE.md).
 
