@@ -38,8 +38,10 @@ test('failed refresh retains last successful validation, full history and readab
  assert.equal(a.run('dataStatus.sheets.successAt===successBefore && store.rows===rowsBefore && store.fullLoaded'),true);
  assert.match(a.nodes.get('dataTransferState').textContent,/chyba obnovy/);
  assert.match(a.nodes.get('dataLastSync').textContent,/Před 1 min/);
+ assert.match(a.nodes.get('historySourceStatus').textContent,/Celý export z Google Sheets.*nepodařilo/);
  await accept(a,true);assert.equal(a.run('dataStatus.sheets.phase'),'ok');
  assert.equal(a.run('dataStatus.sheets.successAt===clock'),true);
+ assert.doesNotMatch(a.nodes.get('historySourceStatus').textContent,/nepodařilo/);
 });
 test('HTTP success with invalid exports never counts as a successful validation',async()=>{
  const a=fixture();await rejectExport(a,'<!doctype html><p>not a CSV export</p>');
@@ -69,6 +71,23 @@ test('MQTT connection and invalid messages do not pretend a measurement was rece
  assert.equal(a.nodes.get('dataHistoryScope').textContent,'Živé zprávy této relace');
  c.onConnectionLost({});assert.equal(a.run('dataStatus.mqtt.phase'),'error');
  assert.equal(a.run('dataStatus.mqtt.receivedAt===clock'),true);
+});
+test('MQTT-only history and a saved Sheet ID do not activate a Sheets request',async()=>{
+ const a=fixture();
+ a.run('CFG.source="mqtt";CFG.sheetId="previous_selection";CFG.mqttHost="fixture.invalid";connectMQTT()');
+ const client=a.clients[0];client.options.onSuccess();
+ client.onMessageArrived({payloadString:'{"temp":0}'});
+ a.run('globalThis.liveRows=store.rows;globalThis.historyReady=0;ensureFullData(()=>historyReady++);updatePartialBadge()');
+ assert.equal(a.requests.length,0);
+ await a.run('fetchSheets(false)');
+ await a.run('fetchSheets(true)');
+ assert.equal(a.requests.length,0);
+ assert.equal(a.run('historyReady===1 && store.rows===liveRows && store.rows[0].temp===0'),true);
+ assert.equal(a.run('!store.fullLoaded && !store._fullLoadPending && !store._onFullLoad.length'),true);
+ assert.equal(a.run('dataStatus.sheets.phase'), 'idle');
+ assert.equal(a.nodes.get('partialBadge').style.display,'none');
+ assert.match(a.nodes.get('historySourceStatus').textContent,/příjmu MQTT/);
+ assert.doesNotMatch(a.nodes.get('historySourceStatus').textContent,/Sheets/);
 });
 test('combined source keeps independent evidence and CSV replacement restores record provenance',async()=>{
  const a=fixture();a.run('CFG.source="both";CFG.mqttHost="fixture.invalid"');await accept(a,true);

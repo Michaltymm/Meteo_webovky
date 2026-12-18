@@ -1,5 +1,34 @@
 # Stav a stáří dat — METEO-009, v0.15.0
 
+## Původ a rozsah tabulky Historie od v0.31.2
+
+Tabulka označuje celý načtený export, načtený výřez nebo zprávy MQTT této
+relace. U čistého MQTT jde o **čas příjmu**, ne čas měření čidla. U Sheets
+je u tabulky vidět probíhající načítání, návrat z mezipaměti nebo chyba
+obnovy bez ztráty zobrazených řádků. Celý export stále nepotvrzuje souvislé
+pokrytí historie ani bezchybný provoz stanice.
+
+V kandidátu v0.31.1 (`64dd15b`) šla chyba vyvolat u stanice nastavené na
+„Pouze MQTT“ s dříve vyplněným Sheet ID: **Přehled počasí → Celá tabulka**
+vyvolalo jeden plný CSV dotaz aktivní stanice. Úspěšná odpověď pak mohla
+nahradit zprávy MQTT. Po opravě se v tomto režimu žádné Sheets načítání
+aktivní stanice nespustí; přepínání rozsahů pracuje s přijatými zprávami.
+Oddělené dotazy na ostatní stanice v horní liště nejsou součástí opravy.
+U Sheets a kombinace Sheets + MQTT zůstává postup načítání stejný.
+
+Cílená regrese je v `tests/data-status.test.js`. Pro kontrolu hlavního uživatelského
+vstupu spusť `node server.js` a potom:
+
+```sh
+python3 scripts/check-history-source-browser.py \
+  --chromium /cesta/chromium --chartjs /cesta/chart.umd.min.js
+```
+
+Test prochází přes místní server a používá řízené odpovědi včetně chyby 503
+a obnovy, skutečný Chart.js 4.4.0 a náhradu MQTT klienta. Před opravou
+test selže na nechtěném požadavku, po opravě porovnává řádky tabulky a stav
+ve všech třech režimech. Neprokazuje funkčnost fyzické stanice ani živého brokeru.
+
 ## Odstup mezi měřeními od v0.22.0
 
 Rozbalený **Stav dat → Načtená historie** u čistého zdroje Sheets ukazuje

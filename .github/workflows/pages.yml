@@ -5,6 +5,9 @@ on:
     branches: [main, codex-dev]
     paths:
       - index.html
+      - legacy-dashboard.html
+      - meteo-next-ui/**
+      - meteo-next-data/**
       - lab-atlas.js
       - lab-concepts.js
       - lab-concepts.css
@@ -17,6 +20,9 @@ on:
     branches: [main]
     paths:
       - index.html
+      - legacy-dashboard.html
+      - meteo-next-ui/**
+      - meteo-next-data/**
       - lab-atlas.js
       - lab-concepts.js
       - lab-concepts.css

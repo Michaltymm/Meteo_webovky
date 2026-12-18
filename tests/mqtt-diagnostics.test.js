@@ -129,3 +129,18 @@ test('diagnostic metadata is bounded and never stores payload, topic, broker or 
  assert.equal(a.nodes.get('dataValidationPanel').innerHTML.includes(payload),false);
  assert.match(a.nodes.get('dataValidationPanel').innerHTML,/Neznámý důvod/);
 });
+
+test('mixed history preserves descending order when a Sheets timestamp is later than MQTT receipt',()=>{
+ const {a,send}=fixture();
+ a.run(`store.rows=[{ts:new Date(clock+60000),temp:99},{ts:new Date(clock-60000),temp:12}];
+   globalThis.originalExport=store.rows.slice();currentPage="modern2"`);
+ send('{"temp":0}');
+ a.run('renderDataStatus(clock)');
+ assert.deepEqual(JSON.parse(a.run('JSON.stringify(store.rows.map(row=>row.temp))')),[99,0,12]);
+ assert.ok(a.run('store.rows[0]===originalExport[0] && store.rows[2]===originalExport[1]'));
+ assert.equal(a.run('quickState.series.stats.count'),2);
+ assert.equal(a.nodes.get('simpleTimeLabel').textContent,'Poslední příjem MQTT');
+ assert.equal(a.nodes.get('simpleTemp').textContent,'0.0');
+ assert.match(a.nodes.get('simpleStatus').textContent,/budoucnosti/);
+ assert.equal(snapshot(a).accepted,1);
+});

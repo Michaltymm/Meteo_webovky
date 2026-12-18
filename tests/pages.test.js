@@ -92,3 +92,17 @@ test('the atlas module is required only for versions using the second collection
   assert.ok(fs.existsSync(path.join(output,'dev','lab-atlas.js')));
   assert.equal(fs.existsSync(path.join(output,'lab-atlas.js')),false);
 });
+
+test('new dashboard assets and legacy fallback publish only for the declaring branch',t=>{
+  const {production,development,output}=fixture(t);
+  fs.appendFileSync(path.join(development,'index.html'),'<main data-meteo-next="1"></main>');
+  for(const name of ['legacy-dashboard.html','meteo-next-data/index.mjs','meteo-next-data/csv.mjs','meteo-next-data/optional.mjs','meteo-next-ui/app.mjs','meteo-next-ui/style.css']){
+    const dest=path.join(development,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,name);
+  }
+  fs.writeFileSync(path.join(development,'meteo-next-data','private.json'),'not an asset');
+  buildPages(production,development,output);
+  assert.ok(fs.existsSync(path.join(output,'dev/meteo-next-data/csv.mjs')));
+  assert.ok(fs.existsSync(path.join(output,'dev/legacy-dashboard.html')));
+  assert.equal(fs.existsSync(path.join(output,'meteo-next-data/csv.mjs')),false);
+  assert.equal(fs.existsSync(path.join(output,'dev/meteo-next-data/private.json')),false);
+});

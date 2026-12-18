@@ -56,6 +56,8 @@ vývojové větve. Samotná dostupnost staršího `/dev/` proto nedokazuje úsp�
 [scripts/build-pages.js](../scripts/build-pages.js) kopíruje `index.html`, čtyři explicitně vyjmenované JSON
 konfigurace a podpůrné JS/CSS soubory podle obsahu Design Labu dané větve. Zdrojové nástroje, audity, testy a Git metadata se nepublikují.
 Při přidání externích CSS/JS nebo obrázků aktualizovat seznam veřejných souborů i testy.
+Kořen s příznakem `data-meteo-next="1"` vyžaduje nové veřejné moduly z explicitního seznamu a
+`legacy-dashboard.html`; soubory se kopírují pouze pro tu větev, která nový vstup používá.
 Každá stránka načítá své JSON soubory relativně; zachovat tento způsob adresování.
 
 Bez npm instalace:

@@ -60,6 +60,7 @@ function createServer(rootDir = __dirname) {
         '.html': 'text/html',
         '.json': 'application/json',
         '.js': 'application/javascript',
+        '.mjs': 'application/javascript',
         '.css': 'text/css'
       };
       res.writeHead(200, {

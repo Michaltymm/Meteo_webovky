@@ -37,7 +37,7 @@ async def main():
     results={}
     async with async_playwright() as pw:
         browser=await pw.chromium.launch(executable_path=str(args.chromium),args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader'])
-        async def open_page(width, html=candidates, path='', delay=False, full=False):
+        async def open_page(width, html=candidates, path='', delay=False, future=False):
             context=await browser.new_context(viewport={'width':width,'height':920},timezone_id='Europe/Prague',has_touch=width<600)
             page=await context.new_page();await page.clock.set_fixed_time(NOW)
             errors=[];requests=[];marks={};faults={'enabled':False}
@@ -57,7 +57,12 @@ async def main():
                     if faults['enabled']:return await route.fulfill(status=503,body='Unavailable',headers={'Access-Control-Allow-Origin':'*'})
                     if delay and station==1 and size==400:await asyncio.sleep(.65)
                     if station==0 and size in (400,30000):marks[size]=perf_counter()
-                    try:return await route.fulfill(body=payloads[station,size],content_type='text/csv',headers={'Access-Control-Allow-Origin':'*'})
+                    body=payloads[station,size]
+                    if future:
+                        header,rows=body.split('\n',1)
+                        later=NOW+timedelta(hours=1)
+                        body=header+f'\n{later:%d.%m.%Y},{later:%H:%M:%S},99,1014.3,61,0,0,,4.12\n'+rows
+                    try:return await route.fulfill(body=body,content_type='text/csv',headers={'Access-Control-Allow-Origin':'*'})
                     except Exception:
                         if not delay:raise
                 if url.hostname=='api.open-meteo.com':return await route.fulfill(json={'hourly':{'uv_index':[0]*24}})
@@ -126,6 +131,28 @@ async def main():
             results[str(width)]={'all_stations':True,'fast_switch':True,'partial_and_empty':True,'refresh_error_retains_data':True,'requests':len(requests)}
             print(width,'px OK',flush=True)
             await context.close()
+        context,page,errors,requests,_,_=await open_page(390,future=True)
+        await page.wait_for_function('dataStatus.sheets.phase==="ok" && quickState.series?.stats.count>2')
+        assert 'budoucnosti' in await page.locator('#simpleStatus').inner_text()
+        assert await page.locator('#simpleTime').inner_text()=='16. 12. 2026 12:50'
+        assert await page.locator('#simpleTemp').inner_text()=='0.0'
+        assert await page.evaluate('quickState.series.range.to')==int((NOW-timedelta(minutes=2)).timestamp()*1000)
+        requests_before=len(requests)
+        for period in ('today','custom'):
+            await page.locator(f'[data-quick-period={period}]').click()
+            assert '23:59' in await page.locator('#quickRange').inner_text()
+            assert 'budoucnosti' in await page.locator('#quickCoverage').inner_text()
+            assert await page.evaluate('quickState.series.stats.max') < 99
+            assert '99.0' not in await page.locator('#quickRows').inner_text()
+            await page.locator('#quickChart').press('End')
+            assert '99.0' not in await page.locator('#quickReading').inner_text()
+        assert await page.evaluate('store.rows[0].temp')==99
+        assert len(requests)==requests_before and not errors,(requests,errors)
+        results['future_timestamp']={'excluded_from_chart_summary_table':True,'original_retained':True,'no_new_requests':True}
+        await page.evaluate('window.scrollTo(0,0)')
+        await page.screenshot(path=args.output/'Meteoweb-budouci-cas-390.png',full_page=True)
+        await context.close()
+        print('Future timestamp 390 px OK',flush=True)
         if args.baseline:
             performance={}
             for name,html,route in [('before',args.baseline.read_bytes(),'#prehled'),('after',candidates,'')]:

@@ -197,3 +197,35 @@ test('a full-load callback that switches station invalidates the remaining callb
   assert.equal(a.run('calls'), 0);
   assert.equal(a.run('store.fullLoaded'), false);
 });
+
+test('concurrent full-history readers share a failed full attempt without retrying in a chain', async () => {
+  const a = app();
+  const first = a.run('fetchSheets(true)');
+  const second = a.run('fetchSheets(true)');
+  const third = a.run('fetchSheets(true)');
+  for (let i = 0; i < 3; i++) {
+    a.requests[i].reject(new Error('offline'));
+    await settle();
+  }
+  assert.equal(a.requests.length, 3);
+  await Promise.all([first, second, third]);
+  assert.equal(a.run('store.fullLoaded'), false);
+  assert.equal(a.run('dataStatus.sheets.phase'), 'error');
+  const retry = a.run('fetchSheets(true)');
+  a.respond(3, csv(30)); await settle(); a.tick(); await retry;
+  assert.equal(a.run('store.rows[0].temp'), 30);
+  assert.equal(a.run('store.fullLoaded'), true);
+});
+
+test('quick fallback failure already attempted full history for waiting readers', async () => {
+  const a = app();
+  const quick = a.run('fetchSheets()');
+  const full = a.run('fetchSheets(true)');
+  for (let i = 0; i < 6; i++) {
+    a.requests[i].reject(new Error('offline'));
+    await settle();
+  }
+  assert.equal(a.requests.length, 6);
+  await Promise.all([quick, full]);
+  assert.equal(a.run('dataStatus.sheets.phase'), 'error');
+});

@@ -1,5 +1,46 @@
 # Přehled změn
 
+## v0.32.5
+
+- Na úzkých displejích má tlačítko Stav dat i dvojice odkazů v patičce dotykovou plochu vysokou alespoň 44 px. Rozložení na počítači zůstává stejné.
+
+## v0.32.4
+
+- Když poslední záznam neobsahuje teplotu, nahoře se ukáže jiná hodnota z téhož záznamu. Starší teplota se nevydává za aktuální. Volba grafu a skutečná nula zůstávají beze změny.
+
+## v0.32.3
+
+- Graf drží odečtený bod při obnovení dat a změně velikosti, pokud toto měření zůstává v grafu. Přechod na jinou stanici nebo veličinu začíná nový odečet.
+
+## v0.32.2
+
+- Výchozí přehled odmítne CSV řádky s chybějícím časem místo doplnění půlnoci. Výslovný čas 00:00 je nadále platný.
+
+## v0.32.1
+
+- Graf při malém počtu měření nepovažuje dlouhý výpadek za běžný interval. Pravidelná historie s jinou kadencí zůstává čitelná.
+
+## v0.32.0
+
+- Nový výchozí dashboard: tři stanice, čas a stáří měření, výběr veličiny, jeden graf a ovládání období, tabulka a sbalená diagnostika.
+- CSV historie a volitelný MQTT mají jasně označený původ. Předpověď UV zůstává oddělená od měření. Staré pokročilé nástroje mají odkaz v patičce.
+- [Co se změnilo a jak jsme to ověřili](docs/REDESIGN_032.md). Lokální kandidát, nikoli nasazení.
+
+## v0.31.3
+
+- Souběžné požadavky na celou historii sdílejí stejný výsledek načtení. Po výpadku další čekající pohledy samy nespustí řetězec opakovaných stahování; ruční opakování dál funguje.
+
+## v0.31.2
+
+- **Historie** respektuje režim „Pouze MQTT“. Otevření tabulky nespustí čtení staré konfigurace z Google Sheets a nesmaže přijaté zprávy.
+- U tabulky je uvedeno, zda jde o zprávy MQTT v této relaci, načtený výřez Sheets, nebo celý export. Při chybě obnovy zůstávají dostupné záznamy a stav je vidět přímo u tabulky. [Ověření METEO-009](docs/STAV_DAT.md#původ-a-rozsah-tabulky-historie-od-v0312).
+
+## v0.31.1
+
+- Výchozí Přehled počasí nezapočítává záznamy s časem v budoucnosti do karet, grafu, souhrnu ani tabulky výběru. Zachová původní historii, zobrazí varování a rychlá období ukotví na posledním záznamu do aktuálního času.
+- Současný příjem MQTT zachová sestupné řazení, i když historie Sheets obsahuje budoucí časovou značku.
+- [Ověření opravy a opakovatelná kontrola CSV](docs/BUDOUCI_CASY.md).
+
 ## v0.31.0
 
 - Výchozí Přehled počasí: výběr stanice, čas posledního měření, dostupné veličiny a hlavní graf s rychlými obdobími i vlastním datovým rozsahem. Starší podrobné pohledy zůstávají dostupné.

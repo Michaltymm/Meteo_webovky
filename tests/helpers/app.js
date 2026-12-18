@@ -6,7 +6,7 @@ const vm = require('node:vm');
 // UI/Chart.js and transports are replaced; cancellation deliberately does not
 // settle the fake fetch, so late results exercise guards as well as AbortSignal.
 function app({ realRefresh = false, realStart = false, reducedMotion = false, initialStorage = {}, storageFailure = false } = {}) {
-  const html = fs.readFileSync(process.env.METEO_TEST_HTML || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const html = fs.readFileSync(process.env.METEO_TEST_HTML || path.join(__dirname, '..', '..', 'legacy-dashboard.html'), 'utf8');
   const source = html.match(/<script>([\s\S]*?)<\/script>/)[1].split('// Init: téma, stanice, config')[0];
   const requests = [], timers = new Map(), intervals = new Map(), listeners = new Map(), nodes = new Map(), clients = [], readers = [];
   let timerId = 0;
@@ -57,7 +57,7 @@ function app({ realRefresh = false, realStart = false, reducedMotion = false, in
       readAsText() {}
     }
   });
-  vm.runInContext(source, context, { filename: 'index.html' });
+  vm.runInContext(source, context, { filename: 'legacy-dashboard.html' });
   const state = { gs: [], mqtt: [], starts: 0, renders: 0 };
   Object.assign(context, {
     ...(realRefresh ? {} : { refreshUI() { state.renders++; } }),
