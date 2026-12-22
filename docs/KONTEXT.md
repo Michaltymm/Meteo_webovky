@@ -2,7 +2,7 @@
 
 **Co to je:** statický dashboard tří meteostanic. Aplikace běží v prohlížeči; místní Node server jen obsluhuje soubory. Bez instalace npm a kompilace. Zdrojová měření čte z Google Sheets CSV, MQTT je volitelný, UV má vlastní zdroj.
 
-**Kandidát v0.32.5, nenasazen:** nové samostatné rozhraní v `index.html`. Tři ověřené opravy 0.31.1–0.31.3 převzaté na základu `origin/codex-dev` `fce237c`. Započítává jen řádky s uvedeným časem, ne náhradní půlnoc. Hlavní hodnota patří vždy k času posledního měření. Aktuální `/dev/` neplést s kandidátem. [Podklady a omezení](REDESIGN_032.md). Produkční `main` neměnit.
+**Nasazeno na /dev: v0.32.5** (`78546ee`). Lokální 0.32.6–0.32.8 opravují prázdný graf, průběžnou aktualizaci stáří a časových oken a zachování stanice mezi novým/pokročilým přehledem. Nejsou nasazené. [Audit 22. 12. 2026 – ovládání a nálezy](../PROJECT_AUDIT.md#audit-meteowebu-2026-12-22--ovládání-a-nové-nálezy). Produkční `main` neměnit.
 
 **Start:** z kořene `node server.js` → `http://localhost:8080/`. Bez živé sítě: `node --test tests/*.test.js` (CI používá Node 24). Pro konkrétní změnu nejdřív vyber cílený test v [mapě architektury](ARCHITECTURE.md).
 

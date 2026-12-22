@@ -4,6 +4,18 @@ Aktualizováno 23. 10. 2026. Centrální živý backlog pro `codex-dev`.
 Zadání: postupný rozvoj; nejprve doložené problémy výkonu, potom analytika.
 Produkční `main` se mění až po schválení. Dokončený kód není důkaz nasazení.
 
+## Aktuální návaznost auditu 22. 12. 2026
+
+Doplňuje níže vedené původní úkoly; podrobné výsledky, priority A1–A9 a důkazy viz [datovaný audit](../PROJECT_AUDIT.md#audit-meteowebu-2026-12-22--ovládání-a-nové-nálezy). V aktuálně nasazené 0.32.5 zůstávají potvrzené nálezy otevřené, i když některé mají lokálně otestovaný kandidát. Dokumentační commit nenavyšuje verzi ani nenasazuje web.
+
+| Stávající ID | Aktuální krok |
+| --- | --- |
+| METEO-010/011 | A1: obousměrné zachování stanice a izolace nastavení /dev opravené lokálně v0.32.8 (320/390/1366 px, 560/560 Node). Po schválení /dev ověřit Internet/iPhone. A4: staré klikací div/span ovladače převést na nativní tlačítka. |
+| METEO-009/048 | A2: čas českých měření v jiné zóně je potvrzený problém nového přehledu. Doložit časový kontrakt a budoucí záznamy živých zdrojů. A3: příznak retained MQTT a neznámé stáří; nutné izolované ověření skutečného brokera. Lokální 0.32.7 řeší tichý broker a běh časových oken, ne A2/A3. |
+| METEO-002/008 | A5: dlouhé grafy a A7: průběžná velikost odpovědi. Měřené mediány 129/252 ms při 60k/250k, 390 px, CPU ×4. Použít binární výběr a omezené čtení; zachovat statistiky. |
+| METEO-004/006 | A6: úplný export při obnově znovu stahuje celou historii. Řešit jen se zachováním historie oprav a odstranění, ne slepým append. |
+| METEO-010 / bezpečnostní roadmapa | A8: produkční CDN bez SRI, pokročilý /dev SRI ověřené. A9: nové /dev výrazněji označit jako vývojové. |
+
 ## Výchozí stav a datové toky
 
 Ověřeno v kořenovém `index.html`, `server.js`, čtyřech konfiguracích, `scripts/`,

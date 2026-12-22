@@ -1,5 +1,87 @@
 # Projektová paměť a audit
 
+## Audit Meteowebu 2026-12-22 — ovládání a nové nálezy
+
+Nálezy A1–A9 jsou podčíslování tohoto datovaného auditu. Nezakládají nové paralelní METEO ID; navazují na níže uvedená původní ID a historický audit. Důkazní soubory a reprodukční skripty byly předány v ZIPu; zde jsou jejich měřené výsledky.
+
+**Hlavní výsledek:** základní ovládání je funkční v novém přehledu i v pokročilých nástrojích. Doložena však zásadní chyba přechodu mezi přehledy: po výběru stanice otevře pokročilý přehled jinou stanici. V pracovní verzi 0.32.8 je konkrétně opravena, nikoli nasazena.
+
+### Rozsah a ověřené verze
+
+- [Produkční web](https://michaltymm.github.io/Meteo_webovky/) – main `2405c5d7326909a24c41e7066bfdc4a9d1622208`. HTTP 200 a shodný SHA-256 indexu s Git souborem.
+- [Vývojový web /dev/](https://michaltymm.github.io/Meteo_webovky/dev/) – codex-dev `78546eeffbccb5cade01f5f10c67433b79fb5ec3`, verze 0.32.5. HTTP 200, index i aplikační JS shodné s Gitem.
+- Předchozí lokální kandidát 0.32.7 obsahuje opravy prázdných dat a časových oken. Audit ověřil také navazující **0.32.8**. Přesný lokální kandidát `12eb7eae66bfd3c185df6bd3820e79c5a097fd5c` je v předaném balíčku, není na této větvi ani na GitHubu. Tato dokumentační aktualizace sama žádný kód nenasazuje.
+- Chromium 158, emulovaný dotyk a šířky 320/390/768/1366 px, u vybraných testů desktop 1440 px. Testují skutečné HTML a JS s izolovanými syntetickými CSV, ne fyzický iPhone nebo produkční ovládání dat. Veškeré požadavky na data v testech ovládání byly GET a lokálně zachycené. Živé zdroje ověřeny zvlášť pouze čtením. Žádné zápisy do Sheets, firmware, GitHub ani nasazení.
+
+### 1. Funkčnost ovládání (priorita)
+
+| Prvek | Nasazený /dev 0.32.5 | Kandidát 0.32.8 | Důkaz |
+|---|---|---|---|
+| 3 stanice | Výběr funguje, ztrácí se při přechodu | OK, obousměrně i po reloadu | 320, 390, 1366 px |
+| 7 veličin | OK | OK | Aktivní tlačítko a graf; syntetický zdroj obsahuje všechny |
+| Dnes / 24 h / 7 / 30 dní / vlastní období | OK změna; stáří bez zprávy MQTT chybné | OK změna i časová aktualizace | Všechny volby, zvlášť před/po tichém MQTT |
+| Vlastní datum | OK | OK | Obrácený rozsah odmítnut, správný použit |
+| Tabulka, Dalších 12 | OK | OK | 12 → 24 |
+| Odečet grafu | OK | OK | Myš a šipky, dotyková obrazovka, selekce při obnovení |
+| Stav dat a Obnovit | OK | OK | Síťová žádost, výpadek a opětovná dostupnost |
+| Načíst celou historii | Kandidát ověřen | OK zděděné | Skutečná syntetická historie 60k a 250k, plný export |
+| Pokročilé nástroje | OK otevření, chybná stanice | OK otevření, správná stanice | Skutečný odkaz, ne přímé vyvolání funkce |
+| Přehled počasí, Podrobná měření, Přizpůsobitelné karty, Analytické grafy, Design Lab | OK | OK | 5 zobrazení a stav aria-current |
+| 12 záložek podrobných měření | OK | OK | Aktuálně, Denní, Srážky/Baterie, T×V, Graf, Porovnání, Přehled teplot, Měsíční, Roční, Historie, Roční statistiky, Poznámky |
+| Nastavení zdroje a dialog | OK | OK | Otevření a Zrušit, bez skutečného přepsání konfigurace nebo obcházení zámku |
+| Nastavení meteostanice | OK | OK | Uložení místního konceptu 300 s, stáhnutý JSON zkontrolován, dialog zavřen; neposílá do ESP |
+| Nový přehled (návrat) | OK odkaz, chybná stanice | OK odkaz, správná stanice | V pokročilém zobrazení vybrána jiná stanice, přechod zpět zachová výběr |
+
+Na produkčním main samostatně prošly na 390/1366 px 3 stanice, 11 dostupných záložek, ruční obnova, volba motivu a otevření/zrušení nastavení. Navíc ověřeny analytické ovládací prvky (výběr dne, výpočet T×V, stránkování původních hodnot, klávesnice, posuvník a změna rozmezí) a 20 konceptů Design Labu při mobilním a desktopovém zobrazení. Historické testovací skripty v důkazech mají jen přizpůsobený vstup do legacy stránky a aktuální navigační popisek. Bez chyb JS v těchto úspěšných scénářích. Neznamená individuální proklik naprosto každého podružného ovladače nebo integraci externích služeb.
+
+### 2. Nálezy podle závažnosti a doporučení
+
+| ID | Priorita | Stav | Nález / řešení |
+|---|---|---|---|
+| A1 (METEO-011/010) | P1 | Opraveno lokálně v0.32.8 | Nový přehled četl produkční localStorage místo `meteoDev:` a výběr neukládal. Při Mšené → Pokročilé mohl nastat návrat na Prahu. Zavedena stejná namespace jako legacy, uložení výběru, bezpečný fallback při zakázaném storage. Původní stav reprodukován na 3 šířkách; po opravě obě cesty a reload prošly. |
+| A2 (METEO-048) | P1 | Potvrzeno, neopraveno | CSV bez časové zóny se interpretuje v zóně zařízení. Stejné české údaje 07:00/06:55 ve stejný fyzický okamžik v Praze platné, v New Yorku oba „budoucí“. Sjednotit časový kontrakt na skutečný zdroj (ideálně explicitní UTC/offset) a oddělit zónu displeje. Bez dohody s datovým zdrojem nepřepisovat historické časy ani vyrábět offset pro dvojitou hodinu. |
+| A3 (METEO-009) | P1 pro MQTT stanice | Potvrzeno synteticky, neopraveno | MQTT retained zpráva bez času měření se po novém připojení zobrazí jako Aktuální. Čas příjmu je sice jasně označen, ale nevypovídá o době původního měření. Zachovat příznak retained, označit neznámou čerstvost; případná změna payloadu až po schválení. Současné 3 konfigurace jsou Sheets, skutečný broker neověřen. |
+| A4 (METEO-010) | P2 | Staticky potvrzeno | V pokročilém a produkčním starém rozhraní je 24 klikacích div/span prvků s onclick; příkladem přepínač stanic a motivu, bez nativního tlačítka. Převést na button/klávesnicí ovladatelný prvek s role, stavem a fokusem. Nový přehled má nativní tlačítka. |
+| A5 (METEO-002/008) | P2 | Změřeno | Výběr veličiny s plnou historií 60k řádků medián 129 ms, 250k medián 252 ms, 390 px, emulované CPU ×4, pět měření synchronní JS obsluhy. Nejde o reálný iPhone. Vyčlenit binární výběr rozsahu z seřazených dat, omezit opakovanou práci při změně veličiny, zachovat úplné statistiky. |
+| A6 (METEO-006/004) | P2 | Změřeno | Po načtení celé historie i ruční obnova znovu stáhne plnou CSV (60k 2 080 664 B, 250k 8 669 374 B v syntetické sadě). Je to důsledek dřívějšího záměru zachytit opravy starých řádků; neodstranit prostým append. Prověřit revizi/etag/změnový kontrakt a cache s rozpočtem. |
+| A7 (METEO-008) | P2 | Staticky potvrzeno | `request` v novém modulu omezuje Content-Length a parser, ale `res.text()` nejprve celý obsah stáhne; chybí limit průběžně čtených bytů jako v legacy `readLimitedText`. Převzít ohraničené čtení a rušení proudu. Nebyl proveden velký útok ani zatěžování živého webu. |
+| A8 | P2 | Staticky potvrzeno | Produkční starý index načítá 2 externí skripty bez atributu integrity; pokročilý /dev má oba ověřené SHA-384 (Chart.js 4.4.0, Paho 1.1.0; stažené CDN soubory odpovídají). Nový default graf nepoužívá Chart.js a Paho načítá podmíněně s SRI. Sjednotit před schválením produkční verze; nedeklarovat průnik nebo kritický incident. |
+| A9 (METEO-009/010) | P3 | Staticky potvrzeno | Nový /dev nemá výrazný vývojový banner; pouze číslo verze v patičce. Starý /dev má označení. Viditelně odlišit pracovní verzi. |
+
+P0: v kontrolovaných scénářích nebyla nalezena nová kritická chyba znemožňující použití celé aplikace nebo potvrzený únik dat. Nejde o certifikaci bezpečnosti ani úplný penetrační test. Funkce vnějších služeb a firmware jsou mimo oprávnění k úpravě.
+
+### 3. Skutečné zdroje a správnost dat
+
+22. 12. 2026 kolem 08:19–08:22 SEČ. Čtení tří konfigurací a skutečného Sheets CSV z `Prijem_dat`; parser nového přehledu v zóně Praha, 400 posledních řádků na stanici:
+
+| Stanice | Poslední nebudoucí čas SEČ (cca 08:22) | Budoucí řádky v rychlém výřezu | Celá historie — starší paralelní kontrola |
+|---|---|---:|---:|
+| Praha-baterie PCB | 22. 12. 08:20, stáří 2 min | 12 | 60 219 platných časových řádků, 12 odmítnutých |
+| Praha za oknem | 22. 12. 08:20, stáří 2 min | 6 | 64 460 platných, 6 odmítnutých |
+| Mšené lázně | 28. 6. 12:45 SELČ, stáří cca 177 dní | 0 | 21 357 platných, 1 odmítnutý |
+
+Dvě pražské stanice mají aktuální hodnoty, část řádků má ale budoucí čas. UI je správně vyřazuje; počet budoucích řádků je diagnostický signál, ne důkaz vadné stanice (příčinu může mít timestamp nebo datový zdroj). U Praha-okno se nejnovější tři řádky rychlého a úplného exportu v prvním čtení neshodly, data byla čtena sériově a během čtení se měnila; poslední nebudoucí čas 08:10 byl stejný. Nelze potvrdit atomickou shodu, není to doložená chyba parseru. Mšené je dostupný historický zdroj, ne aktuálně naměřené počasí. Nepřepisovat zdroj ani nevymýšlet hodnoty. A–I srážkový čítač nijak nepřepočítávat na úhrn bez kontraktu.
+
+### 4. Regresní důkazy a výkon
+
+- 560/560 Node pro 0.32.8; žádná chyba.
+- 3 šířky pro audit hlavních tlačítek ve skutečném Pages sestavení kandidáta, řádky evidence `buttons-0328-pages.jsonl` včetně reloadu a obousměrného přechodu. 4 šířky v běžném scénáři 0.32.7 (změna stanic, veličiny, období, klávesnice, zachování dat po výpadku).
+- U běžné syntetické historie 400/2200 záznamů: čas do prvního grafu v čerstvém kontextu nový 97 ms (84/97/104), starý 163 ms (152/163/214); tři opakování, nikoli laboratorní iPhone nebo živá síť. Při změně období 0 nových dotazů v obou. Při dlouhém výřezu A5 je odlišné měření CPU obsluhy; oba výsledky nejsou přímo srovnatelné.
+- Automatický axe průchod zvoleného nového pohledu při 390 px s 60k řádky: 0 zjištěných porušení u vybraných WCAG 2.x A/AA tagů; bez vodorovného overflow; není náhradou manuálního testu čtečky obrazovky. Pokročilé div ovladače A4 zůstávají.
+- Sestavení Pages změnilo oproti 0.32.7 jen `dev/index.html` a `dev/meteo-next-ui/app.mjs`, produkční výstup stejný. Nikdo nic nenasadil; Safari na skutečném iPhonu, skutečný MQTT transport, Open-Meteo předpověď a úplnost firmware měření čekají na ověření.
+
+### 5. Doporučené pořadí
+
+1. Schválit a nasadit pouze nový ověřený kandidát 0.32.8 na /dev (obsahuje i 0.32.6 a 0.32.7). Produkci neměnit.
+2. Opravit staré ovladače klávesnice (A4), následně projít na skutečném iPhonu. Zkontrolovat další pomocná tlačítka jednotlivých grafových režimů a exporty.
+3. Doložit časový kontrakt a příčinu budoucích měření (A2); nepřepisovat historii. Ověřit příjem čerstvých/retained MQTT zpráv (A3) až u skutečného brokeru/test prostředí.
+4. Výkon dlouhých grafů a velikost čteného CSV (A5–A7); až na základě měření.
+5. Bezpečné sjednocení CDN a označení vývojového webu (A8–A9).
+
+**Verdikt:** vývojový web je po stránce hlavních tlačítek použitelný. P1 při přepínání stanice byl v novém kandidátu odstraněn. Další kroky jsou čas, robustnost a dostupnost; ne nový redesign.
+
+---
+
 ## Rozsah aktuálního cíle
 
 Výchozí bod je nasazená v0.23.0 (`50eb2df`). Tento seznam vymezuje
