@@ -36,6 +36,7 @@ ostatních stanic je nepřepisují. Časy jsou časy prohlížeče, nikoli zař�
 | `INVALID_JSON` | Text nelze rozebrat jako JSON | Odmítnutí této zprávy |
 | `INVALID_OBJECT` | JSON je null, pole nebo primitivní hodnota | Odmítnutí této zprávy |
 | `NO_MEASUREMENT` | Ani jedna ze sedmi veličin neprošla původním číselným převodem | Odmítnutí této zprávy |
+| `RETAINED` | Od v0.32.9 zpráva uložená brokerem bez ověřeného času měření | Bez vložení do historie, čas posledního živého příjmu se nemění |
 | `PROCESSING_ERROR` | Neočekávaná chyba před uložením řádku | Odmítnutí a započtení chyby aplikace |
 
 Tabulka sleduje pořadí kontrol; velikost lze ověřit až po přečtení textu.

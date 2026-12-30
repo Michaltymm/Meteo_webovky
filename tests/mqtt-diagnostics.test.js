@@ -12,6 +12,38 @@ function fixture(){
 }
 const snapshot=a=>JSON.parse(a.run('JSON.stringify(dataStatus.mqtt.diagnostics)'));
 
+test('retained MQTT on first connection or reconnect never creates a fresh measurement',()=>{
+ const {a,c}=fixture();
+ const retained={retained:true,payloadString:'{"temp":23}'};
+ c.onMessageArrived(retained);
+ assert.equal(a.run('store.rows.length===0 && dataStatus.latestRow===null && dataStatus.mqtt.receivedAt===null'),true);
+ assert.match(a.run('mqttDiagnosticsHTML()'),/Uložená zpráva MQTT \(retained\) – stáří měření neznámé/);
+ c.onMessageArrived({retained:false,payloadString:'{"temp":0}'});
+ a.run('globalThis.live=dataStatus.latestRow;globalThis.received=dataStatus.mqtt.receivedAt;clock+=3600000');
+ c.onConnectionLost({});a.tick(5000);
+ const current=a.clients[1];current.options.onSuccess();
+ a.run('activeInfo={trigger:el("dataValidationTrigger")};el("mqttDiagnostics").open=true');
+ current.onMessageArrived(retained);
+ const d=snapshot(a);
+ assert.deepEqual([d.received,d.accepted,d.rejected,d.processingErrors],[3,1,2,0]);
+ assert.equal(d.reasons.RETAINED,2);
+ assert.equal(d.lastReason,'RETAINED');
+ assert.equal(a.nodes.get('mqttDiagReason-RETAINED').textContent,'2');
+ assert.match(a.nodes.get('mqttDiagLastRejected').textContent,/stáří měření neznámé/);
+ assert.equal(a.run('store.rows.length===1 && store.rows[0]===live && live.temp===0 && live.hum===null'),true);
+ assert.equal(a.run('dataStatus.latestRow===live && dataStatus.mqtt.receivedAt===received && clock-received===3600000'),true);
+});
+
+test('retained MQTT is subject to existing message limits before the unknown-age rejection',()=>{
+ const {a,c}=fixture();
+ c.onMessageArrived({retained:true,payloadString:'ě'.repeat(32769)});
+ const d=snapshot(a);
+ assert.equal(d.reasons.SIZE_LIMIT,1);
+ assert.equal(d.reasons.RETAINED,0);
+ assert.equal(d.rejected,1);
+ assert.equal(c.disconnected,1);
+});
+
 test('classifies unreadable payload, JSON, shape and missing sensors without changing accepted zero/aliases/prefixes',()=>{
  const {a,c,send}=fixture();
  c.onMessageArrived({get payloadString(){throw new Error('private input')}});

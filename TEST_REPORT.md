@@ -1,0 +1,99 @@
+# Ověření místního kandidáta Meteowebu
+
+Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
+
+## Regrese Node · v0.33.1
+
+Na revizi `4056ade4e6fe859882351311d61563c0c60391a6` prošlo **588/588 testů**. Node 24.22.3 dokončil `node --test tests/*.test.js` za 66,41 s (návratový kód 0). Žádný test neselhal, nebyl zrušen ani přeskočen. Oddělená kopie byla před během i po něm čistá.
+
+## Export 60 000 měření · METEO-051
+
+**Stažení přes tlačítko na `9b51b7e`.** Jeden offline běh na `/dev/` v Chromiu 156.0.8078.79 bez grafického rozhraní, Playwright 1.62.0, Linux x86_64, 390 × 844 px, Europe/Prague, CPU zpomalené 4× přes CDP. Před kliknutím byla načtená celá syntetická historie z [fixture(60000)](scripts/benchmark-next-window.py) a potvrzeno období 1. 1. až 17. 12. 2026. Stažené CSV mělo jednu hlavičku a **60 000/60 000 datových řádků**.
+
+Od zachycení události `click` na „Stáhnout CSV“ do události `download` v Playwrightu uplynulo přibližně **1 034 ms**. Měření zahrnuje doručení události přes Playwright, končí před kontrolou souboru a nezahrnuje přípravu historie. Nejdelší úloha hlavního vlákna překrývající tento interval trvala **1 034 ms** podle `PerformanceObserver` (`longtask`). Úloha může začít už před obsluhou kliknutí. Jde o jediné měření v uvedeném prostředí.
+
+**Navazující úkol** je rozdělit serializaci velkého CSV do dávek a mezi nimi předat řízení prohlížeči, aby během exportu mohl reagovat na vstup.
+
+**Samostatná serializace v Node.** Na `ec39642` trvalo v jediném běhu Node 24.22.3 (Linux x86_64, Europe/Prague) rozvinutí `[...measurementCSV(snapshot, 'custom', range)]` **432,37 ms** podle `performance.now()`. Vstup tvořilo 60 000 syntetických normalizovaných měření po pěti minutách podle [benchmarku](scripts/benchmark-next-window.py). Výběr od 1. 1. do 17. 12. 2026 zahrnul celou řadu od 23. 5. do 17. 12. Příprava dat, spojení bloků, zápis a kontrola proběhly mimo měření. Soubor UTF-8 měl **6 626 838 bajtů**, jednu hlavičku a **60 000/60 000 datových řádků**. Po načtení souboru se u všech řádků shodoval čas UTC i teplota, `rainInc` zůstal `0` a `rain` zůstal prázdný.
+
+## Regrese Node · v0.33.0 · METEO-051
+
+Na revizi `7f188e87ca312afbf714bd24a4fb5c01a739f6e7` prošlo **587/587 testů**. Node 24.22.3 dokončil `node --test tests/*.test.js` za 65,96 s (návratový kód 0). Žádný test neselhal, nebyl zrušen ani přeskočen. Oddělená kopie byla před během i po něm čistá.
+
+Tři nové [testy exportu CSV](tests/next-export.test.js) ověřují výběr stanice a období včetně shodných časů, nul a prázdných polí, rozlišení času příjmu MQTT bez úniku konfigurace a bezpečný zápis víceřádkových poznámek i textu podobného vzorcům.
+
+Dřívější kontroly se syntetickými daty v Chromiu ověřily [export po přepnutí stanice](scripts/check-next-station-delay.cjs) při opožděné odpovědi (`391d261`, 390 a 1366 px) a [export jediné zprávy MQTT](scripts/check-next-navigation.py) bez dotazu na Sheets (`7f188e8`, 390 px). Tento běh zahrnoval pouze Node, bez živých zdrojů, prohlížeče a sestavení Pages.
+
+## Finální regrese Node · v0.32.10
+
+Na revizi `5e828434d8ac84102fdb4e56af3ebbf86f04b950` prošlo **584/584 testů** včetně nové kontroly přírůstku a čítače srážek v [next-data](tests/next-data.test.js). Node 24.22.3 dokončil `node --test tests/*.test.js` za 54,81 s s návratovým kódem 0. Žádný test neselhal, nebyl zrušen ani přeskočen. Oddělená kopie byla před během i po něm čistá.
+
+## 30. 12. 2026 · Předání místního kandidáta v0.32.10
+
+Ověřený kód odpovídá revizi `2dd772f8176970974041c7cdc1fb89910226e8a6`. Při testech obě stránky ještě uváděly 0.32.9. Při předání se v HTML změnil pouze text verze a odkaz na [poznámky k v0.32.10](RELEASE_NOTES.md#v03210). Kontrola obou odkazů proběhla místně. Kandidát nebyl nasazen.
+
+| Kontrola | Výsledek |
+|---|---|
+| Node v izolované kopii | 583/583 testů prošlo, 0 přeskočeno. |
+| [Opakované požadavky CSV](scripts/check-next-navigation.py) · `csv_retry` | Chromium 390 a 1366 px, syntetická data. Po chybě úplného exportu klesl počet dotazů při změně období a veličiny z 1 na 0 a při neúspěšné ruční obnově ze 3 na 2. Po návratu zdroje proběhl rychlý i úplný dotaz, zůstalo vybráno 30 dní a tabulka ukázala 2, 0 a 3 mm. |
+| [Sestavení Pages](docs/PAGES.md) | 7/7 testů Pages prošlo. Produkčních 5/5 souborů se bajtově shodovalo s `main` na `2405c5d`, vývojových 14/14 s `2dd772f`. Archiv `Git/` se vůči `749daca` nezměnil a ve výstupu chyběl podle pravidel sestavení. |
+| Místní server a Chromium 390 × 844 px | HTTP 200 pro všech 19 souborů a obě vstupní adresy. Na `/Meteo_webovky/dev/` se zobrazily tři stanice, graf a syntetických 17 °C v 11:59:41. Přechod do pokročilého přehledu a zpět prošel bez chyb JavaScriptu a bez vodorovného přetečení hlavního přehledu. |
+
+## 30. 12. 2026 · Dřívější cílené kontroly CSV
+
+Obě kontroly prošly v Chromiu na šířkách 390 a 1366 px. Použily místní `index.html` a simulované odpovědi CSV.
+
+| Kontrola a revize | Ověřený výsledek |
+|---|---|
+| Přepnutí stanice přes `server.js` na `5b15706`. Test [check-next-station-delay.cjs](scripts/check-next-station-delay.cjs) přidán v `322d983`. | Po přijetí opožděné odpovědi s 97 °C z původní stanice zůstala vybraná Stanice 1, teplota 0 °C a období 7 dní. Tabulka dál obsahovala 0 a 7 °C. |
+| Obnova zdroje po opravě `e5f287e`. Pouze scénář `csv_recovery` v [check-next-navigation.py](scripts/check-next-navigation.py). | Rychlý i úplný dotaz vrátily HTTP 200 s pouhou hlavičkou CSV. Přehled zachoval 0 mm z 9:59:43, chybějící teplotu a čítač srážek zobrazil jako „–“ a hlásil „Zdroj neodpovídá“ bez označení „Aktuální“. Po obnově ukázal 2 mm z 9:59:58 a stav „Aktuální“. |
+
+Tyto dva scénáře se na `2dd772f` znovu nespouštěly. Níže uvedené měření paměti a prosincová regrese z 28. 12. hodnotí starší kód `4fa8099`.
+
+## 30. 12. 2026 · A5 · Paměť přehledu po uvolnění nepoužívaných objektů
+
+Porovnání **před** (`749daca`, v0.32.5) a **po** (`4fa8099`, v0.32.9). Po jedné obnově celé historie zabíral JavaScript kandidáta o 13 820 B méně u 60 000 řádků a o 18 972 B méně u 250 000 řádků. Po rychlém načtení 400 řádků naopak zabíral přibližně o 65 kB více. Jeden odečet v každém bodě nestačí k závěru o trvalé úspoře ani o úniku paměti.
+
+Místní varianta `scripts/benchmark-next-window.py` s volbou `--heap` měřila po dvou snímcích vykreslení a vynuceném úklidu V8 (`HeapProfiler.collectGarbage`) hodnotu `Runtime.getHeapUsage().usedSize` v bajtech. Špička při zpracování CSV ani celková paměť procesu se neměřily. Volba `--heap` v revizi `75c1cc7` chybí, takže samotný checkout této revize k zopakování měření nestačí.
+
+Chromium 156.0.8078.79, dotykové okno 390 × 844 px, Europe/Prague, čas 17. 12. 2026 ve 14 hodin. Každý běh otevřel místní `index.html` se simulovanými odpověďmi Sheets. Po rychlém načtení následovala celá historie, přepínání teploty a vlhkosti (2 zahřívací a 5 měřených změn pro každý rozsah) a jedna úplná obnova. Čtyřnásobné zpomalení CPU platilo pouze během přepínání včetně obou odečtů vlhkosti. Ostatní odečty proběhly bez zpomalení.
+
+| Stav přehledu | 60 000 před (B) | 60 000 po (B) | 250 000 před (B) | 250 000 po (B) |
+|---|---:|---:|---:|---:|
+| Prvních 400 řádků, 24 h, teplota | 1 881 824 | 1 947 028 | 1 881 720 | 1 947 160 |
+| Celá historie, 24 h, teplota | 10 319 916 | 10 295 376 | 36 183 792 | 36 151 120 |
+| Celá historie, 24 h, vlhkost | 10 346 760 | 10 339 904 | 36 210 900 | 36 195 544 |
+| Celá historie, 30 dní, vlhkost | 10 547 752 | 10 529 388 | 36 398 420 | 36 383 576 |
+| Před obnovou, 30 dní, teplota | 10 545 232 | 10 529 428 | 36 397 796 | 36 382 528 |
+| Po obnově, 30 dní, teplota | 10 699 508 | 10 685 688 | 36 559 628 | 36 540 656 |
+
+Uložené výsledky JSON souhlasí s výpisy obou běhů a všech šest souborů přehledu v každé kopii odpovídá příslušnému commitu. Výřezy obsahovaly 288 a 8 640 hodnot. Shodu syntetických CSV pro obě verze potvrdil přepočet SHA-256.
+
+- 60 000 řádků — `26731d6c2cd77c5a31f26faf08760e1e4496767fe863e0370147bd5cfbdb01bc`
+- 250 000 řádků — `85c2739d474f955ecaca1b533740dbfff198e6f946bfc464a3a370e39aa6bd87`
+
+## 28. 12. 2026 · v0.32.9
+
+Dokončený běh nad `4fa8099669e1a5f109a713f3eaff07bca2eafe1f` ověřen při obnovení práce 30. 12. Verze nástrojů byly Node 24.22.3 a Chromium 156.0.8078.79.
+
+| Kontrola | Výsledek |
+|---|---|
+| `node --test tests/*.test.js` | 583 z 583 úspěšných, 0 přeskočených, 124,45 s. Předchozí běh zachytil ještě chybný popis náhradní půlnoci. |
+| `scripts/build-pages.js` | Pět souborů kořenové produkce shodných po bajtech s `2405c5d`. Všech 14 souborů ve vývojové části odpovídá checkoutu. |
+| Skutečný kořen přes `server.js` | 390/1366 px. HTTP 200 pro vstup, moduly, CSS i konfigurace tří stanic. Cesta přes Pokročilé nástroje zpět zachovala období 7 dní a změnu stanice. |
+| `scripts/check-next-navigation.py` | 390/1366 px. Uložení stanice, období, vlastní data, chybné zadání, zakázané úložiště, přechod sekundy budoucího řádku a hranice 24 h, MQTT bez zpráv i retained, návrat z prázdného grafu a zalomení vysvětlení srážek. |
+| `scripts/check-legacy-keyboard.py` | 390/1366 px. Přístup z indexu, ovládání tří stanic, motivu, detailů, karet a nápověd klávesnicí. |
+| Další kontroly při vývoji | `check-meteo-next-browser.py` na 320/390/768/1366 px včetně výpadku a návratu. `check-meteo-empty-time.py` a `check-meteo-next-latest.py` na 390/1366 px. Všech pět scénářů `check-next-chart-gap.py` prošlo. |
+
+Testy ovládání používají místní odpovědi a lokální Chart.js 4.4.0 ověřené vůči SRI. Neověřují fyzický iPhone ani skutečný MQTT broker. Všechny živé kontroly Sheets běží odděleně, pouze čtením.
+
+
+## v0.34.0 – příjem ve webu (30. 12. 2026)
+
+- Node 24.24.0: 591/591 (0 chyb, 0 přeskočených), včetně tří nových testů příjmu.
+- Chromium s izolovanými syntetickými CSV: 320, 390 a 1366 px, všechny tři scénáře prošly (poloha, odpočet bez nové sítě, stejné/nové měření, výpadek, přepnutí stanice).
+- Google Sheets neobsahuje skutečný čas přijetí na server; nový údaj znamená první zjištění platného nového měření ve webové relaci. Retained MQTT ani opakované stažení nezmění čas. Živý zdroj, fyzický iPhone a nasazení neověřeny.
+
+## v0.34.1 – verze v hlavičce
+
+- Node 24.24.0: 591/591; Chromium syntetická data, 320, 390 a 1366 px, kořen i režim /dev/. Číslo verze v hlavičce, bez duplikátu v zápatí, bez přetečení stránky.

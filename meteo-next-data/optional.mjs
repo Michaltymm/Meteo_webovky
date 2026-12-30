@@ -32,7 +32,7 @@ export function mqttSession(station,ingest,report){
    const now=Date.now();if(now-windowAt>=1000){windowAt=now;count=0;}
    if(++count>20){report('MQTT zastaveno: příliš mnoho zpráv.');stop();return;}
    let x;try{x=readMQTT(m.payloadString);}catch{return;}
-   if(x)ingest(station.id,x,now);
+   if(x)ingest(station.id,x,now,{retained:m.retained===true});
   };
   client.connect({useSSL:location.protocol==='https:'||[8883,8884].includes(station.mqttPort),timeout:10,
    onSuccess:()=>{if(!active){try{client.disconnect()}catch{}return;}client.subscribe(station.mqttJson);report('MQTT připojeno. Časy zpráv jsou časy příjmu.');},

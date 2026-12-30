@@ -9,6 +9,31 @@ test('verified interface consumes zero, null and two samples in the same minute'
  assert.deepEqual(r.map(x=>[x.temp,x.rainInc,x.hum]),[[0,0,null],[1,0,45],[null,null,null]]);
  assert.equal(m.hasCSVMeasurements(v),true);
 });
+test('Sheets rain diagnostics count accepted rows per sensor, including future rows but excluding invalid times',async()=>{
+ const [{createMeteoStore}]=await modules;
+ const sample=[
+  'Datum,Čas,T,P,H,I,R,N,V',
+  '17.12.2026,25:00,,,,99,99,,',
+  '17.12.2026,12:05,,,,,9,,',
+  '17.12.2026,11:59:41,,,,0,bad,,',
+  '17.12.2026,11:55,,,,2bad,0,,',
+  '17.12.2026,11:50,,,,"1,2 mm",4.5,,',
+  '17.12.2026,11:45,7,,,,,,'
+ ].join('\n');
+ const store=createMeteoStore(stations,{
+  now:()=>+new Date(2026,11,17,12),fetcher:async()=>new Response(sample)
+ });
+ await store.select('0');
+ const {rows,validation,latest,futureCount,error}=store.snapshot();
+ assert.equal(error,null);
+ assert.equal(validation.reasons.DATETIME_INVALID,1);
+ assert.equal(validation.accepted,5);
+ assert.equal(futureCount,1);
+ assert.deepEqual(rows.map(r=>[r.rainInc,r.rain]),[[null,9],[0,null],[null,0],[1.2,4.5],[null,null]]);
+ assert.deepEqual(validation.sensors[3],{valid:2,empty:2,invalid:1});
+ assert.deepEqual(validation.sensors[4],{valid:3,empty:1,invalid:1});
+ assert.deepEqual([latest.time,latest.rainInc,latest.rain],['11:59:41',0,null]);
+});
 test('failed full data is shared: no repeat in queue, prior data preserved, manual retry succeeds',async()=>{
  const [{createMeteoStore}]=await modules;let fail=false,calls=0;
  const store=createMeteoStore(stations,{fetcher:async()=>{calls++;return fail?new Response('',{status:503}):new Response(csv);}});

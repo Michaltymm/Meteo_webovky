@@ -220,3 +220,22 @@ test('compact status shows only configured sources and identifies MQTT receipt r
  a.run('CFG.source="both";renderDataStatus()');
  assert.equal(a.nodes.get('sheetsTransport').hidden,false);assert.equal(a.nodes.get('mqttTransport').hidden,false);
 });
+
+test('the compact status does not age an implicit midnight or call an empty row a measurement',()=>{
+ const a=fixture();
+ for(const [last,warning] of [
+  ['23.10.2026,,95','Čas záznamu není dostupný'],
+  ['23.10.2026,11:59:55,,,,,,,','Poslední záznam je bez hodnot']
+ ]){
+  a.run(`store.rows=parseHistoryCSV(${JSON.stringify(last+'\n22.10.2026,11:20:13,0')});
+    invalidateDerivedData(); currentPage="modern2"; renderDataStatus(clock)`);
+  assert.equal(a.nodes.get('dataStatusSummary').textContent,warning);
+  assert.equal(a.nodes.get('dataStatusSummary').className,'data-state-warning');
+  assert.equal(a.nodes.get('simpleTemp').textContent,'0.0');
+  assert.match(a.nodes.get('simpleTime').textContent,/11:20:13/);
+  if(last.includes(',,95')){
+   assert.equal(a.nodes.get('dataRecordTime').textContent,warning);
+   assert.equal(a.nodes.get('dataRecordAge').textContent,'');
+  }
+ }
+});

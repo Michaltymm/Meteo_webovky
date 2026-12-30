@@ -1,5 +1,41 @@
 # Přehled změn
 
+## v0.34.1
+
+- Číslo verze je viditelné v horní liště vedle označení vývojového prostředí; odkaz na změny zůstává funkční.
+
+## v0.34.0
+
+- Vedle výběru stanice je čas a stáří posledního příjmu ve webu. Opakované načtení stejných dat ze Sheets čas neobnoví; první načtení historie a skutečný příjem MQTT jsou výslovně odlišeny. Přijetí na serveru Sheets nelze z CSV zjistit.
+
+## v0.33.1
+
+- Při přípravě velkého CSV lze dál ovládat přehled. Soubor zachová stanici a období vybrané při kliknutí.
+
+## v0.33.0
+
+- U tabulky lze stáhnout CSV všech načtených veličin vybrané stanice za zvolené období. Přehled upozorní na neúplnou historii. U zpráv MQTT se uvádí čas příjmu v této relaci.
+
+## v0.32.11
+
+- Při přechodu na graf klávesou Tab zůstává v záběru také čas a hodnota odečítaná šipkami.
+
+## v0.32.10
+
+- Když při obnově přijde jen hlavička CSV, přehled zachová poslední měření včetně nulových srážek a přestane ho označovat jako aktuální. Po úspěšné obnově znovu vyhodnotí stáří měření.
+- Po chybě CSV změna období ani veličiny znovu nespustí stahování celé historie. Tlačítko „Obnovit data“ dál funguje a při výpadku zkusí úplný export jen jednou.
+
+## v0.32.9
+
+- Při přechodu do pokročilých nástrojů a zpět zůstane vybraná stanice i období. Vlastní data se uchovají v téže kartě prohlížeče. Vývojový náhled má vlastní nastavení a viditelné označení.
+- Čas posledního měření ukazuje sekundy, pokud je zdroj uvádí. Stáří, budoucí záznamy a klouzavá období se aktualizují i při tichém spojení. Stav dat uvádí pásmo, ve kterém prohlížeč čte CSV.
+- Zpráva uložená brokerem MQTT bez ověřeného času měření se objeví jen v diagnostice. Neobnoví stáří měření.
+- Při přepnutí veličiny se zpracuje vybrané období. Graf po prázdném výběru opět využije svou výšku a statistiky zahrnují všechny platné hodnoty výřezu.
+- Přehled průběžně hlídá velikost stahovaného CSV do 64 MiB. Při překročení limitu ponechá poslední platná data.
+- Pokročilé nástroje umožňují ovládat klávesnicí také stanice, motivy, detaily oblohy a otevření grafu z karet.
+- Karty a lišta stanic v pokročilých nástrojích vynechají budoucí měření a chybějící časy. Diagnostika upozorní na prázdné měření. Historie zůstane zachovaná včetně původní náhradní půlnoci.
+- Vysvětlení srážkových hodnot se na úzké obrazovce zalomí do více řádků.
+
 ## v0.32.5
 
 - Na úzkých displejích má tlačítko Stav dat i dvojice odkazů v patičce dotykovou plochu vysokou alespoň 44 px. Rozložení na počítači zůstává stejné.

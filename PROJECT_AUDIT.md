@@ -1,5 +1,41 @@
 # Projektová paměť a audit
 
+## Kontrola auditu z 22. 12. — místní v0.32.9, 28. 12. 2026
+
+Větev `codex/audit-december-data` vychází z ověřeného `origin/codex-dev` (`749daca9e9584874840a6b7499e07f10127a04a1`, web 0.32.5). Archiv 0.32.8 se nepodařilo otevřít a jeho commit v tomto checkoutu chybí. Níže jsou samostatně ověřené změny dostupného kódu. Označení 0.32.9 předchází záměně s lokálními kandidáty 0.32.6–8. Nic nebylo nasazeno ani odesláno na GitHub.
+
+| ID z 22. 12. | Stav a důkaz |
+|---|---|
+| A1 · METEO-010/011 | Opraveno v `d31233d`. Nový i pokročilý přehled sdílejí klíč stanice v localStorage a potvrzené období v sessionStorage téže karty. Cesta /dev/ používá předponu `meteoDev:`. Při zákazu úložiště funguje výběr na stránce bez záruky přenosu mezi stránkami. Vlastní období sdílí obě data, klouzavá zachovávají původní kotvu každého pohledu (nyní, v pokročilém poslední způsobilé měření). |
+| A2 · METEO-048/009 | Částečně. Zobrazení respektuje sekundy zdroje, průběžně aktualizuje stáří a meze období bez síťového dotazu a zpřístupní budoucí záznam až po dosažení jeho času. Veličiny dostupné výhradně v budoucnu se zatím nenabízejí. Diagnostika uvádí pásmo zařízení. CSV bez offsetu dále používá místní čas. Výklad mimo české pásmo a rozlišení podzimní dvojí hodiny vyžadují dohodu se zdrojem. |
+| A3 · METEO-009/050 | Opraveno v `c425a86` a `d31233d`. Paho předává příznak retained, nový přehled uchová poslední takový příjem odděleně a pokročilý ho započítá pod RETAINED. Zpráva neobnoví čerstvost ani nevytvoří bod grafu. Čas příjmu je oddělený od času měření. Ověřeno náhradou klienta, bez živého brokeru. |
+| A4 · METEO-010 | Opraveno v `9c5d848`. Převod ovladačů na nativní tlačítka, stav výběru, fokus a Escape. `scripts/check-legacy-keyboard.py` z hlavní stránky ověřil 390/1366 px, 3 stanice, 3 motivy, 4 detaily oblohy, 9 karet grafů a jejich nápovědu. |
+| A5 · METEO-002/008 | Opraveno pro přepnutí veličiny v `c425a86` a `d31233d`. Binární meze v sestupných řádcích zachovávají všechny shodné časy na obou hranách. Dostupnost veličin se přepočítává po výměně dat či posunu přes budoucí řádek. Statistiky se počítají z celého výřezu před redukcí kresby. |
+| A6 · METEO-004/006 | Otevřeno. Obnova celé historie nadále čte celý export. Bez revizí zdroje by pouhé přidání nových řádků ztratilo starší opravy a smazání. |
+| A7 · METEO-008 | Opraveno v `a077047`. Proud Sheets se zastaví při překročení 64 MiB i bez správné hlavičky. Testy pokrývají UTF-8 přes hranice bloků, přesný limit, přerušení, pozdní odpověď a zachování posledních platných dat. Bez podpory getReader() se velikost ověří až po text(). |
+| A8 / A9 · METEO-010 | Zásah do produkčního main zůstává mimo rozsah. A9 vyřešeno označením vývojové stránky v hlavičce i titulku. |
+
+V pokročilém rozhraní vynechávají karty a lišta stanic budoucí časy, prázdné řádky i chybějící čas. Historický parser ponechává náhradní půlnoc podle dřívějšího kontraktu. Diagnostika ji neoznačuje za měření (`d1ff2f4`, `327c29b`, `4fa8099`). Dolní hranice výřezu funguje i pro objekty Date z parseru (`fd76fd9`). Na 390 px se text k přírůstku srážek už vejde do grafu (`6ab883c`). [Přehled testů](TEST_REPORT.md) dokládá 583/583 Node a místní sestavení Pages.
+
+### Kontrola zdrojů 28. 12. 2026
+
+V 07:07 SEČ odpověděly všechny tři zdroje na přímý GET výřezu 400 řádků HTTP 200. Při vyhodnocení přes nový datový modul v Europe/Prague měla Praha-baterie poslední platný čas 07:05 a 12 budoucích řádků, Praha-okno 07:00 a 6 budoucích. Mšené mělo poslední platný čas 28. 6. v 12:45 SELČ a žádný budoucí řádek. V rychlých odpovědích nebyl ETag ani Last-Modified. Výsledek nelze zobecnit na další odpovědi či celou historii, příčinu budoucích značek nedokládá.
+
+### Ověření na oddělených datech
+
+Prohlížečové scénáře používají Chromium 156.0.8078.79, Europe/Prague, skutečné soubory z místního sestavení Pages a lokální odpovědi na GET. `scripts/check-next-navigation.py` na 390 i 1366 px prošel ze vstupního indexu přes oba odkazy, včetně reloadu, přepnutí stanice ve vlastním období, odmítnutí obrácených dat, zakázaného úložiště, nuly a mezery, sekund, uplynutí 24 h, tichého MQTT a návratu z prázdného grafu. Nejde o test fyzického iPhonu.
+
+Měření A5 (`9fc4b07`, `scripts/benchmark-next-window.py`) používá stejnou syntetickou historii v obou verzích, 390 px, emulaci CPU ×4 po načtení, dvě zahřívací a pět měřených změn veličiny. Medián zahrnuje synchronní obsluhu kliknutí bez následného vykreslení prohlížečem. Skript ověřuje počty, minimum, maximum, průměr a právě dva dotazy Sheets za běh. Výsledky jsou orientační, jednotlivá měření kolísají.
+
+| Řádky historie | Výřez | Hodnoty | 0.32.5 | 0.32.9 |
+|---:|---|---:|---:|---:|
+| 60 000 | 24 h | 288 | 52 ms | 23 ms |
+| 60 000 | 30 dní | 8 640 | 78 ms | 58 ms |
+| 250 000 | 24 h | 288 | 248 ms | 4 ms |
+| 250 000 | 30 dní | 8 640 | 177 ms | 61 ms |
+
+Ve sledované větvi není zdrojový kód mapy ČHMÚ. Částečné a zpožděné snímky této mapy proto nelze posoudit. Kontroly Sheets a MQTT nelze považovat za ověření ČHMÚ.
+
 ## Audit Meteowebu 2026-12-22 — ovládání a nové nálezy
 
 Nálezy A1–A9 jsou podčíslování tohoto datovaného auditu. Nezakládají nové paralelní METEO ID; navazují na níže uvedená původní ID a historický audit. Důkazní soubory a reprodukční skripty byly předány v ZIPu; zde jsou jejich měřené výsledky.

@@ -1,4 +1,4 @@
-import {parseHistoryCSVCooperative,newCSVValidation,hasCSVMeasurements} from './csv.mjs';
+import {parseHistoryCSVCooperative,newCSVValidation,hasCSVMeasurements,readCSVResponse} from './csv.mjs';
 export const metrics=Object.freeze({
  temp:{label:'Teplota',unit:'°C'},pressure:{label:'Tlak',unit:'hPa'},hum:{label:'Vlhkost',unit:'%'},
  rainInc:{label:'Přírůstek srážek',unit:'mm'},rain:{label:'Čítač srážek',unit:'mm'},
@@ -39,15 +39,71 @@ export function bounds(period='24h',{now=Date.now(),from,to}={}){
  if(period==='custom')return [midnight(from),Math.min(now,midnight(to,true))];
  return [now-({'24h':1,'7d':7,'30d':30}[period]||1)*86400000,now];
 }
-export function selectRows(rows,period,options){const [from,to]=bounds(period,options);return rows.filter(r=>r.ts>=from&&r.ts<=to);}
-const blank=()=>({rows:[],full:false,loading:false,error:null,checkedAt:null,validation:null});
+// Histories are descending. Keep every tie at both inclusive boundaries.
+function firstAtOrBefore(rows,time,exclusive=false){
+ let lo=0,hi=rows.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>1,ts=+rows[mid].ts;
+  if(ts>time||(exclusive&&ts===time))lo=mid+1;
+  else hi=mid;
+ }
+ return lo;
+}
+export function rowWindow(rows,period,options){
+ const [from,to]=bounds(period,options);
+ if(!(from<=to))return [0,0];
+ return [firstAtOrBefore(rows,to),firstAtOrBefore(rows,from,true)];
+}
+export function selectRows(rows,period,options){
+ return rows.slice(...rowWindow(rows,period,options));
+}
+const blank=()=>({rows:[],full:false,loading:false,error:null,checkedAt:null,validation:null,retained:null,oldestSheetAt:null,receipt:null,sheetSeen:null});
 export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now}={}){
  const cache=new Map(), listeners=new Set();let station=null, controller=null, active=null;
  const entry=()=>cache.get(station?.id)||blank();
  const keys=Object.keys(metrics);
+ // Ingestion always replaces the array. Clock changes can also uncover
+ // or hide future observations without any new data arriving.
+ let observed;
  function snapshot(){
-  const d=entry(),time=now(),latest=d.rows.find(r=>r.ts<=time&&keys.some(k=>Number.isFinite(r[k])))||null;
-  return {...d,station,latest,futureCount:d.rows.filter(r=>r.ts>time).length,source:station?.source,stale:!!latest&&time-latest.ts>Math.max(15*60000,(Number(station.interval)||60)*3000)};
+  const d=entry(),time=now(),futureCount=firstAtOrBefore(d.rows,time);
+  if(observed?.rows!==d.rows||observed.futureCount!==futureCount){
+   const missing=new Set(keys);
+   let latest=null;
+   for(let i=futureCount;i<d.rows.length&&missing.size;i++){
+    const row=d.rows[i];
+    for(const key of missing)if(Number.isFinite(row[key])){
+     latest??=row;
+     missing.delete(key);
+    }
+   }
+   observed={rows:d.rows,futureCount,latest,available:keys.filter(key=>!missing.has(key))};
+  }
+  const {latest,available}=observed;
+  const {sheetSeen:_,...publicData}=d;
+  return {...publicData,station,asOf:time,latest,available,futureCount,source:station?.source,
+   stale:!!latest&&time-latest.ts>Math.max(15*60000,(Number(station.interval)||60)*3000)};
+ }
+ // Sheets contains measurement timestamps, not the server's receipt times.
+ // Record only when this web session first sees or discovers a newer latest
+ // observation. Re-fetching, expanding history, or retained MQTT must not
+ // make an unchanged measurement appear newly received.
+ function observeSheet(d,rows,receivedAt){
+  let seen=d.sheetSeen;
+  const start=firstAtOrBefore(rows,receivedAt);
+  let latest=null,signatures=new Set();
+  for(let i=start;i<rows.length;i++){
+   const row=rows[i];
+   if(latest!==null&&row.ts!==latest)break;
+   if(!keys.some(key=>Number.isFinite(row[key])))continue;
+   latest=row.ts;signatures.add(JSON.stringify(keys.map(key=>row[key]??null)));
+  }
+  if(latest===null||seen&&latest<seen.ts)return;
+  const changed=!seen||latest>seen.ts||[...signatures].some(key=>!seen.signatures.has(key));
+  if(!changed)return;
+  if(seen&&latest===seen.ts)for(const key of seen.signatures)signatures.add(key);
+  d.sheetSeen={ts:latest,signatures};
+  if(!d.receipt||receivedAt>=d.receipt.at)d.receipt={at:receivedAt,source:'sheets',first:!seen};
  }
  function emit(){const s=snapshot();for(const f of listeners)f(s);}
  async function request(url,signal,timeout){
@@ -56,9 +112,12 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
   signal.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,timeout);
   try{
    const res=await fetcher(url,{signal:ctl.signal,cache:'no-store'});
-   if(!res.ok)throw Error('Google Sheets: HTTP '+res.status);
-   if(Number(res.headers?.get('content-length'))>67108864)throw Error('CSV překračuje limit 64 MiB.');
-   return await res.text();
+   if(!res.ok||ctl.signal.aborted){
+    try{await res.body?.cancel();}catch{}
+    ctl.signal.throwIfAborted();
+    throw Error('Google Sheets: HTTP '+res.status);
+   }
+   return await readCSVResponse(res);
   }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
  }
  function load(force=false){
@@ -74,12 +133,15 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    const base='https://docs.google.com/spreadsheets/d/'+cfg.sheetId+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(cfg.sheetName);
    const url=full?base:base+'&tq='+encodeURIComponent('SELECT * ORDER BY A DESC, B DESC LIMIT 400');
    const raw=await request(url,sig,full?22000:8000);if(sig.aborted)return;
+   const receivedAt=now();
    if(raw.trimStart().startsWith('<'))throw Error('Zdroj nevrátil CSV.');
    const validation=newCSVValidation(full?'full':'partial'),parsed=await parseHistoryCSVCooperative(raw,validation,sig);
    if(sig.aborted)return;
    if(!hasCSVMeasurements(validation)||!parsed.length)throw Error('CSV neobsahuje platná měření.');
    const incoming=parsed.map(x=>({...x,ts:+x.ts,source:'sheets'}));
-   d.rows=[...incoming,...d.rows.filter(x=>x.source==='mqtt')].sort((a,b)=>b.ts-a.ts);
+   observeSheet(d,incoming,receivedAt);
+   d.oldestSheetAt=incoming.at(-1).ts;
+   d.rows=cfg.source==='sheets'?incoming:[...incoming,...d.rows.filter(x=>x.source==='mqtt')].sort((a,b)=>b.ts-a.ts);
    d.validation=validation;d.full=full;d.checkedAt=now();
   }
   r.promise=Promise.resolve().then(async()=>{
@@ -102,11 +164,63 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    emit();const d=entry();return d.checkedAt&&now()-d.checkedAt<120000?Promise.resolve():load();
   },
   loadFull:()=>entry().full?Promise.resolve():load(true),refresh:()=>load(),
-  ingest(id,values,receivedAt=now()){
+  ingest(id,values,receivedAt=now(),{retained=false}={}){
    if(station?.id!==String(id)||station.source==='sheets'||!values||!Number.isFinite(receivedAt))return false;
    const d=entry(),v=Object.fromEntries(keys.map(k=>[k,Number.isFinite(values[k])?values[k]:null]));
    if(!Object.values(v).some(Number.isFinite))return false;
-   d.rows=[{...v,ts:receivedAt,source:'mqtt',timeKind:'received'},...d.rows].sort((a,b)=>b.ts-a.ts).slice(0,300000);emit();return true;
+   const row={...v,ts:receivedAt,source:'mqtt',timeKind:'received',retained};
+   // A broker can replay a cached value on every reconnect. Keep one
+   // receipt for diagnostics without creating a new measurement.
+   if(retained)d.retained=row;
+   else {
+    d.rows=[row,...d.rows].sort((a,b)=>b.ts-a.ts).slice(0,300000);
+    if(!d.receipt||receivedAt>=d.receipt.at)d.receipt={at:receivedAt,source:'mqtt',first:false};
+   }
+   emit();return true;
   }
  };
+}
+
+const fields = Object.keys(metrics);
+const header = [
+  'station_id', 'station', 'source', 'history', 'time_kind', 'date', 'time', 'interpreted_utc',
+  ...fields.map(key => key + ' [' + metrics[key].unit + ']'), 'missing_fields', 'note'
+].join(',') + '\r\n';
+
+function textCell(value) {
+  let text = String(value ?? '');
+  // CSV quotes alone do not stop spreadsheets from interpreting text as a formula.
+  if (/^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(text)) text = "'" + text;
+  return /[",;\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+// Pass one store.snapshot() and the dashboard period. The chunks can be used
+// directly as Blob parts. Keep the source clock alongside the dashboard's UTC
+// interpretation: Sheets does not supply a station zone or always give seconds.
+export function* measurementCSV({station, rows, asOf, full}, period, {from, to} = {}) {
+  if (!station || !Number.isFinite(asOf)) throw new TypeError('Expected a selected station and snapshot time');
+  const [start, end] = rowWindow(rows, period, {from, to, now:asOf});
+  const identity = [textCell(station.id), textCell(station.name)];
+  yield header;
+  let chunk = '';
+  for (let i = start; i < end; i++) {
+    const row = rows[i];
+    const missing = [];
+    const values = fields.map(key => {
+      if (Number.isFinite(row[key])) return row[key];
+      missing.push(key);
+      return '';
+    });
+    const history = row.source === 'mqtt' ? 'session' : full ? 'full' : 'partial';
+    chunk += [
+      ...identity, textCell(row.source), history, textCell(row.timeKind ?? 'measured'),
+      textCell(row.date), textCell(row.time), new Date(row.ts).toISOString(),
+      ...values, missing.join('|'), textCell(row.note)
+    ].join(',') + '\r\n';
+    if ((i - start + 1) % 512 === 0) {
+      yield chunk;
+      chunk = '';
+    }
+  }
+  if (chunk) yield chunk;
 }

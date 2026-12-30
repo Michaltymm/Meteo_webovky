@@ -268,6 +268,35 @@ const DATA_MAX_BYTES=64*1024*1024,DATA_MAX_ROWS=300000;const dataLimit=m=>new Er
 
 export {parseHistoryCSV,newCSVValidation,hasCSVMeasurements};
 
+// Content-Length may be absent or describe compressed bytes. Bound the
+// actual stream before decoding each chunk and keep UTF-8 state across reads.
+export async function readCSVResponse(response,maxBytes=DATA_MAX_BYTES){
+ const tooLarge=()=>dataLimit('CSV překračuje limit '+(maxBytes===DATA_MAX_BYTES?'64 MiB':maxBytes+' B')+'.');
+ if(Number(response.headers?.get?.('content-length'))>maxBytes){
+  try{await response.body?.cancel();}catch{}
+  throw tooLarge();
+ }
+ if(!response.body?.getReader){
+  const text=await response.text();
+  if(text.length>maxBytes||new TextEncoder().encode(text).byteLength>maxBytes)throw tooLarge();
+  return text;
+ }
+ const decoder=new TextDecoder(),reader=response.body.getReader();
+ let size=0,text='';
+ try{
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)return text+decoder.decode();
+   size+=value.byteLength;
+   if(size>maxBytes)throw tooLarge();
+   text+=decoder.decode(value,{stream:true});
+  }
+ }catch(error){
+  try{await reader.cancel();}catch{}
+  throw error;
+ }finally{reader.releaseLock();}
+}
+
 // Keep large export parsing responsive and cancel it when switching stations.
 export async function parseHistoryCSVCooperative(text,validation,signal){
  if(text.length<200000)return parseHistoryCSV(text,validation);

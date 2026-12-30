@@ -156,6 +156,13 @@
       gap: .4rem;
     }
 
+    .nav-pills button, .ov-st { font-family:inherit; }
+    #stationMenuButton { width:100%; }
+    .nav-pills :is(button,select):focus-visible, .sky-toggle:focus-visible, .ov-st:focus-visible {
+      outline:2px solid var(--text);
+      outline-offset:-3px;
+    }
+
     .pill {
       background: var(--bg2);
       border: 1px solid var(--border);
@@ -295,6 +302,25 @@
       margin-bottom: .8rem;
     }
 
+    /* The chart action covers the card. Its help control is a separate target. */
+    :is(.current-card,.sub-card,.sensor-tile) { position:relative; isolation:isolate; }
+    .metric-action {
+      position:absolute;
+      inset:0;
+      z-index:2;
+      background:transparent;
+      border:0;
+      border-radius:inherit;
+      cursor:pointer;
+      scroll-margin-block-start:13rem;
+    }
+    .sensor-tile .info-trigger { position:relative; z-index:3; }
+    #stationData .metric-action:focus-visible {
+      outline:3px solid var(--text);
+      outline-offset:-5px;
+      box-shadow:inset 0 0 0 6px var(--bg);
+    }
+
     .current-card {
       background: var(--accent);
       border-radius: 8px;
@@ -379,7 +405,6 @@
       padding: .7rem .9rem;
       text-align: center;
       border-top: 3px solid var(--border);
-      cursor: pointer;
       transition: border-color .15s, background .15s;
     }
 
@@ -1015,6 +1040,20 @@
       overflow: visible;
     }
 
+    .sky-toggle {
+      color:inherit;
+      background:transparent;
+      border:0;
+      font:inherit;
+      display:flex;
+      align-items:center;
+      gap:inherit;
+      min-height:inherit;
+      flex-wrap:inherit;
+      width:100%;
+      cursor:pointer;
+    }
+
     .sun-bar .sb-item {
       display: flex;
       align-items: center;
@@ -1076,7 +1115,6 @@
       border-bottom-color: var(--border);
     }
 
-    .moon-wrap:hover .moon-popup,
     .moon-wrap.popup-open .moon-popup {
       display: block;
     }
@@ -1201,7 +1239,6 @@
       border-bottom-color: var(--border);
     }
 
-    .rise-wrap:hover .rise-popup,
     .rise-wrap.popup-open .rise-popup {
       display: block;
     }
@@ -1248,7 +1285,6 @@
       border-bottom-color: var(--border);
     }
 
-    .sun-wrap:hover .sun-popup,
     .sun-wrap.popup-open .sun-popup {
       display: block;
     }
@@ -1287,7 +1323,6 @@
       border-bottom-color: var(--border);
     }
 
-    .uv-wrap:hover .uv-popup,
     .uv-wrap.popup-open .uv-popup {
       display: block;
     }
@@ -1369,6 +1404,11 @@
     }
 
     .dd-item {
+      width:100%;
+      background:transparent;
+      border:0;
+      text-align:left;
+      font:inherit;
       padding: .42rem 1rem;
       cursor: pointer;
       display: flex;
@@ -1383,7 +1423,7 @@
       background: var(--border);
     }
 
-    .dd-item.active-st {
+    .dd-item[aria-pressed="true"] {
       color: var(--accent);
       font-weight: 700;
     }
@@ -1621,6 +1661,10 @@
     }
 
     .ov-st {
+      border:0;
+      background:transparent;
+      color:inherit;
+      text-align:left;
       display: flex;
       align-items: center;
       gap: .45rem;
@@ -2223,7 +2267,7 @@
       #dashboardBars>summary { display:list-item; min-height:44px; padding:.8rem 1rem; cursor:pointer; color:var(--text); font-size:.8rem; }
       .sun-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.15rem .5rem; padding:.35rem .65rem; font-size:.73rem; }
       .sun-bar>.sb-sep { display:none; }
-      .sun-bar>span:not(.sb-sep) { min-height:44px; min-width:0; gap:.25rem; flex-wrap:wrap; }
+      .sun-bar>:not(.sb-sep) { min-height:44px; min-width:0; gap:.25rem; flex-wrap:wrap; }
       .sun-bar>.moon-wrap { grid-column:span 2; }
       .sun-bar .sb-icon { font-size:1rem; }
       .sun-bar :is(.rise-popup,.sun-popup,.uv-popup,.moon-popup) { position:fixed; left:12px; right:12px; bottom:12px; top:auto; transform:none; width:auto; min-width:0; max-height:calc(100dvh - 136px); overflow-y:auto; }
@@ -2498,8 +2542,8 @@
   <header>
     <span class="site-title" style="min-width:140px">🌤 Meteostanice
       <a id="appVersion" class="app-version"
-        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0313"
-        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.31.3</a>
+        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0331"
+        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.33.1</a>
       <a class="app-version" href="./">Nový přehled</a>
     </span>
     <span id="headerStationName"
@@ -2508,15 +2552,21 @@
 
       <!-- ▸ Přepínač stanic -->
       <div class="dd-wrap" id="headerStationPicker">
-        <div class="pill" onclick="toggleDD('ddStation')"><span id="pillStationName">–</span> ▾</div>
-        <div class="dd-menu" id="ddStation">
-          <div class="dd-label">Stanice</div>
-          <div class="dd-item" onclick="switchStation(0)"><span id="st0check">✓</span><span id="st0name">Praha-baterie
-              PCB</span></div>
-          <div class="dd-item" onclick="switchStation(1)"><span id="st1check"> </span><span id="st1name">Praha za
-              oknem</span></div>
-          <div class="dd-item" onclick="switchStation(2)"><span id="st2check"> </span><span id="st2name">Mšené
-              lázně</span></div>
+        <button type="button" class="pill" id="stationMenuButton" onclick="toggleDD('ddStation')"
+          aria-controls="ddStation" aria-expanded="false" aria-labelledby="stationMenuLabel pillStationName">
+          <span id="pillStationName">–</span> <span aria-hidden="true">▾</span>
+        </button>
+        <div class="dd-menu" id="ddStation" role="group" aria-labelledby="stationMenuLabel">
+          <div class="dd-label" id="stationMenuLabel">Stanice</div>
+          <button type="button" class="dd-item" id="st0button" aria-pressed="true" onclick="switchStation(0)">
+            <span id="st0check" aria-hidden="true">✓</span><span id="st0name">Praha-baterie PCB</span>
+          </button>
+          <button type="button" class="dd-item" id="st1button" aria-pressed="false" onclick="switchStation(1)">
+            <span id="st1check" aria-hidden="true"> </span><span id="st1name">Praha za oknem</span>
+          </button>
+          <button type="button" class="dd-item" id="st2button" aria-pressed="false" onclick="switchStation(2)">
+            <span id="st2check" aria-hidden="true"> </span><span id="st2name">Mšené lázně</span>
+          </button>
         </div>
       </div>
 
@@ -2525,7 +2575,7 @@
         <button type="button" class="pill" id="gearMenuButton" onclick="toggleDD('ddGear')" title="Nastavení"
           aria-label="Nastavení" aria-controls="ddGear" aria-expanded="false">⚙</button>
         <div class="dd-menu" id="ddGear" style="min-width:230px">
-          <div class="dd-label">Zdroj dat</div>
+          <label class="dd-label" for="gearSource">Zdroj dat</label>
           <div class="gear-section" style="padding-top:.25rem">
             <select id="gearSource" onchange="applyGearSource()">
               <option value="sheets">Google Sheets</option>
@@ -2534,12 +2584,12 @@
             </select>
           </div>
           <hr class="dd-sep">
-          <div class="dd-label">Téma</div>
+          <div class="dd-label" id="themeLabel">Téma</div>
           <div class="gear-section" style="padding-top:.25rem">
-            <div class="theme-btns">
-              <div class="theme-btn" data-theme="darkblue" onclick="setTheme('darkblue')">Dark Blue</div>
-              <div class="theme-btn" data-theme="dark" onclick="setTheme('dark')">Dark</div>
-              <div class="theme-btn" data-theme="light" onclick="setTheme('light')">Light</div>
+            <div class="theme-btns" role="group" aria-labelledby="themeLabel">
+              <button type="button" aria-pressed="true" class="theme-btn" data-theme="darkblue" onclick="setTheme('darkblue')">Dark Blue</button>
+              <button type="button" aria-pressed="false" class="theme-btn" data-theme="dark" onclick="setTheme('dark')">Dark</button>
+              <button type="button" aria-pressed="false" class="theme-btn" data-theme="light" onclick="setTheme('light')">Light</button>
             </div>
           </div>
           <hr class="dd-sep">
@@ -2571,8 +2621,10 @@
   <details class="sticky-bars" id="dashboardBars" open>
     <summary>Slunce, Měsíc a ostatní stanice</summary>
     <div class="sun-bar" id="sunBar">
-      <span class="rise-wrap" id="riseWrap" onclick="toggleRisePopup()">
-        <span class="sb-icon">🌅</span><span>Východ:</span><span class="sb-val" id="sbRise">–</span>
+      <div class="rise-wrap" id="riseWrap">
+        <button type="button" class="sky-toggle" aria-controls="risePopup" aria-expanded="false">
+          <span class="sb-icon">🌅</span><span>Východ:</span><span class="sb-val" id="sbRise">–</span>
+        </button>
         <div class="rise-popup" id="risePopup">
           <div class="sp-header">
             <div class="sp-big-time" id="rpBigTime">–</div>
@@ -2589,10 +2641,12 @@
             </div>
           </div>
         </div>
-      </span>
+      </div>
       <span class="sb-sep">|</span>
-      <span class="sun-wrap" id="sunWrap" onclick="toggleSunPopup()">
-        <span class="sb-icon">🌇</span><span>Západ:</span><span class="sb-val" id="sbSet">–</span>
+      <div class="sun-wrap" id="sunWrap">
+        <button type="button" class="sky-toggle" aria-controls="sunPopup" aria-expanded="false">
+          <span class="sb-icon">🌇</span><span>Západ:</span><span class="sb-val" id="sbSet">–</span>
+        </button>
         <div class="sun-popup" id="sunPopup">
           <div class="sp-header">
             <div class="sp-big-time" id="spBigTime">–</div>
@@ -2609,13 +2663,15 @@
             </div>
           </div>
         </div>
-      </span>
+      </div>
       <span class="sb-sep">|</span>
       <span class="sb-item"><span class="sb-icon">⏱</span><span>Den:</span><span class="sb-val"
           id="sbDayLen">–</span></span>
       <span class="sb-sep">|</span>
-      <span class="uv-wrap" id="uvWrap" onclick="toggleUVPopup()">
-        <span class="sb-icon">🔆</span><span>UV:</span><span class="sb-val" id="sbUV">–</span>
+      <div class="uv-wrap" id="uvWrap">
+        <button type="button" class="sky-toggle" aria-controls="uvPopup" aria-expanded="false">
+          <span class="sb-icon">🔆</span><span>UV:</span><span class="sb-val" id="sbUV">–</span>
+        </button>
         <div class="uv-popup" id="uvPopup">
           <div class="sp-header">
             <div class="sp-big-time" id="uvBigVal">–</div>
@@ -2628,10 +2684,12 @@
             <div class="mp-row"><span class="mp-key">🧴 Ochrana</span><span class="mp-val" id="uvProtect">–</span></div>
           </div>
         </div>
-      </span>
+      </div>
       <span class="sb-sep">|</span>
-      <span class="moon-wrap" id="moonWrap" onclick="toggleMoonPopup()">
-        <span class="sb-icon" id="sbMoonIcon">🌙</span><span id="sbMoonName">Fáze Měsíce…</span>
+      <div class="moon-wrap" id="moonWrap">
+        <button type="button" class="sky-toggle" aria-controls="moonPopup" aria-expanded="false">
+          <span class="sb-icon" id="sbMoonIcon">🌙</span><span id="sbMoonName">Fáze Měsíce…</span>
+        </button>
         <div class="moon-popup" id="moonPopup">
           <div class="mp-header">
             <div class="mp-big-icon" id="mpBigIcon">🌙</div>
@@ -2655,12 +2713,12 @@
             </div>
           </div>
         </div>
-      </span>
+      </div>
     </div>
 
     <!-- ── All Stations Overview Bar ── -->
     <div id="allStBar" class="all-st-bar">
-      <div class="ov-st" id="ovSt0" onclick="switchStation(0)">
+      <button type="button" class="ov-st" aria-pressed="true" id="ovSt0" onclick="switchStation(0)">
         <span class="ov-dot" id="ovDot0"></span>
         <span class="ov-name" id="ovName0">–</span>
         <span class="ov-sep">|</span>
@@ -2669,8 +2727,8 @@
         <span class="ov-item"><span class="ov-ikey">📊</span><span class="ov-val" id="ovPres0">–</span></span>
         <span class="ov-item"><span class="ov-ikey">🔋</span><span class="ov-val" id="ovVolt0">–</span></span>
         <span class="ov-last" id="ovLast0">–</span>
-      </div>
-      <div class="ov-st" id="ovSt1" onclick="switchStation(1)">
+      </button>
+      <button type="button" class="ov-st" aria-pressed="false" id="ovSt1" onclick="switchStation(1)">
         <span class="ov-dot" id="ovDot1"></span>
         <span class="ov-name" id="ovName1">–</span>
         <span class="ov-sep">|</span>
@@ -2679,8 +2737,8 @@
         <span class="ov-item"><span class="ov-ikey">📊</span><span class="ov-val" id="ovPres1">–</span></span>
         <span class="ov-item"><span class="ov-ikey">🔋</span><span class="ov-val" id="ovVolt1">–</span></span>
         <span class="ov-last" id="ovLast1">–</span>
-      </div>
-      <div class="ov-st" id="ovSt2" onclick="switchStation(2)">
+      </button>
+      <button type="button" class="ov-st" aria-pressed="false" id="ovSt2" onclick="switchStation(2)">
         <span class="ov-dot" id="ovDot2"></span>
         <span class="ov-name" id="ovName2">–</span>
         <span class="ov-sep">|</span>
@@ -2689,12 +2747,12 @@
         <span class="ov-item"><span class="ov-ikey">📊</span><span class="ov-val" id="ovPres2">–</span></span>
         <span class="ov-item"><span class="ov-ikey">🔋</span><span class="ov-val" id="ovVolt2">–</span></span>
         <span class="ov-last" id="ovLast2">–</span>
-      </div>
+      </button>
     </div>
   </details><!-- /sticky-bars -->
 
   <!-- Overlay pro zavření dropdownů -->
-  <div id="ddOverlay" onclick="closeAllDD()" style="display:none;position:fixed;inset:0;z-index:99"></div>
+  <div id="ddOverlay" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:99"></div>
 
   <!-- ── Password modal ── -->
   <dialog class="pw-box" id="pwOverlay" aria-labelledby="pwTitle" onclick="if(event.target===this)this.close()">
@@ -2852,7 +2910,9 @@
 
       <!-- Teplota + vlhkost + rosný bod -->
       <div style="display:flex;flex-direction:column;gap:.4rem;">
-        <div class="current-card" onclick="openExplorerWith('temp')" title="Zobrazit v grafu" style="cursor:pointer">
+        <div class="current-card">
+          <button type="button" class="metric-action" onclick="openExplorerWith('temp')" title="Zobrazit v grafu"
+            aria-label="Aktuální teplota – zobrazit v grafu" aria-describedby="curTemp"></button>
           <div class="lbl">Aktuální teplota</div>
           <div class="big-val">
             <span id="curTemp">–</span><span class="unit">°C</span><span class="trend" id="tempTrend">→</span>
@@ -2860,16 +2920,18 @@
           <div class="ts" id="curTime">–</div>
         </div>
         <div class="sub-cards">
-          <div class="sub-card" style="background:var(--teal);cursor:pointer" onclick="openExplorerWith('hum')"
-            title="Zobrazit v grafu">
+          <div class="sub-card" style="background:var(--teal)">
+            <button type="button" class="metric-action" onclick="openExplorerWith('hum')" title="Zobrazit v grafu"
+              aria-label="Vlhkost – zobrazit v grafu" aria-describedby="curHum"></button>
             <div>
               <div class="sc-lbl">Vlhkost</div>
               <div class="sc-val"><span id="curHum">–</span> %</div>
             </div>
             <span class="sc-tr" id="humTrend">→</span>
           </div>
-          <div class="sub-card" style="background:var(--blue);cursor:pointer" onclick="openExplorerWith('dew')"
-            title="Zobrazit v grafu">
+          <div class="sub-card" style="background:var(--blue)">
+            <button type="button" class="metric-action" onclick="openExplorerWith('dew')" title="Zobrazit v grafu"
+              aria-label="Rosný bod – zobrazit v grafu" aria-describedby="curDew"></button>
             <div>
               <div class="sc-lbl">Rosný bod</div>
               <div class="sc-val"><span id="curDew">–</span> °C</div>
@@ -2952,20 +3014,23 @@
 
     <!-- ══ EXTRA SENSORS ══ -->
     <div class="sensor-row" id="sensorCards">
-      <div class="sensor-tile" id="sensorCard-pressure" style="border-top-color:var(--yellow)" onclick="openExplorerWith('pressure')"
-        title="Zobrazit v grafu">
+      <div class="sensor-tile" id="sensorCard-pressure" style="border-top-color:var(--yellow)">
+        <button type="button" class="metric-action" onclick="openExplorerWith('pressure')" title="Zobrazit v grafu"
+          aria-label="Tlak – zobrazit v grafu" aria-describedby="curPressure"></button>
         <div class="st-lbl">⬆ Tlak</div>
         <div class="st-val" id="curPressure">–</div>
         <div class="st-unit">hPa</div>
       </div>
-      <div class="sensor-tile" id="sensorCard-rainInc" style="border-top-color:var(--blue)" onclick="openExplorerWith('rainInc')"
-        title="Zobrazit v grafu">
+      <div class="sensor-tile" id="sensorCard-rainInc" style="border-top-color:var(--blue)">
+        <button type="button" class="metric-action" onclick="openExplorerWith('rainInc')" title="Zobrazit v grafu"
+          aria-label="Přírůstek srážek – zobrazit v grafu" aria-describedby="curRainInc"></button>
         <div class="st-lbl">🌧 Přírůstek</div>
         <div class="st-val" id="curRainInc">–</div>
         <div class="st-unit">mm</div>
       </div>
-      <div class="sensor-tile" id="sensorCard-rain" style="border-top-color:var(--teal)" onclick="openExplorerWith('rain')"
-        title="Zobrazit v grafu">
+      <div class="sensor-tile" id="sensorCard-rain" style="border-top-color:var(--teal)">
+        <button type="button" class="metric-action" onclick="openExplorerWith('rain')" title="Zobrazit v grafu"
+          aria-label="Celk. déšť – zobrazit v grafu" aria-describedby="curRainTotal"></button>
         <div class="st-lbl">☔ Celk. déšť</div>
         <div class="st-val" id="curRainTotal">–</div>
         <div class="st-unit">mm</div>
@@ -2975,18 +3040,23 @@
         <div class="st-val" id="curTank">–</div>
         <div class="st-unit">mm</div>
       </div>
-      <div class="sensor-tile" id="sensorCard-voltage" style="border-top-color:var(--purple)" onclick="openExplorerWith('voltage')"
-        title="Zobrazit v grafu">
+      <div class="sensor-tile" id="sensorCard-voltage" style="border-top-color:var(--purple)">
+        <button type="button" class="metric-action" onclick="openExplorerWith('voltage')" title="Zobrazit v grafu"
+          aria-label="Napětí – zobrazit v grafu" aria-describedby="curVoltage"></button>
         <div class="st-lbl">🔋 Napětí</div>
         <div class="st-val" id="curVoltage">–</div>
         <div class="st-unit">V</div>
       </div>
-      <div class="sensor-tile" id="sensorCard-absHum" style="border-top-color:var(--teal)" onclick="openExplorerWith('absHum')" title="Zobrazit v grafu">
+      <div class="sensor-tile" id="sensorCard-absHum" style="border-top-color:var(--teal)">
+        <button type="button" class="metric-action" onclick="openExplorerWith('absHum')" title="Zobrazit v grafu"
+          aria-label="Absolutní vlhkost – zobrazit v grafu" aria-describedby="curAbsHum"></button>
         <div class="st-lbl" id="absoluteHumidityLabel">Absolutní vlhkost</div>
         <div class="st-val" id="curAbsHum">–</div>
         <div class="st-unit">g/m³ · vypočteno</div>
       </div>
-      <div class="sensor-tile" id="sensorCard-vpd" style="border-top-color:var(--yellow)" onclick="openExplorerWith('vpd')" title="Zobrazit v grafu">
+      <div class="sensor-tile" id="sensorCard-vpd" style="border-top-color:var(--yellow)">
+        <button type="button" class="metric-action" onclick="openExplorerWith('vpd')" title="Zobrazit v grafu"
+          aria-label="VPD vzduchu – zobrazit v grafu" aria-describedby="curVPD"></button>
         <div class="st-lbl">VPD vzduchu<button type="button" class="info-trigger" data-info-text="Vypočtený deficit tlaku vodní páry ve vzduchu." aria-label="VPD vzduchu: vysvětlení"><span class="info-glyph" aria-hidden="true">i</span></button></div>
         <div class="st-val" id="curVPD">–</div>
         <div class="st-unit">kPa · vypočteno</div>
@@ -4049,6 +4119,8 @@
       for (let i = 0; i < 3; i++) {
         el("st" + i + "name").textContent = stations[i].name;
         el("st" + i + "check").textContent = (i === activeIdx) ? "✓" : " ";
+        el("st" + i + "button").setAttribute("aria-pressed", String(i === activeIdx));
+        el("ovSt" + i).setAttribute("aria-pressed", String(i === activeIdx));
       }
       el("pillStationName").textContent = stations[activeIdx].name;
       el("statLocation").textContent = stations[activeIdx].name;
@@ -4073,7 +4145,11 @@
       if (currentPage === "modern2") paintQuickChart();
     }
     function updateThemeBtns() {
-      document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
+      document.querySelectorAll(".theme-btn").forEach(button => {
+        const selected = button.dataset.theme === theme;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
     }
 
     /* ── Dropdown helpers ── */
@@ -4083,13 +4159,26 @@
       if (!wasOpen) {
         m.classList.add("open");
         el("ddOverlay").style.display = "block";
-        if (id === "ddGear") el("gearMenuButton").setAttribute("aria-expanded", "true");
+        m.previousElementSibling.setAttribute("aria-expanded", "true");
       }
     }
     function closeAllDD() {
-      document.querySelectorAll(".dd-menu").forEach(m => m.classList.remove("open"));
+      document.querySelectorAll(".dd-menu.open").forEach(menu => {
+        const trigger = menu.previousElementSibling;
+        trigger.setAttribute("aria-expanded", "false");
+        if (menu.contains(document.activeElement)) trigger.focus({ preventScroll: true });
+        menu.classList.remove("open");
+      });
       el("ddOverlay").style.display = "none";
-      el("gearMenuButton").setAttribute?.("aria-expanded", "false");
+    }
+    el("ddOverlay").addEventListener("click", closeAllDD);
+    for (const wrap of document.querySelectorAll(".dd-wrap")) {
+      wrap.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeAllDD();
+      });
+      wrap.addEventListener("focusout", event => {
+        if (event.relatedTarget && !wrap.contains(event.relatedTarget)) closeAllDD();
+      });
     }
     let sourceConfigTrigger = null;
     let passwordAttempt = 0;
@@ -4434,47 +4523,45 @@
       el("mpMoonset").textContent = hhmm(moonset);
     }
 
-    function toggleMoonPopup() {
-      const w = el("moonWrap");
-      w.classList.toggle("popup-open");
-      if (w.classList.contains("popup-open")) {
-        setTimeout(() => document.addEventListener("click", function _closeMoon(e) {
-          if (!w.contains(e.target)) { w.classList.remove("popup-open"); document.removeEventListener("click", _closeMoon); }
-        }), 10);
-      }
+    // Hover previews and pinned details share one visible, announced state.
+    let skyPopup = null;
+    function closeSkyPopup() {
+      if (!skyPopup) return;
+      skyPopup.button.setAttribute("aria-expanded", "false");
+      skyPopup.wrap.classList.remove("popup-open");
+      skyPopup = null;
     }
-
-    function toggleRisePopup() {
-      const w = el("riseWrap");
-      w.classList.toggle("popup-open");
-      if (w.classList.contains("popup-open")) {
-        setTimeout(() => drawRiseArc(), 10);
-        setTimeout(() => document.addEventListener("click", function _closeRise(e) {
-          if (!w.contains(e.target)) { w.classList.remove("popup-open"); document.removeEventListener("click", _closeRise); }
-        }), 10);
+    function initSkyPopups() {
+      const draw = { risePopup:drawRiseArc, sunPopup:drawSunArc, uvPopup:drawUVChart };
+      for (const button of document.querySelectorAll(".sky-toggle")) {
+        const wrap = button.parentElement;
+        function open(pinned) {
+          closeSkyPopup();
+          skyPopup = { button, wrap, pinned };
+          wrap.classList.add("popup-open");
+          button.setAttribute("aria-expanded", "true");
+          draw[button.getAttribute("aria-controls")]?.();
+        }
+        button.addEventListener("click", () => {
+          if (skyPopup?.button === button && skyPopup.pinned) closeSkyPopup();
+          else open(true);
+        });
+        wrap.addEventListener("pointerenter", event => {
+          if (event.pointerType === "mouse" && !skyPopup?.pinned) open(false);
+        });
+        wrap.addEventListener("pointerleave", () => {
+          if (skyPopup?.wrap === wrap && !skyPopup.pinned) closeSkyPopup();
+        });
       }
-    }
-
-    function toggleSunPopup() {
-      const w = el("sunWrap");
-      w.classList.toggle("popup-open");
-      if (w.classList.contains("popup-open")) {
-        setTimeout(() => drawSunArc(), 10);
-        setTimeout(() => document.addEventListener("click", function _closeSun(e) {
-          if (!w.contains(e.target)) { w.classList.remove("popup-open"); document.removeEventListener("click", _closeSun); }
-        }), 10);
-      }
-    }
-
-    function toggleUVPopup() {
-      const w = el("uvWrap");
-      w.classList.toggle("popup-open");
-      if (w.classList.contains("popup-open")) {
-        setTimeout(() => drawUVChart(), 10);
-        setTimeout(() => document.addEventListener("click", function _closeUV(e) {
-          if (!w.contains(e.target)) { w.classList.remove("popup-open"); document.removeEventListener("click", _closeUV); }
-        }), 10);
-      }
+      const dismissOutside = event => {
+        if (skyPopup && !skyPopup.wrap.contains(event.target)) closeSkyPopup();
+      };
+      document.addEventListener("click", dismissOutside);
+      document.addEventListener("focusin", dismissOutside);
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeSkyPopup();
+      });
+      el("dashboardBars").addEventListener("toggle", closeSkyPopup);
     }
 
     function calcSolarElevation(lat, lon, date) {
@@ -4738,13 +4825,14 @@
     const MQTT_REJECTION_LABELS = {
       PAYLOAD_UNREADABLE: "Obsah nelze přečíst jako text", INVALID_JSON: "Neplatný JSON",
       INVALID_OBJECT: "JSON není objekt měření", NO_MEASUREMENT: "Bez použitelné měřené veličiny",
+      RETAINED: "Uložená zpráva MQTT (retained) – stáří měření neznámé",
       SIZE_LIMIT: "Překročen limit velikosti zprávy", RATE_LIMIT: "Překročena četnost zpráv",
       HISTORY_LIMIT: "Dosažen limit uložené historie", PROCESSING_ERROR: "Chyba zpracování v aplikaci"
     };
     function emptyMQTTDiagnostics() {
       return { since: Date.now(), received: 0, accepted: 0, rejected: 0, processingErrors: 0,
         lastRejectedAt: null, lastReason: null,
-        reasons: { PAYLOAD_UNREADABLE: 0, INVALID_JSON: 0, INVALID_OBJECT: 0, NO_MEASUREMENT: 0,
+        reasons: { PAYLOAD_UNREADABLE: 0, INVALID_JSON: 0, INVALID_OBJECT: 0, NO_MEASUREMENT: 0, RETAINED: 0,
           SIZE_LIMIT: 0, RATE_LIMIT: 0, HISTORY_LIMIT: 0, PROCESSING_ERROR: 0 } };
     }
     function emptyDataStatus() {
@@ -5666,17 +5754,18 @@
       setTimeout(() => resizeChartsInTab(tab), 50);
     }
 
-    function refreshUI() {
-      renderDeviceSettings();
-      renderDataStatus();
-      syncModernStation();
-      if (!store.rows.length) return;
-      el("stationData").hidden = false;
-      el("stationDataEmpty").hidden = true;
-      const R = store.rows[0];
-      // Aktualizuj overview bar pro aktivní stanici přímo z čerstvých dat
-      ovStores[activeIdx] = { ts: R.ts, temp: R.temp, pressure: R.pressure, hum: R.hum, voltage: R.voltage };
-      updateOvBar();
+    // Select one observation for all current cards. Keep the original rows,
+    // including gaps and future timestamps, for history and diagnostics.
+    function renderCurrentReadings(now) {
+      let index = historyFirstAtOrBefore(store.rows, now);
+      while (index < store.rows.length) {
+        const row = store.rows[index];
+        // The historical parser permits an absent clock as implicit midnight.
+        if (row.time !== "" && CSV_SENSOR_FIELDS.some(key => Number.isFinite(row[key]))) break;
+        index++;
+      }
+      const R = store.rows[index] || {};
+      ovStores[activeIdx] = R.ts ? { ts: R.ts, temp: R.temp, pressure: R.pressure, hum: R.hum, voltage: R.voltage } : null;
 
       setNodeText(el("curTemp"), fmt(R.temp));
       setNodeText(el("curHum"), fmt(R.hum));
@@ -5688,13 +5777,27 @@
       setNodeText(el("curRainTotal"), fmt(R.rain, 1));
       setNodeText(el("curTank"), fmt(R.tank, 1));
       setNodeText(el("curVoltage"), fmt(R.voltage, 2));
-      setNodeText(el("curTime"), fmtDT(R.ts));
+      const mqtt = dataStatus.latestKind === "mqtt" && dataStatus.latestRow === R;
+      const seconds = mqtt || R.time?.split(":").length === 3;
+      const stamp = R.ts ? fmtDT(R.ts) + (seconds ? ":" + _pad2(R.ts.getSeconds()) : "") : "–";
+      setNodeText(el("curTime"), mqtt ? "Příjem MQTT · " + stamp : stamp);
 
-      if (store.rows.length > 1) {
-        const P = store.rows[1];
-        setNodeText(el("tempTrend"), arrow(R.temp, P.temp, .2));
-        setNodeText(el("humTrend"), arrow(R.hum, P.hum, 1));
-      }
+      const P = store.rows[index + 1];
+      const trend = (key, threshold) => P?.time !== "" && Number.isFinite(R[key]) && Number.isFinite(P?.[key]) ? arrow(R[key], P[key], threshold) : "";
+      setNodeText(el("tempTrend"), trend("temp", .2));
+      setNodeText(el("humTrend"), trend("hum", 1));
+    }
+
+    function refreshUI() {
+      const now = Date.now();
+      renderDeviceSettings();
+      renderDataStatus(now);
+      syncModernStation();
+      if (!store.rows.length) return;
+      el("stationData").hidden = false;
+      el("stationDataEmpty").hidden = true;
+      renderCurrentReadings(now);
+      updateOvBar();
 
       // Statistika
       setNodeText(el("statLocation"), CFG.name || stations[activeIdx].name);
@@ -7766,7 +7869,8 @@
     }
 
     function renderDataStatus(now = Date.now()) {
-      const row = store.rows[0], timestamp = row?.ts?.getTime?.();
+      const row = store.rows[0], timestamp = row?.time === "" ? undefined : row?.ts?.getTime?.();
+      const emptyReading = row?.time && !CSV_SENSOR_FIELDS.some(key => Number.isFinite(row[key]));
       const mqttRow = row && dataStatus.latestRow === row && dataStatus.latestKind === "mqtt";
       setNodeText(el("dataRecordLabel"), mqttRow ? "Poslední příjem MQTT" : "Poslední záznam");
       setNodeText(el("dataRecordTime"), Number.isFinite(timestamp) ? intervalTimestamp(row.ts) : row ? "Čas záznamu není dostupný" : "Zatím bez dat");
@@ -7802,10 +7906,11 @@
       // Keep actionable problems visible even when technical details are closed.
       const invalidTime = row && !Number.isFinite(timestamp), futureTime = Number.isFinite(timestamp) && timestamp > now;
       const recordSummary = futureTime ? "Čas záznamu je v budoucnosti" : invalidTime ? "Čas záznamu není dostupný"
+        : emptyReading ? "Poslední záznam je bez hodnot"
         : row ? (mqttRow ? "Příjem: " : "Měření: ") + dataAge(timestamp, now) : "Zatím bez dat";
       const loading = sheets && dataStatus.sheets.phase === "loading" || mqtt && ["idle", "connecting"].includes(dataStatus.mqtt.phase);
       setNodeText(el("dataStatusSummary"), (error ? "Chyba přenosu dat · " : loading ? "Načítání dat… · " : "") + (cached ? "Uložená data · " : "") + recordSummary);
-      const summaryClass = error ? "data-state-error" : invalidTime || futureTime ? "data-state-warning" : "";
+      const summaryClass = error ? "data-state-error" : invalidTime || futureTime || emptyReading ? "data-state-warning" : "";
       if (el("dataStatusSummary").className !== summaryClass) el("dataStatusSummary").className = summaryClass;
       el("sheetsTransport").hidden = !sheets;
       el("mqttTransport").hidden = !mqtt;
@@ -7824,6 +7929,35 @@
       tank: ["Údaj nádrže", "", 1, "simpleTank"]
     };
     const quickState = { metric:"temp", period:"day", from:"", to:"", revision:0, available:null, series:null, cursor:null };
+    // Both dashboards use the same per-tab choice. Rolling periods retain
+    // their own time anchors, while custom dates are exact local days.
+    const quickPeriodNames = { today:"today", day:"24h", week:"7d", month:"30d", custom:"custom" };
+    function restoreQuickPeriod() {
+      try {
+        const raw = sessionStorage.getItem(preferencePrefix + "meteoPeriod");
+        if (!raw || raw.length > 256) return;
+        const saved = JSON.parse(raw);
+        const period = Object.keys(quickPeriodNames).find(key => quickPeriodNames[key] === saved?.period);
+        if (!period) return;
+        if (period === "custom") {
+          if (typeof saved.from !== "string" || typeof saved.to !== "string" || !quickBounds(period, null, saved.from, saved.to)) return;
+          quickState.from = el("quickFrom").value = saved.from;
+          quickState.to = el("quickTo").value = saved.to;
+        }
+        quickState.period = period;
+        syncQuickControls();
+      } catch {}
+    }
+    function rememberQuickPeriod() {
+      const { period, from, to } = quickState;
+      const saved = { period: quickPeriodNames[period] };
+      if (period === "custom") {
+        if (!quickBounds(period, null, from, to)) return;
+        Object.assign(saved, { from, to });
+      }
+      try { sessionStorage.setItem(preferencePrefix + "meteoPeriod", JSON.stringify(saved)); } catch {}
+    }
+    restoreQuickPeriod();
     function quickBounds(period, latest, from, to, now = Date.now()) {
       if (period === "custom") {
         const first = localDayBounds(from), last = localDayBounds(to);
@@ -7991,16 +8125,25 @@
       if (select.value !== String(activeIdx)) select.value = String(activeIdx);
       const newest = store.rows[0];
       const firstEligible=historyFirstAtOrBefore(store.rows,now,newest?.ts?.getTime?.());
-      const row=firstEligible ? store.rows[firstEligible] : newest;
       const keys=Object.keys(QUICK_FIELDS);
-      if(quickState.available?.revision!==quickState.revision||quickState.available?.source!==store.rows){
+      if(quickState.available?.revision!==quickState.revision||quickState.available?.source!==store.rows||
+          quickState.available?.firstEligible!==firstEligible){
         const missing=new Set(keys);
-        for(const r of store.rows){
-          for(const k of missing)if(Number.isFinite(r[k]))missing.delete(k);
+        let latest;
+        for(let i=firstEligible;i<store.rows.length;i++){
+          const r=store.rows[i];
+          // The historical parser assigns midnight to an empty cell. This
+          // fallback is not evidence that a measurement happened at 00:00.
+          if(r.time==="")continue;
+          for(const k of missing)if(Number.isFinite(r[k])){
+            latest??=r;
+            missing.delete(k);
+          }
           if(!missing.size)break;
         }
-        quickState.available={source:store.rows,revision:quickState.revision,fields:new Set(keys.filter(k=>!missing.has(k)))};
+        quickState.available={source:store.rows,revision:quickState.revision,firstEligible,latest,fields:new Set(keys.filter(k=>!missing.has(k)))};
       }
+      const row=quickState.available.latest;
       const available=quickState.available.fields;
       const key=available.has(quickState.metric)?quickState.metric:keys.find(k=>available.has(k))||quickState.metric;
       setNodeText(el("quickMetricNotice"),available.size&&quickState.metric!==key?QUICK_FIELDS[quickState.metric][0]+" tu není v načtených datech. Zobrazuji: "+QUICK_FIELDS[key][0]+".":"");
@@ -8012,11 +8155,12 @@
       }
       const ts = row?.ts?.getTime?.(), date = Number.isFinite(ts) ? new Date(ts) : null;
       const time = el("simpleTime");
-      setNodeText(time, date ? fmtDT(date) : row ? "Čas není dostupný" : "Zatím bez dat");
+      const mqttRow=row&&dataStatus.latestRow===row&&dataStatus.latestKind==="mqtt";
+      const seconds=mqttRow||row?.time?.split(":").length===3;
+      setNodeText(time, date ? fmtDT(date)+(seconds?":"+_pad2(date.getSeconds()):"") : row ? "Čas není dostupný" : "Zatím bez dat");
       time.title = date ? intervalTimestamp(date) : "";
       if (date) time.setAttribute?.("datetime", date.toISOString());
       else time.removeAttribute?.("datetime");
-      const mqttRow=row&&dataStatus.latestRow===row&&dataStatus.latestKind==="mqtt";
       setNodeText(el("simpleTimeLabel"),mqttRow?"Poslední příjem MQTT":
         firstEligible&&CFG.source==="both"?"Poslední záznam do aktuálního času":"Poslední měření");
       const timeNote=firstEligible ? row ? " · Karty ukazují poslední záznam do aktuálního času." :
@@ -8044,11 +8188,12 @@
         quickState.from=quickState.to=localDateKey(d);
         el("quickFrom").value=el("quickTo").value=quickState.from;
       }
-      quickState.period=period;syncQuickControls();renderSimpleOverview();
+      quickState.period=period;rememberQuickPeriod();syncQuickControls();renderSimpleOverview();
     });
     el("quickDates").addEventListener("submit",event=>{
       event.preventDefault();
       quickState.from=el("quickFrom").value;quickState.to=el("quickTo").value;
+      rememberQuickPeriod();
       renderSimpleOverview();
     });
     el("quickAllRows").addEventListener("click",event=>{
@@ -8090,7 +8235,12 @@
     function updateVisibleDataStatus() {
       if (document.hidden) return;
       updateSunBar();
-      renderDataStatus();
+      const now = Date.now();
+      renderDataStatus(now);
+      if (currentPage === "main" || currentPage === "modern") {
+        if (store.rows.length) renderCurrentReadings(now);
+        updateOvBar();
+      }
     }
     function setGsStatus(ok, msg) {
       el("gsDot").className = "dot" + (ok === true ? " ok" : ok === false ? "" : " warn");
@@ -8532,7 +8682,7 @@
       if (!["main", "modern", "modern2", "analytics", "lab"].includes(page)) return;
       closePageNavigation(el("pageNavigationLinks").contains?.(document.activeElement));
       const changed = currentPage !== page;
-      if (changed) closeInfoPopover();
+      if (changed) { closeInfoPopover(); closeSkyPopup(); }
       if (changed && currentPage === "analytics") analyticsStop();
       if (changed && currentPage === "lab") designLab.leave();
       currentPage = page;
@@ -8570,6 +8720,8 @@
         } else buildAnalytics();
       }
       else if (dashboard && store.rows.length) {
+        renderCurrentReadings(Date.now());
+        updateOvBar();
         const tab = document.querySelector(".tab-btn.active")?.dataset.tab;
         if (tab) { refreshTab(tab); setTimeout(() => resizeChartsInTab(tab), 50); }
       }
@@ -9253,6 +9405,8 @@
             voltage: number(o.napeti ?? o.voltage ?? o.v)
           };
           if (!["temp","pressure","hum","rainInc","rain","tank","voltage"].some(key => row[key] !== null)) { rejectMQTTMessage("NO_MEASUREMENT", received); return; }
+          // A broker replay has no verified measurement time in this payload contract.
+          if (msg.retained === true) { rejectMQTTMessage("RETAINED", received); return; }
           const receivedAt = now.getTime();
           // Normally this is the newest row. A future CSV timestamp (or a
           // backwards local clock change) must not break descending order.
@@ -9349,18 +9503,30 @@
         try {
           const text = await stationText(u + "&_=" + Date.now(), context, 10000, null, attempt === 0 ? OV_CSV_MAX_BYTES : DATA_MAX_BYTES);
           if (!isCurrentStation(context)) return;
+          const now = Date.now();
+          let future = null;
           for (const c of parseCSV(text, OV_CSV_ROWS)) {
             const c0 = stripQ(c[0]).replace(/\s+/g, "");
             if (/^\d{1,2}\.\d/.test(c0)) {
-              const ts = parseCSDateTime(stripQ(c[0]), stripQ(c[1]));
+              const time = stripQ(c[1]);
+              if (!time) continue;
+              const ts = parseCSDateTime(stripQ(c[0]), time);
               if (ts && !isNaN(ts.getTime())) {
                 const sample = { ts, temp: csvSensor(c[2], 0), pressure: csvSensor(c[3], 1), hum: csvSensor(c[4], 2), voltage: csvSensor(c[8], 6) };
                 if (![sample.temp, sample.pressure, sample.hum, sample.voltage].some(Number.isFinite)) continue;
+                if (ts.getTime() > now) { future ??= sample; continue; }
                 ovStores[idx] = sample;
                 updateOvBar();
                 return;
               }
             }
+          }
+          // A future-only preview is a clock warning, not a reason to
+          // download the full export or discard a previously usable sample.
+          if (future) {
+            if (!ovStores[idx] || ovStores[idx].ts > now) ovStores[idx] = future;
+            updateOvBar();
+            return;
           }
         } catch (e) {
           if (!isCurrentStation(context)) return;
@@ -9384,13 +9550,15 @@
         const stEl = el("ovSt" + i);
         if (nameEl) setNodeText(nameEl, stations[i] ? stations[i].name : "–");
         if (stEl) stEl.classList.toggle("ov-active", i === activeIdx);
-        if (!ov) {
-          if (dot) dot.className = "ov-dot";
+        const unavailable = !ov && i === activeIdx && store.rows.length > 0;
+        const future = ov ? ov.ts > now : unavailable && store.rows[0].ts > now;
+        if (!ov || future) {
+          if (dot) dot.className = future ? "ov-dot warn" : "ov-dot";
           if (tmpEl) setNodeText(tmpEl, "–");
           if (humEl) setNodeText(humEl, "–");
           if (preEl) setNodeText(preEl, "–");
           if (vltEl) setNodeText(vltEl, "–");
-          if (lstEl) setNodeText(lstEl, "načítám…");
+          if (lstEl) setNodeText(lstEl, future ? "čas v budoucnosti" : unavailable ? "bez měření" : "načítám…");
           continue;
         }
         const ageMs = now - ov.ts.getTime();
@@ -9432,6 +9600,7 @@
       if (document.hidden) return;
       const day = localDateKey();
       if (day !== visibleDay) { visibleDay = day; refreshUI(); }
+      else if (store.rows.length && (currentPage === "main" || currentPage === "modern")) renderCurrentReadings(Date.now());
       updateSunBar();
       updateOvBar();
       renderDataStatus();
@@ -10299,11 +10468,12 @@
     // Init: téma, stanice, config
     document.addEventListener("DOMContentLoaded", finishChartLibraryLoad, { once: true });
     initCurrentChartVisibility();
+    initSkyPopups();
     const mobileLayout = window.matchMedia("(max-width:767px)");
     const syncMobileLayout = () => {
       closePageNavigation(mobileLayout.matches && el("pageNavigationLinks").contains(document.activeElement));
       el("dashboardBars").open = !mobileLayout.matches;
-      for (const id of ["riseWrap", "sunWrap", "uvWrap", "moonWrap"]) el(id).classList.remove("popup-open");
+      closeSkyPopup();
     };
     syncMobileLayout();
     mobileLayout.addEventListener("change", syncMobileLayout);

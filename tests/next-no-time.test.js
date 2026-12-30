@@ -32,3 +32,20 @@ test('new dashboard store: absence of timestamp cannot invent current measuremen
  assert.equal(older.snapshot().latest.temp,2);
  assert.equal(older.snapshot().latest.ts,+new Date(2026,11,17,23,55));
 });
+
+test('legacy history keeps its midnight fallback but the latest reading needs an explicit time',()=>{
+ const {app}=require('./helpers/app');
+ const view=app();
+ for(const [fixture,expectedTemp,expectedTime,length] of [
+  [input,'0.0',/00:00:00/,4],
+  [input.replace(/^18.12.2026,00:00:00.*\n/m,''),'2.0',/23:55$/,3]
+ ]){
+  view.run(`store.rows=parseHistoryCSV(${JSON.stringify(fixture)});
+    invalidateDerivedData();
+    currentPage='modern2'; renderSimpleOverview(+new Date(2026,11,18,0,12))`);
+  assert.equal(view.run('store.rows.length'),length);
+  assert.equal(view.run('store.rows[0].time'),'');
+  assert.equal(view.nodes.get('simpleTemp').textContent,expectedTemp);
+  assert.match(view.nodes.get('simpleTime').textContent,expectedTime);
+ }
+});

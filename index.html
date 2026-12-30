@@ -9,12 +9,19 @@
 </head>
 <body>
   <a class="skip" href="#obs">Přeskočit na přehled</a>
-  <header><div class="wrap mast"><span class="brand"><i aria-hidden="true">◉</i> METEOWEB</span><span class="brand-note">Síť pozemních stanic</span></div></header>
+  <header><div class="wrap mast"><span class="brand"><i aria-hidden="true">◉</i> METEOWEB</span><div class="mast-meta"><span class="brand-note">Síť pozemních stanic</span><strong id="development" hidden>Vývojová verze</strong><a id="appVersion" href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0341">Verze 0.34.1</a></div></div></header>
   <main class="wrap" id="obs">
     <section class="intro"><p class="kicker">POZOROVATELNA</p><h1>Počasí v měřeních</h1></section>
-    <nav id="stations" aria-label="Výběr stanice"></nav>
+    <div class="station-bar">
+      <nav id="stations" aria-label="Výběr stanice"></nav>
+      <section class="receipt" aria-label="Poslední příjem dat ve webu">
+        <p class="kicker">POSLEDNÍ PŘÍJEM VE WEBU</p>
+        <div class="receipt-line"><strong id="receipt-age">–</strong><time id="receipt-at"></time></div>
+        <small id="receipt-source">Zatím bez přijatých měření.</small>
+      </section>
+    </div>
     <section class="reading" aria-labelledby="station-name">
-      <div><p class="kicker">POSLEDNÍ MĚŘENÍ</p><h2 id="station-name">Meteostanice</h2><p id="status" role="status">Načítám konfiguraci…</p></div>
+      <div><p id="reading-kind" class="kicker">POSLEDNÍ MĚŘENÍ</p><h2 id="station-name">Meteostanice</h2><p id="status" role="status">Načítám konfiguraci…</p></div>
       <div class="reading-value"><span id="primary">–</span><small id="primary-label"></small></div>
     </section>
     <div id="metrics" role="group" aria-label="Veličiny" class="metrics"></div>
@@ -26,9 +33,19 @@
       <p id="point" aria-live="polite"></p>
       <div id="stats" class="stats"></div>
     </section>
-    <section class="panel archive" aria-labelledby="table-title"><div class="graph-head"><h2 id="table-title">Tabulka měření</h2><button id="more" hidden>Dalších 12</button></div><table><thead><tr><th scope="col">Čas měření</th><th scope="col" id="table-label">Hodnota</th></tr></thead><tbody id="rows"></tbody></table></section>
+    <section class="panel archive" aria-labelledby="table-title">
+      <div class="graph-head">
+        <h2 id="table-title">Tabulka měření</h2>
+        <div class="table-actions">
+          <button id="more" hidden>Dalších 12</button>
+          <button type="button" id="download-csv" aria-describedby="csv-scope" disabled>Stáhnout CSV</button>
+        </div>
+      </div>
+      <p id="csv-scope">Zatím nejsou načtená žádná měření.</p>
+      <table><thead><tr><th scope="col">Čas</th><th scope="col" id="table-label">Hodnota</th></tr></thead><tbody id="rows"></tbody></table>
+    </section>
     <details class="panel diagnostics"><summary>Stav dat</summary><p id="diagnostics"></p><p id="optional-status"></p><p id="uv-status"></p><button id="refresh">Obnovit data</button> <button id="full">Načíst celou historii</button></details>
-    <footer><a href="./legacy-dashboard.html">Pokročilé nástroje a nastavení</a><span id="time-zone">Místní čas</span><a id="appVersion" href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v0325">Verze 0.32.5</a></footer>
+    <footer><a href="./legacy-dashboard.html">Pokročilé nástroje a nastavení</a><span id="time-zone">Místní čas</span></footer>
   </main>
   <noscript>Pro načtení měření zapni JavaScript.</noscript>
   <script type="module" src="./meteo-next-ui/app.mjs"></script>

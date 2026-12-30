@@ -69,7 +69,7 @@ async def main():
             await navigate_page(page, 'main')
             for index in [1,2,0]:
                 await page.locator('.nav-pills>.dd-wrap:first-child .pill').tap()
-                await page.locator(f'#ddStation .dd-item:nth-of-type({index+2})').tap()
+                await page.locator('#ddStation .dd-item').nth(index).tap()
                 await page.wait_for_function('(i)=>activeIdx===i && store.rows.length===1',arg=index)
             await page.locator('#partialBadge').tap();await page.wait_for_function('store.fullLoaded')
             await page.locator('#refreshBtn').tap();await page.wait_for_function('!el("refreshBtn").disabled')
