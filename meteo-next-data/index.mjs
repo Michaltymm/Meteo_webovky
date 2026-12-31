@@ -57,7 +57,7 @@ export function rowWindow(rows,period,options){
 export function selectRows(rows,period,options){
  return rows.slice(...rowWindow(rows,period,options));
 }
-const blank=()=>({rows:[],full:false,loading:false,error:null,checkedAt:null,validation:null,retained:null,oldestSheetAt:null,receipt:null,sheetSeen:null});
+const blank=()=>({rows:[],full:false,loading:false,error:null,checkedAt:null,validation:null,retained:null,oldestSheetAt:null,receipt:null,sheetSeen:null,sheetFuture:new Map(),sheetFutureEarliest:Infinity});
 export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now}={}){
  const cache=new Map(), listeners=new Set();let station=null, controller=null, active=null;
  const entry=()=>cache.get(station?.id)||blank();
@@ -67,6 +67,7 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
  let observed;
  function snapshot(){
   const d=entry(),time=now(),futureCount=firstAtOrBefore(d.rows,time);
+  promoteSheetFuture(d,time);
   if(observed?.rows!==d.rows||observed.futureCount!==futureCount){
    const missing=new Set(keys);
    let latest=null;
@@ -80,30 +81,64 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    observed={rows:d.rows,futureCount,latest,available:keys.filter(key=>!missing.has(key))};
   }
   const {latest,available}=observed;
-  const {sheetSeen:_,...publicData}=d;
+  const {sheetSeen:_,sheetFuture:__,sheetFutureEarliest:___,...publicData}=d;
   return {...publicData,station,asOf:time,latest,available,futureCount,source:station?.source,
    stale:!!latest&&time-latest.ts>Math.max(15*60000,(Number(station.interval)||60)*3000)};
  }
  // Sheets contains measurement timestamps, not the server's receipt times.
- // Record only when this web session first sees or discovers a newer latest
- // observation. Re-fetching, expanding history, or retained MQTT must not
- // make an unchanged measurement appear newly received.
+ // Observe only the newest eligible measurements, while remembering the actual
+ // first arrival of future rows. A clock catching up must not manufacture a
+ // fresh receipt for an unchanged CSV that was already downloaded.
+ const signature=row=>JSON.stringify(keys.map(key=>row[key]??null));
+ function recordSheet(d,latest,signatures,receivedAt,knownFuture){
+  const seen=d.sheetSeen;
+  if(latest===null||seen&&latest<seen.ts)return;
+  let at=-Infinity,fresh=false;
+  for(const key of signatures){
+   if(seen&&latest===seen.ts&&seen.signatures.has(key))continue;
+   if(knownFuture?.has(key))at=Math.max(at,knownFuture.get(key));
+   else {at=Math.max(at,receivedAt);fresh=true;}
+  }
+  if(!Number.isFinite(at))return;
+  if(seen&&latest===seen.ts)for(const key of seen.signatures)signatures.add(key);
+  d.sheetSeen={ts:latest,signatures};
+  // Do not change the label or displace a later MQTT receipt just because
+  // a previously downloaded future timestamp has become eligible.
+  if(!d.receipt||at>d.receipt.at||fresh&&at===d.receipt.at)
+   d.receipt={at,source:'sheets',first:!seen};
+ }
+ function promoteSheetFuture(d,time){
+  if(time<d.sheetFutureEarliest)return;
+  let latest=null,arrivals,earliest=Infinity;
+  for(const [ts,group] of d.sheetFuture){
+   if(ts>time){earliest=Math.min(earliest,ts);continue;}
+   if(latest===null||ts>latest){latest=ts;arrivals=group;}
+   d.sheetFuture.delete(ts);
+  }
+  d.sheetFutureEarliest=earliest;
+  if(arrivals)recordSheet(d,latest,new Set(arrivals.keys()),time,arrivals);
+ }
  function observeSheet(d,rows,receivedAt){
-  let seen=d.sheetSeen;
   const start=firstAtOrBefore(rows,receivedAt);
   let latest=null,signatures=new Set();
   for(let i=start;i<rows.length;i++){
    const row=rows[i];
    if(latest!==null&&row.ts!==latest)break;
    if(!keys.some(key=>Number.isFinite(row[key])))continue;
-   latest=row.ts;signatures.add(JSON.stringify(keys.map(key=>row[key]??null)));
+   latest=row.ts;signatures.add(signature(row));
   }
-  if(latest===null||seen&&latest<seen.ts)return;
-  const changed=!seen||latest>seen.ts||[...signatures].some(key=>!seen.signatures.has(key));
-  if(!changed)return;
-  if(seen&&latest===seen.ts)for(const key of seen.signatures)signatures.add(key);
-  d.sheetSeen={ts:latest,signatures};
-  if(!d.receipt||receivedAt>=d.receipt.at)d.receipt={at:receivedAt,source:'sheets',first:!seen};
+  recordSheet(d,latest,signatures,receivedAt,d.sheetFuture.get(latest));
+  // Keep only future observations in the latest successful CSV. This bounds
+  // the extra state by the existing import limits and drops deleted records.
+  const future=new Map();let earliest=Infinity;
+  for(let i=0;i<start;i++){
+   const row=rows[i];
+   if(!keys.some(key=>Number.isFinite(row[key])))continue;
+   const key=signature(row),group=future.get(row.ts)||new Map();
+   if(!group.has(key))group.set(key,d.sheetFuture.get(row.ts)?.get(key)??receivedAt);
+   future.set(row.ts,group);earliest=Math.min(earliest,row.ts);
+  }
+  d.sheetFuture=future;d.sheetFutureEarliest=earliest;
  }
  function emit(){const s=snapshot();for(const f of listeners)f(s);}
  async function request(url,signal,timeout){

@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.2
+
+- Pokud stažené měření ze Sheets nese budoucí čas, objeví se v přehledu až po jeho dosažení; čas příjmu však odpovídá původnímu skutečnému načtení a neopravuje se na čas dalšího shodného stažení. Nový příjem MQTT ani skutečně nová hodnota se nepřepíší starým záznamem. Čas přijetí na serveru nadále není znám.
+
 ## v0.34.1
 
 - Číslo verze je viditelné v horní liště vedle označení vývojového prostředí; odkaz na změny zůstává funkční.

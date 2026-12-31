@@ -40,3 +40,62 @@ test('future-only Sheets and late cancelled station responses do not create a re
  release(new Response(header+sample('11:58')));await before;
  assert.equal(s.snapshot().station.id,'1');assert.equal(s.snapshot().receipt,null);
 });
+
+test('Sheets does not re-receive an unchanged future row when the clock catches up',async()=>{
+ const {createMeteoStore}=await import('../meteo-next-data/index.mjs');
+ let now=base,body=header+sample('12:05',9)+sample('11:58'),calls=0;
+ const store=createMeteoStore(stations,{now:()=>now,fetcher:async()=>{calls++;return new Response(body);}});
+ await store.select('0');
+ assert.equal(store.snapshot().latest.temp,1);
+ assert.deepEqual(store.snapshot().receipt,{at:base,source:'sheets',first:true});
+ now+=3*60000;await store.refresh();
+ assert.equal(store.snapshot().receipt.at,base);
+ now+=3*60000;
+ assert.equal(store.snapshot().latest.temp,9);
+ assert.deepEqual(store.snapshot().receipt,{at:base,source:'sheets',first:true});
+ await store.refresh();
+ assert.deepEqual(store.snapshot().receipt,{at:base,source:'sheets',first:true});
+ const newer=now+60000;now=newer;body=header+sample('12:07',0)+body.slice(header.length);
+ await store.refresh();
+ assert.deepEqual(store.snapshot().receipt,{at:newer,source:'sheets',first:false});
+ assert.equal(store.snapshot().latest.temp,0);
+ assert.equal(calls,4);
+});
+
+test('future-only Sheets records become eligible with their actual first fetch time, not the clock or repeat-fetch time',async()=>{
+ const {createMeteoStore}=await import('../meteo-next-data/index.mjs');
+ let now=base,body=header+sample('12:05',7),calls=0;
+ const store=createMeteoStore(stations,{now:()=>now,fetcher:async()=>{calls++;return new Response(body);}});
+ await store.select('0');
+ assert.equal(store.snapshot().latest,null);assert.equal(store.snapshot().receipt,null);
+ now+=60000;await store.refresh();
+ assert.equal(store.snapshot().receipt,null);
+ // A second value at the same timestamp arrives while still future. Only that
+ // signature is new; repeated copies do not advance its actual receipt time.
+ const second=now+60000;now=second;body+=sample('12:05',8);await store.refresh();
+ now+=60000;await store.refresh();
+ assert.equal(store.snapshot().receipt,null);
+ now=base+5*60000;
+ assert.equal(store.snapshot().futureCount,0);
+ assert.equal(store.snapshot().latest.temp,7);
+ assert.deepEqual(store.snapshot().receipt,{at:second,source:'sheets',first:true});
+ assert.equal(calls,4,'clock tick must not initiate a request');
+ await store.refresh();
+ assert.equal(store.snapshot().receipt.at,second);
+});
+
+test('promotion of a future Sheets row cannot displace later MQTT or revive a deleted row',async()=>{
+ const {createMeteoStore}=await import('../meteo-next-data/index.mjs');
+ let now=base,body=header+sample('12:05',9)+sample('11:58',1);
+ const store=createMeteoStore([{...stations[0],source:'both'}],{now:()=>now,fetcher:async()=>new Response(body)});
+ await store.select('0');
+ now+=60000;store.ingest('0',{temp:0},now);
+ const mqtt=store.snapshot().receipt;
+ body=header+sample('11:58',1)+sample('12:06',5);
+ await store.refresh();
+ now=base+5*60000;assert.deepEqual(store.snapshot().receipt,mqtt);
+ assert.equal(store.snapshot().latest.temp,0,'deleted future reading must not reappear');
+ now+=60000;assert.deepEqual(store.snapshot().receipt,mqtt);
+ assert.equal(store.snapshot().latest.temp,5);
+ await store.refresh();assert.deepEqual(store.snapshot().receipt,mqtt);
+});

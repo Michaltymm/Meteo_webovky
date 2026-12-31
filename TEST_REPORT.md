@@ -2,6 +2,15 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 1. 1. 2027 · v0.34.2 — potvrzená regrese příjmu při dosažení budoucího času (METEO-009/048)
+
+Výchozí vzdálená revize `codex-dev`: `a70e90a89ab8c253170e0bad96b29c99f4ad501c` (0.34.1). Ve fixture načtené ve 12:00 jsou hodnoty z 11:58 a 12:05. Po posunu hodin na 12:06 již přehled ukazuje nově zpřístupněnou hodnotu 12:05, ale ruční obnova stejného CSV v původním kódu chybně pozměnila čas příjmu na 12:06. U výhradně budoucích měření zase po dosažení času zůstal údaj o příjmu prázdný až do obnovy. Oprava si u dosud nepřístupných hodnot pamatuje skutečný první čas stažení a na posunu hodin nevyžaduje síťový dotaz. Opravený kandidát chrání i pozdější příjem MQTT; odmazané budoucí záznamy neobnovuje. Historie, hodnoty a časová zóna se nemění. Serverový čas přijetí ze Sheets stále není znám.
+
+- Cílené Node regrese: **3/6 před, 6/6 po**; baseline celé sady 591/591, po změně **594/594** (zahrnuje 7/7 Pages). Testy používají syntetická data, nikoli síť.
+- Nový [prohlížečový scénář](scripts/check-next-future-receipt.py) na 390 a 1366 px, časové pásmo Europe/Prague: **0/2 před** (shodné CSV obnovilo příjem), **2/2 po**, včetně výhradně budoucí stanice a bez nového dotazu při posunu hodin. Chromium 158.0.8127.0. Stávající [příjmová kontrola](scripts/check-next-receipt.py) prošla na 320, 390 a 1366 px.
+- Lokální staging `main` (`2405c5d7326909a24c41e7066bfdc4a9d1622208`) + kandidát: 5 produkčních a 14 vývojových souborů bajtově shodných s vlastními zdroji, bez zveřejnění auditů, Git metadat a testů. Žádný push ani nasazení.
+- Není ověřen živý Google Sheets/MQTT, Safari iPhone ani původní časový kontrakt v jiné zóně. Stav METEO-048 zůstává otevřený.
+
 ## Regrese Node · v0.33.1
 
 Na revizi `4056ade4e6fe859882351311d61563c0c60391a6` prošlo **588/588 testů**. Node 24.22.3 dokončil `node --test tests/*.test.js` za 66,41 s (návratový kód 0). Žádný test neselhal, nebyl zrušen ani přeskočen. Oddělená kopie byla před během i po něm čistá.

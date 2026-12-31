@@ -2,6 +2,8 @@
 
 **Co to je:** statický dashboard tří meteostanic. Aplikace běží v prohlížeči; místní Node server jen obsluhuje soubory. Bez instalace npm a kompilace. Zdrojová měření čte z Google Sheets CSV, MQTT je volitelný, UV má vlastní zdroj.
 
+**Nový lokální kandidát [v0.34.2](../RELEASE_NOTES.md#v0342) k 1. 1. 2027:** odvozen ze vzdáleného `codex-dev` `a70e90a` (0.34.1). Oprava zachovává skutečný čas prvního stažení budoucích měření, která se zpřístupní až při posunu hodin. Prošlo 594/594 Node, 7/7 Pages a Chromium (390/1366 px) v reprodukovaném scénáři před/po. Lokální výstup, nenahraný na GitHub. [Podrobnosti](../TEST_REPORT.md).
+
 **Lokální kandidát [v0.34.1](../RELEASE_NOTES.md#v0341)** vychází z `749daca` (web 0.32.5). Vedle výběru stanice je čas a stáří příjmu nového měření ve webové relaci; pro Sheets nejde o čas zápisu na serveru. U tabulky přibyl export načtených měření vybrané stanice a období do CSV. Na `7f188e8` prošlo [587/587 testů Node](../TEST_REPORT.md). Kandidát opravuje přechod mezi přehledy, čas, zacházení s uloženými zprávami MQTT, klávesnici a práci s velkou historií. [Stav ověření a otevřené body](../PROJECT_AUDIT.md) navazují na [audit z 22. 12.](../PROJECT_AUDIT.md#audit-meteowebu-2026-12-22--ovládání-a-nové-nálezy). Tehdy ověřená verze /dev byla 0.32.5. Kandidát zůstává lokální. Produkční `main` neměnit.
 
 **Stav k 30. 12. 2026.** Při výpadku CSV přehled zachová poslední hodnoty bez označení „Aktuální“ (`e5f287e`) a při změně období neopakuje neúspěšné stahování historie (`2dd772f`). Na kódu `2dd772f` prošlo 583/583 testů Node, 7/7 kontrol Pages a cílená kontrola opakovaných požadavků v Chromiu na 390 a 1366 px. [Výsledky podle revize](../TEST_REPORT.md) uvádějí také kontrolu místního sestavení před změnou čísla verze.
