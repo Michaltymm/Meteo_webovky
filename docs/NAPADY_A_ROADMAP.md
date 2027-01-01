@@ -22,6 +22,8 @@ Doplňuje níže vedené původní úkoly; podrobné výsledky, priority A1–A9
 
 **1. 1. 2027 – METEO-010/051:** lokální kandidát 0.34.4 synchronizuje potvrzená datumová políčka s grafem a exportem při návratu do vlastního období; ověřeno i stažení CSV. [Test](../TEST_REPORT.md).
 
+**1. 1. 2027 – METEO-010:** lokální kandidát 0.34.5 zachovává klávesnicový fokus v tabulce po poslední stránce nebo vyprázdnění klouzavého období. [Test](../TEST_REPORT.md).
+
 ## Výchozí stav a datové toky
 
 Ověřeno v kořenovém `index.html`, `server.js`, čtyřech konfiguracích, `scripts/`,

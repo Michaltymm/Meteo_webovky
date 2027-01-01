@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.5
+
+- Při ovládání tabulky klávesnicí zůstane fokus v tabulce i po zobrazení poslední stránky nebo vyprázdnění klouzavého období.
+
 ## v0.34.4
 
 - Po návratu do vlastního období se datumová políčka shodují s potvrzeným obdobím grafu a CSV. Nepotvrzená úprava ani chybové hlášení data se z jiného období nepřenáší.

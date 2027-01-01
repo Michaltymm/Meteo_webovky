@@ -2,6 +2,14 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 1. 1. 2027 · v0.34.5 — fokus po poslední stránce tabulky (METEO-010)
+
+Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `21dc5dbcc581ce9aa565b57beea8821f522ab93b` (0.34.4). Při klávesnicovém ovládání tabulky se po stisku Enter na „Dalších 12“ při poslední stránce (12 → 24 → 25 řádků) tlačítko skrylo a ztratilo fokus. Nově pokračuje fokus do sousedního tlačítka Stáhnout CSV, nebo pokud klouzavé období zároveň tabulku vyprázdní, do nadpisu tabulky. Fokus se přesouvá pouze pokud původně ležel na právě odstraněném tlačítku.
+
+- Nová [Chromium kontrola](scripts/check-next-table-focus.py), 390/1366 px: **0/2 před → 2/2 po**, klávesnice Tab, Enter, poslední stránka, pokračování fokusu a posun klouzavého okna mimo historii.
+- Původní příjmové, visible-refresh a datumové scénáře: 9/9 Chromium; úplná sada Node 594/594 (včetně Pages 7/7).
+- Data, statistiky a CSV formát se nemění. Syntetická data a hodiny, ne živé měření ani Safari. Bez push a deploy.
+
 ## 1. 1. 2027 · v0.34.4 — potvrzené vlastní datum a CSV (METEO-010/051)
 
 Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `01673c69a249b6a4d3e7b1a8d0aba51a47657d75` (0.34.3). Po potvrzení 29. 12., následné nepotvrzené úpravě na 30. 12. a přepnutí 7 dní → vlastní období zobrazovala datumová políčka 30. 12., ale graf a CSV používaly 29. 12. Po opuštění a návratu do vlastního období se nově obnoví skutečně potvrzené hodnoty (nepotvrzený koncept se zahodí) a odstraní se případná stará chyba validity.

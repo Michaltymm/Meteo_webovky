@@ -177,8 +177,15 @@ function render(s=store?.snapshot(),clockOnly=false){
  const stats=$('stats');stats.replaceChildren();
  if(all.length){let lo=Infinity,hi=-Infinity,sum=0;for(const x of all){const v=x[chosen];lo=Math.min(lo,v);hi=Math.max(hi,v);sum+=v;}if(chosen==='rain'||chosen==='rainInc'){stats.append(node('span','Srážkové hodnoty zobrazuji v původní podobě a nesčítám je.'));}else {stats.append(node('span','Min '+value(lo,m)),node('span','Max '+value(hi,m)),node('span','Průměr '+value(sum/all.length,m)));}stats.append(node('span',num.format(all.length)+' hodnot'));}
  $('rows').replaceChildren(...rows.slice(-limit).reverse().map(x=>{const tr=node('tr');tr.append(node('td',clock(x)),node('td',value(x[chosen],m)));return tr;}));
- $('more').hidden=rows.length<=limit;
+ const more=$('more'),heldFocus=document.activeElement===more;
+ more.hidden=rows.length<=limit;
  updateDownload();
+ // A keyboard user must not lose their position when the final page or
+ // a moving window removes the focused pagination button.
+ if(heldFocus&&more.hidden){
+  const next=$('download-csv');
+  (next.disabled?$('table-title'):next).focus({preventScroll:true});
+ }
  const range=period==='custom'&&custom?custom.from+' – '+custom.to:periods[period];
  $('csv-scope').textContent=!rows.length
   ?period==='custom'&&!custom?'Nejprve potvrď vlastní období.':s.loading?'Načítám měření…':'Pro vybrané období nejsou načtená žádná měření.'
