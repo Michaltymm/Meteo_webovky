@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.9
+
+- Jestliže uživatel přepne stanici během probíhající obnovy, po návratu zdroj znovu ověří i před vypršením dvouminutové mezipaměti. Zrušený pokus se nevyhodnotí jako úspěšná kontrola; dokončené ověření nevyvolá redundantní dotaz.
+
 ## v0.34.8
 
 - Pokud poslední záznam obsahuje jen srážky či napětí a teplota, tlak nebo vlhkost chybí, tlačítko grafu přejde na poslední den s platnou hodnotou zvolené veličiny. Platná nula a prázdné hodnoty se nadále rozlišují; data ani CSV se nemění.

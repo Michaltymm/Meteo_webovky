@@ -2,6 +2,14 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 2. 1. 2027 · v0.34.9 — zrušená obnova a návrat ke stanici (METEO-004/009)
+
+Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `7aad89585c2d1dc3045d8c3bdbd378d486fe72c4` (0.34.8). Po úspěšném prvním načtení stanice (1 °C) uživatel spustí obnovu a přepne stanici, než se vrátí odpověď. Přepnutí požadavek zruší a původní `checkedAt` stále splňuje 120s TTL; další návrat nevyvolá kontrolu a zobrazí 1 °C, i když zdroj již obsahuje 9 °C. Stejná závada nastává při zrušení pokusu o zotavení po předchozí chybě. Příznak `retryOnReturn` nově zůstává aktivní od zahájení pokusu až k jeho úspěšnému dokončení. Při návratu ke stanici s přerušeným požadavkem se zdroj jednou znovu načte. Čas poslední úspěšné kontroly a čas přijatých dat se zrušením nemění; zdravá cache nadále nezpůsobuje další dotaz. Data, časový kontrakt a CSV formát se nemění.
+
+- [Cílené Node testy](tests/next-return-recovery.test.js): **1/3 před → 3/3 po**, včetně zrušeného pokusu po předchozí chybě, izolace stanic, dokončené cache, příjmu a přesného počtu dotazů.
+- [Chromium kontrola](scripts/check-next-interrupted-refresh.py), 390/1366 px, Chromium 158.0.8127.0: **0/2 před → 2/2 po**, skutečné ovládání obnovy a přepnutí stanice během požadavku. Původní browser scénáře 17/17 PASS (příjem i 320 px).
+- Celá sada Node v Europe/Prague 602/602 včetně Pages 7/7; lokální staging s main 2405c5d má 5 produkčních a 14 vývojových souborů bajtově shodných se zdroji. Syntetická síť a hodiny, ne hardware/živý příjem nebo Safari. Bez push/deploy a bez změn historie.
+
 ## 1.–2. 1. 2027 · v0.34.8 — poslední den platné veličiny (METEO-010/009)
 
 Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `1ef3a69c4c42196e029cd7e69ec8cf39fb13300b` (0.34.7). Poslední řádek 1. 1. obsahuje srážky a napětí, ale teplota, tlak a vlhkost chybějí. Původní graf teploty v období 24 h je právem prázdný, ale jeho tlačítko skočí na 1. 1. a graf zůstane prázdný, přestože poslední platná teplota (0 °C) je 30. 12. Po opravě se z již prováděného průchodu daty vybírá nejnovější platný záznam každé veličiny zvlášť. Skok teploty, tlaku a vlhkosti vede na správný dostupný den; budoucí hodnoty se nezohledňují. Prázdné údaje i platné nuly se nadále rozlišují, CSV pro 24 h zachovává srážky a baterii s prázdnými C–E.

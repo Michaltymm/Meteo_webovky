@@ -16,6 +16,8 @@ Doplňuje níže vedené původní úkoly; podrobné výsledky, priority A1–A9
 | METEO-004/006 | A6: úplný export při obnově znovu stahuje celou historii. Řešit jen se zachováním historie oprav a odstranění, ne slepým append. |
 | METEO-010 / bezpečnostní roadmapa | A8: produkční CDN bez SRI, pokročilý /dev SRI ověřené. A9: nové /dev výrazněji označit jako vývojové. |
 
+**2. 1. 2027 – METEO-004/009:** lokální kandidát 0.34.9 rozliší zrušený pokus od dokončené kontroly při rychlém přepnutí stanic; přerušenou obnovu zopakuje, zdravou cache ponechá. [Test](../TEST_REPORT.md).
+
 **2. 1. 2027 – METEO-010/009:** lokální kandidát 0.34.8 opravuje skok grafu na poslední den zvolené veličiny při částečném měření; validní nula a nepřítomný údaj zůstávají odlišné. [Test](../TEST_REPORT.md).
 
 **1. 1. 2027 – METEO-009/048:** kandidát 0.34.2 opravuje falešně obnovený čas příjmu stejného CSV při zpřístupnění dříve staženého budoucího záznamu. [Důkaz před/po](../TEST_REPORT.md). Neřeší dosud nepotvrzený časový kontrakt nebo živý MQTT, nenesazuje web.

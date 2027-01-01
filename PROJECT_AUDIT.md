@@ -1,5 +1,9 @@
 # Projektová paměť a audit
 
+## 2. 1. 2027 · METEO-004/009 — návrat ke stanici po zrušené obnově
+
+Potvrzeno na 0.34.8 (`7aad8958`): rychlý návrat ke stanici po přerušení právě probíhajícího načítání považuje starý `checkedAt` za zdravou cache a vynechá kontrolu aktuálního zdroje, i při dřívější chybě. Doloženo skutečným ovládáním ve 390/1366 px. Kandidát 0.34.9 uchová příznak neověřeného pokusu do úspěšného výsledku, nepřidává dotaz po dokončeném načtení a zachová rozdíl mezi kontrolou a příjmem dat. [Ověření](TEST_REPORT.md).
+
 ## 2. 1. 2027 · METEO-010/009 — částečné měření a skok grafu
 
 Potvrzeno na 0.34.7 (`1ef3a69c`): poslední řádek má srážky a napětí, ale žádnou hodnotu BME; graf teploty v aktuálním období je prázdný. Tlačítko přejde na den posledního řádku, ne poslední hodnoty zvolené veličiny. Na 390/1366 px stejná chyba. Kandidát 0.34.8 využije poslední existující hodnotu zvolené veličiny z již prováděného průchodu daty, nezahrne budoucí záznam a ponechá validní nulu. Časy, parser, export a historická data se nemění. [Ověření](TEST_REPORT.md).

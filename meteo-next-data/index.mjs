@@ -82,7 +82,7 @@ export function rowWindow(rows,period,options){
 export function selectRows(rows,period,options){
  return rows.slice(...rowWindow(rows,period,options));
 }
-const blank=()=>({rows:[],full:false,loading:false,error:null,checkedAt:null,validation:null,retained:null,oldestSheetAt:null,receipt:null,sheetSeen:null,sheetFuture:new Map(),sheetFutureEarliest:Infinity});
+const blank=()=>({rows:[],full:false,loading:false,error:null,checkedAt:null,retryOnReturn:false,validation:null,retained:null,oldestSheetAt:null,receipt:null,sheetSeen:null,sheetFuture:new Map(),sheetFutureEarliest:Infinity});
 export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now}={}){
  const cache=new Map(), listeners=new Set();let station=null, controller=null, active=null;
  const entry=()=>cache.get(station?.id)||blank();
@@ -106,7 +106,7 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    observed={rows:d.rows,futureCount,latest,latestByMetric,available:keys.filter(key=>!missing.has(key))};
   }
   const {latest,available,latestByMetric}=observed;
-  const {sheetSeen:_,sheetFuture:__,sheetFutureEarliest:___,...publicData}=d;
+  const {sheetSeen:_,sheetFuture:__,sheetFutureEarliest:___,retryOnReturn:____,...publicData}=d;
   return {...publicData,station,asOf:time,latest,available,latestByMetric,futureCount,source:station?.source,
    stale:!!latest&&time-latest.ts>Math.max(15*60000,(Number(station.interval)||60)*3000)};
  }
@@ -187,7 +187,7 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    const shared=active;
    return shared.promise.then(()=>force&&!shared.fullAttempt&&!sig.aborted&&!d.full?load(true):undefined);
   }
-  const r={signal:sig,fullAttempt:force||d.full};active=r;d.loading=true;d.error=null;
+  const r={signal:sig,fullAttempt:force||d.full};active=r;d.loading=true;d.error=null;d.retryOnReturn=true;
   async function attempt(full){
    if(!/^[A-Za-z0-9_-]+$/.test(cfg.sheetId||'')||!cfg.sheetName)throw Error('Chybí nastavení pojmenovaného listu Google Sheets.');
    const base='https://docs.google.com/spreadsheets/d/'+cfg.sheetId+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(cfg.sheetName);
@@ -202,7 +202,7 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    observeSheet(d,incoming,receivedAt);
    d.oldestSheetAt=incoming.at(-1).ts;
    d.rows=cfg.source==='sheets'?incoming:[...incoming,...d.rows.filter(x=>x.source==='mqtt')].sort((a,b)=>b.ts-a.ts);
-   d.validation=validation;d.full=full;d.checkedAt=now();
+   d.validation=validation;d.full=full;d.checkedAt=now();d.retryOnReturn=false;
   }
   r.promise=Promise.resolve().then(async()=>{
    try{await attempt(r.fullAttempt);}catch(first){if(sig.aborted)return;if(r.fullAttempt)throw first;r.fullAttempt=true;await attempt(true);}
@@ -222,9 +222,9 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    controller?.abort();controller=new AbortController();station=next;
    if(!cache.has(next.id))cache.set(next.id,blank());
    emit();const d=entry();
-   // A previous successful check is not a healthy cache if a later request
-   // failed. Returning to that station must retry its source once.
-   return !d.error&&d.checkedAt&&now()-d.checkedAt<120000?Promise.resolve():load();
+   // Only a completed successful attempt can renew a healthy cache.
+   // An interrupted refresh clears loading, but has not verified the source.
+   return !d.error&&!d.retryOnReturn&&d.checkedAt&&now()-d.checkedAt<120000?Promise.resolve():load();
   },
   loadFull:()=>entry().full?Promise.resolve():load(true),refresh:()=>load(),
   ingest(id,values,receivedAt=now(),{retained=false}={}){
