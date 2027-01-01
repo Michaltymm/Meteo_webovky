@@ -1,5 +1,9 @@
 # Projektová paměť a audit
 
+## 2. 1. 2027 · METEO-010/009 — částečné měření a skok grafu
+
+Potvrzeno na 0.34.7 (`1ef3a69c`): poslední řádek má srážky a napětí, ale žádnou hodnotu BME; graf teploty v aktuálním období je prázdný. Tlačítko přejde na den posledního řádku, ne poslední hodnoty zvolené veličiny. Na 390/1366 px stejná chyba. Kandidát 0.34.8 využije poslední existující hodnotu zvolené veličiny z již prováděného průchodu daty, nezahrne budoucí záznam a ponechá validní nulu. Časy, parser, export a historická data se nemění. [Ověření](TEST_REPORT.md).
+
 ## Kontrola auditu z 22. 12. — místní v0.32.9, 28. 12. 2026
 
 Větev `codex/audit-december-data` vychází z ověřeného `origin/codex-dev` (`749daca9e9584874840a6b7499e07f10127a04a1`, web 0.32.5). Archiv 0.32.8 se nepodařilo otevřít a jeho commit v tomto checkoutu chybí. Níže jsou samostatně ověřené změny dostupného kódu. Označení 0.32.9 předchází záměně s lokálními kandidáty 0.32.6–8. Nic nebylo nasazeno ani odesláno na GitHub.

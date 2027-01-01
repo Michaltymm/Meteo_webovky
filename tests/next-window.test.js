@@ -115,3 +115,29 @@ test('inclusive from also works on raw parser rows with Date timestamps',async()
  const rows=parseHistoryCSV(history);
  assert.equal(selectRows(rows,'24h',{now:clock+1000}).length,4);
 });
+
+test('newest reading for each metric avoids jumping a partial BME row to the wrong day',async()=>{
+ const {createMeteoStore}=await import('../meteo-next-data/index.mjs');
+ const clock=+new Date(2027,0,1,12),rows=[
+  'Datum,Čas,T,P,H,I,R,N,V',
+  '02.01.2027,12:00:00,99,999,99,0,1,,4',
+  '01.01.2027,11:55:00,,,,0.5,1.75,,4.12',
+  '30.12.2026,09:00:00,0,,,,0,,4.1',
+  '29.12.2026,08:00:00,,1000,,,,,4',
+  '28.12.2026,10:00:00,,,0,,,,4',
+ ].join('\n');
+ const station={id:'a',source:'sheets',sheetId:'only-fixture',sheetName:'Tab',interval:300};
+ const store=createMeteoStore([station],{now:()=>clock,fetcher:async()=>new Response(rows)});
+ await store.select('a');const s=store.snapshot();
+ assert.equal(s.latest.temp,null);
+ assert.equal(s.latest.rainInc,0.5);
+ assert.equal(s.futureCount,1);
+ assert.equal(s.latestByMetric.temp.temp,0);
+ assert.equal(s.latestByMetric.temp.date,'30.12.2026');
+ assert.equal(s.latestByMetric.pressure.date,'29.12.2026');
+ assert.equal(s.latestByMetric.hum.hum,0);
+ assert.equal(s.latestByMetric.hum.date,'28.12.2026');
+ assert.equal(s.latestByMetric.rainInc,s.latest);
+ assert.equal(s.latestByMetric.voltage,s.latest);
+ assert.equal(s.latestByMetric.tank,undefined);
+});

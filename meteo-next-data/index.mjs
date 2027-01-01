@@ -95,19 +95,19 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
   promoteSheetFuture(d,time);
   if(observed?.rows!==d.rows||observed.futureCount!==futureCount){
    const missing=new Set(keys);
-   let latest=null;
+   let latest=null;const latestByMetric={};
    for(let i=futureCount;i<d.rows.length&&missing.size;i++){
     const row=d.rows[i];
     for(const key of missing)if(Number.isFinite(row[key])){
-     latest??=row;
+     latest??=row;latestByMetric[key]=row;
      missing.delete(key);
     }
    }
-   observed={rows:d.rows,futureCount,latest,available:keys.filter(key=>!missing.has(key))};
+   observed={rows:d.rows,futureCount,latest,latestByMetric,available:keys.filter(key=>!missing.has(key))};
   }
-  const {latest,available}=observed;
+  const {latest,available,latestByMetric}=observed;
   const {sheetSeen:_,sheetFuture:__,sheetFutureEarliest:___,...publicData}=d;
-  return {...publicData,station,asOf:time,latest,available,futureCount,source:station?.source,
+  return {...publicData,station,asOf:time,latest,available,latestByMetric,futureCount,source:station?.source,
    stale:!!latest&&time-latest.ts>Math.max(15*60000,(Number(station.interval)||60)*3000)};
  }
  // Sheets contains measurement timestamps, not the server's receipt times.

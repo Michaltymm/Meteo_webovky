@@ -2,6 +2,15 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 1.–2. 1. 2027 · v0.34.8 — poslední den platné veličiny (METEO-010/009)
+
+Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `1ef3a69c4c42196e029cd7e69ec8cf39fb13300b` (0.34.7). Poslední řádek 1. 1. obsahuje srážky a napětí, ale teplota, tlak a vlhkost chybějí. Původní graf teploty v období 24 h je právem prázdný, ale jeho tlačítko skočí na 1. 1. a graf zůstane prázdný, přestože poslední platná teplota (0 °C) je 30. 12. Po opravě se z již prováděného průchodu daty vybírá nejnovější platný záznam každé veličiny zvlášť. Skok teploty, tlaku a vlhkosti vede na správný dostupný den; budoucí hodnoty se nezohledňují. Prázdné údaje i platné nuly se nadále rozlišují, CSV pro 24 h zachovává srážky a baterii s prázdnými C–E.
+
+- [Cílené Node testy](tests/next-window.test.js) a [CSV](tests/next-export.test.js): **10/11 před → 11/11 po**. Nový test ověřuje mapu posledních platných hodnot pro jednotlivé veličiny a vyloučení budoucího řádku.
+- [Chromium kontrola](scripts/check-next-partial-reading.py), 390/1366 px, Chromium 158.0.8127.0: **0/2 před → 2/2 po**, skutečné stažení CSV, nulová teplota/vlhkost, samostatné cílové dny, částečný a budoucí řádek. Předchozí scénáře 15/15 PASS.
+- Existující fixture testu stránkování v `tests/overview-render.test.js` selhal na čistém základu i kandidátovi v Praze okolo 23:55: při odpočtu 24h přes změnu letního času vzniklo pouze 120 ze 121 očekávaných místních dnů. UTC před 10/10; pražský základ 9/10. Výhradně testovací data nyní používají různé místní dny v poledne (oba časové režimy 10/10); výpočty aplikace se nemění.
+- Celá sada Node v Europe/Prague 600/600 (Pages 7/7); lokální staging s main 2405c5d má 5 produkčních a 14 vývojových souborů shodných se zdroji. Syntetické CSV, ne hardware/živý příjem nebo Safari. Bez push/deploy a změn historie.
+
 ## 1. 1. 2027 · v0.34.7 — obnovení stanice po chybě během platnosti mezipaměti (METEO-004/009)
 
 Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `1320af8b801adbdfefde480b9918b8e428e111b7` (0.34.6). Po úspěšném prvním načtení stanice (1 °C), následné selhané ruční obnově, přepnutí na druhou stanici a návratu do první stanice během 120s TTL bylo zobrazeno stále 1 °C a hlášení nedostupného zdroje, i když se zdroj zotavil a měl 9 °C. Nově je cache použitelná bez dotazu pouze pokud nemá pozdější chybu; návrat po selhání znovu načte zdroj, zachová poslední platná data při dalším selhání a při úspěchu přepočte stav a čas příjmu. Zdravé stanice se dál vracejí bez duplicitních požadavků.

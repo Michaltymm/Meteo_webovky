@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.8
+
+- Pokud poslední záznam obsahuje jen srážky či napětí a teplota, tlak nebo vlhkost chybí, tlačítko grafu přejde na poslední den s platnou hodnotou zvolené veličiny. Platná nula a prázdné hodnoty se nadále rozlišují; data ani CSV se nemění.
+
 ## v0.34.7
 
 - Návrat ke stanici po neúspěšné obnově okamžitě zkusí znovu načíst zdroj, i když ještě nevypršela dvouminutová mezipaměť. Úspěšně ověřené stanice se dál vracejí bez zbytečného dotazu.

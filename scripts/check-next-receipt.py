@@ -35,7 +35,7 @@ with sync_playwright() as pw:
    return r.abort()
   ctx.route('**/*',route)
   page.goto(url)
-  expect(page.locator('header #appVersion')).to_have_text('Verze 0.34.7')
+  expect(page.locator('header #appVersion')).to_have_text('Verze 0.34.8')
   assert page.locator('footer #appVersion').count()==0
   assert page.locator('#development').is_visible()==a.dev
   expect(page.locator('#receipt-source')).to_contain_text('První načtení')

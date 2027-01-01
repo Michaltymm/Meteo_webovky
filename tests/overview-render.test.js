@@ -91,7 +91,9 @@ test('paging shows every daily summary newest first, without recomputing the gra
 
 test('filter and station changes reset paging, while a refresh retains or clamps the current page', () => {
   const a = ready();
-  a.run(`store.rows=Array.from({length:121},(_,i)=>({ts:new Date(Date.now()-i*86400000),temp:i,hum:0}));
+  // Daily summaries use local calendar days. Fixed 24-hour offsets across DST
+  // can put two points on one date; construct distinct local dates instead.
+  a.run(`{const base=new Date();store.rows=Array.from({length:121},(_,i)=>({ts:new Date(base.getFullYear(),base.getMonth(),base.getDate()-i-1,12),temp:i,hum:0}));}
     globalThis.original=store.rows;buildTempOverview();pageOverviewTable(1);invalidateDerivedData();`);
   const writes = a.run('writes');
   a.run('pageOverviewTable(1);buildTempOverview()');

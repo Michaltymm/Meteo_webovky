@@ -174,7 +174,11 @@ function render(s=store?.snapshot(),clockOnly=false){
  $('table-label').textContent=m.label+(m.unit?' ('+m.unit+')':'');
  $('plot-range').textContent=(rows.length?stamp(rows[0])+' – '+stamp(rows.at(-1)):period==='custom'&&!custom?'Vyber začátek a konec.':s.loading?'Čekám na výsledek načítání.':'Ve zvoleném období nejsou záznamy.')+(s.station?.source==='mqtt'?' · MQTT v této relaci':s.full?'':' · Úplnost historie zatím nepotvrzena')+(wanted!==chosen?' · Zvolená veličina tu není dostupná.':'');
  chart(rows);
- $('recent-day').hidden=!!all.length||!latest||period==='custom';
+ // The latest observation may contain only rain or battery. Jump to the
+ // newest finite value of the plotted metric, not to an unrelated day.
+ const recentDay=$('recent-day'),recentMetric=s.latestByMetric[chosen];
+ recentDay.hidden=!!all.length||!recentMetric||period==='custom';
+ recentDay.textContent=recentMetric?.ts!==latest?.ts?'Zobrazit den poslední hodnoty veličiny':'Zobrazit den posledního měření';
  const stats=$('stats');stats.replaceChildren();
  if(all.length){let lo=Infinity,hi=-Infinity,sum=0;for(const x of all){const v=x[chosen];lo=Math.min(lo,v);hi=Math.max(hi,v);sum+=v;}if(chosen==='rain'||chosen==='rainInc'){stats.append(node('span','Srážkové hodnoty zobrazuji v původní podobě a nesčítám je.'));}else {stats.append(node('span','Min '+value(lo,m)),node('span','Max '+value(hi,m)),node('span','Průměr '+value(sum/all.length,m)));}stats.append(node('span',num.format(all.length)+' hodnot'));}
  $('rows').replaceChildren(...rows.slice(-limit).reverse().map(x=>{const tr=node('tr');tr.append(node('td',clock(x)),node('td',value(x[chosen],m)));return tr;}));
@@ -284,7 +288,7 @@ $('dates').onsubmit=e=>{
  custom={from,to};applyPeriod('custom');
 };
 $('dates').oninput=e=>e.currentTarget.elements.end.setCustomValidity('');
-$('recent-day').onclick=()=>{const r=state?.latest;if(!r)return;const d=new Date(r.ts);
+$('recent-day').onclick=()=>{const r=state?.latestByMetric[chosen];if(!r)return;const d=new Date(r.ts);
  const date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  custom={from:date,to:date};
  const inputs=$('dates').elements;inputs.start.value=date;inputs.end.value=date;inputs.end.setCustomValidity('');
