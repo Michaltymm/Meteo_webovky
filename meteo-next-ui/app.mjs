@@ -41,6 +41,13 @@ function restorePeriod(){
  }catch{}
 }
 function applyPeriod(id){
+ // Re-entering custom mode must display the confirmed range, not a draft
+ // left in hidden input fields. The chart and CSV use only confirmed dates.
+ if(id==='custom'&&period!=='custom'){
+  const inputs=$('dates').elements;
+  inputs.start.value=custom?.from||'';inputs.end.value=custom?.to||'';
+  inputs.end.setCustomValidity('');
+ }
  period=id;limit=PAGE_ROWS;
  pressed('periods','period',period);$('dates').hidden=period!=='custom';
  if(period!=='custom'||custom){

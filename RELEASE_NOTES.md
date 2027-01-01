@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.4
+
+- Po návratu do vlastního období se datumová políčka shodují s potvrzeným obdobím grafu a CSV. Nepotvrzená úprava ani chybové hlášení data se z jiného období nepřenáší.
+
 ## v0.34.3
 
 - Po návratu do skryté karty se zmeškaná periodická kontrola spustí ihned. Rychlý návrat, opakované události a ruční obnova nezpůsobují duplicitní dotazy; interval se vztahuje k poslednímu pokusu.

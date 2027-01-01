@@ -1985,3 +1985,11 @@ Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `e525cf4741c1c
 - Nová [Chromium kontrola](scripts/check-next-visible-refresh.py) 390/1366 px: **0/2 před → 2/2 po**, simulovaná viditelnost a hodiny, kontrola počtu požadavků, aktuální hodnoty a času příjmu.
 - Původní příjmové scénáře 0.34.2: 5/5 Chromium; úplná sada Node 594/594 (včetně Pages 7/7).
 - Žádný zápis na GitHub ani nasazení; historický `codex-dev` a `main` ověřeny beze změny. Fyzické měření, Safari a reálné mobilní pozastavení prohlížeče nejsou ověřeny.
+
+## 1. 1. 2027 · v0.34.4 — potvrzené vlastní datum a CSV (METEO-010/051)
+
+Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `01673c69a249b6a4d3e7b1a8d0aba51a47657d75` (0.34.3). Po potvrzení 29. 12., následné nepotvrzené úpravě na 30. 12. a přepnutí 7 dní → vlastní období zobrazovala datumová políčka 30. 12., ale graf a CSV používaly 29. 12. Po opuštění a návratu do vlastního období se nově obnoví skutečně potvrzené hodnoty (nepotvrzený koncept se zahodí) a odstraní se případná stará chyba validity.
+
+- Nová [Chromium kontrola](scripts/check-next-custom-dates.py) 390/1366 px: **0/2 před → 2/2 po**, včetně skutečně stažených CSV před a po potvrzení nového data, validity a zahození neplatného konceptu.
+- Původní příjmové a visible-refresh scénáře: 7/7 Chromium; úplná sada Node 594/594 (včetně Pages 7/7).
+- Změna pouze v ovládání období, čísle verze a dokumentaci/testech. Výpočty, data a exportní formát beze změny. Syntetická data, nikoli živý zdroj, Safari nebo fyzické měření. Bez push a deploy.

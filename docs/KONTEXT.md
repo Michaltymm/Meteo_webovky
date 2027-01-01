@@ -2,6 +2,8 @@
 
 **Co to je:** statický dashboard tří meteostanic. Aplikace běží v prohlížeči; místní Node server jen obsluhuje soubory. Bez instalace npm a kompilace. Zdrojová měření čte z Google Sheets CSV, MQTT je volitelný, UV má vlastní zdroj.
 
+**Lokální kandidát v0.34.4 k 1. 1. 2027:** odvozen z pracovní větve `01673c69` (0.34.3). Datumová políčka po návratu z jiného období odpovídají výběru grafu a CSV. 594/594 Node, 2/2 cílené Chromium + 7/7 starší. [Důkaz](../TEST_REPORT.md). Nenahráno.
+
 **Lokální kandidát v0.34.3 k 1. 1. 2027:** odvozen z pracovní větve `e525cf4` (0.34.2). Zmeškaná kontrola po návratu z pozadí proběhne ihned, bez redundantních dotazů. 594/594 Node a 2/2 cílené Chromium + 5/5 příjmy. [Důkaz](../TEST_REPORT.md). Nenahráno.
 
 **Nový lokální kandidát [v0.34.2](../RELEASE_NOTES.md#v0342) k 1. 1. 2027:** odvozen ze vzdáleného `codex-dev` `a70e90a` (0.34.1). Oprava zachovává skutečný čas prvního stažení budoucích měření, která se zpřístupní až při posunu hodin. Prošlo 594/594 Node, 7/7 Pages a Chromium (390/1366 px) v reprodukovaném scénáři před/po. Lokální výstup, nenahraný na GitHub. [Podrobnosti](../TEST_REPORT.md).
