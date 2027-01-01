@@ -18,6 +18,8 @@ Doplňuje níže vedené původní úkoly; podrobné výsledky, priority A1–A9
 
 **1. 1. 2027 – METEO-009/048:** kandidát 0.34.2 opravuje falešně obnovený čas příjmu stejného CSV při zpřístupnění dříve staženého budoucího záznamu. [Důkaz před/po](../TEST_REPORT.md). Neřeší dosud nepotvrzený časový kontrakt nebo živý MQTT, nenesazuje web.
 
+**1. 1. 2027 – METEO-005/009:** lokální kandidát 0.34.3 opravuje zmeškanou periodickou kontrolu při návratu do viditelné karty, bez dotazů při rychlém návratu a bez duplikace timeru. [Test](../TEST_REPORT.md).
+
 ## Výchozí stav a datové toky
 
 Ověřeno v kořenovém `index.html`, `server.js`, čtyřech konfiguracích, `scripts/`,

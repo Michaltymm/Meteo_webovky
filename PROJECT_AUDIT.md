@@ -1977,3 +1977,11 @@ Výchozí vzdálená revize `codex-dev`: `a70e90a89ab8c253170e0bad96b29c99f4ad50
 - Nový [prohlížečový scénář](scripts/check-next-future-receipt.py) na 390 a 1366 px, časové pásmo Europe/Prague: **0/2 před** (shodné CSV obnovilo příjem), **2/2 po**, včetně výhradně budoucí stanice a bez nového dotazu při posunu hodin. Chromium 158.0.8127.0. Stávající [příjmová kontrola](scripts/check-next-receipt.py) prošla na 320, 390 a 1366 px.
 - Lokální staging `main` (`2405c5d7326909a24c41e7066bfdc4a9d1622208`) + kandidát: 5 produkčních a 14 vývojových souborů bajtově shodných s vlastními zdroji, bez zveřejnění auditů, Git metadat a testů. Žádný push ani nasazení.
 - Není ověřen živý Google Sheets/MQTT, Safari iPhone ani původní časový kontrakt v jiné zóně. Stav METEO-048 zůstává otevřený.
+
+## 1. 1. 2027 · v0.34.3 — obnovení dat po návratu z pozadí (METEO-005/009)
+
+Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `e525cf4741c1c2671e85be7f590b301753c1241b` (0.34.2). V Chromium při intervalu 300 s, po 7 min skryté karty, návrat zobrazil stále 1 °C namísto nově dostupných 9 °C a neprovedl kontrolu. Nový kandidát provede jednu zmeškanou kontrolu okamžitě; rychlý návrat, duplicitní visibilitychange/pageshow, blízký původní timer a ruční obnova nepřidají nechtěný dotaz. Interval se nově počítá od skutečného pokusu; i neúspěšný pokus má běžný odstup. Skrytá karta dál neobnovuje Sheets a samotný posun hodin nezpůsobí novou síťovou akci.
+
+- Nová [Chromium kontrola](scripts/check-next-visible-refresh.py) 390/1366 px: **0/2 před → 2/2 po**, simulovaná viditelnost a hodiny, kontrola počtu požadavků, aktuální hodnoty a času příjmu.
+- Původní příjmové scénáře 0.34.2: 5/5 Chromium; úplná sada Node 594/594 (včetně Pages 7/7).
+- Žádný zápis na GitHub ani nasazení; historický `codex-dev` a `main` ověřeny beze změny. Fyzické měření, Safari a reálné mobilní pozastavení prohlížeče nejsou ověřeny.

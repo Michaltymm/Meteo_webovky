@@ -2,6 +2,14 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 1. 1. 2027 · v0.34.3 — obnovení dat po návratu z pozadí (METEO-005/009)
+
+Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `e525cf4741c1c2671e85be7f590b301753c1241b` (0.34.2). V Chromium při intervalu 300 s, po 7 min skryté karty, návrat zobrazil stále 1 °C namísto nově dostupných 9 °C a neprovedl kontrolu. Nový kandidát provede jednu zmeškanou kontrolu okamžitě; rychlý návrat, duplicitní visibilitychange/pageshow, blízký původní timer a ruční obnova nepřidají nechtěný dotaz. Interval se nově počítá od skutečného pokusu; i neúspěšný pokus má běžný odstup. Skrytá karta dál neobnovuje Sheets a samotný posun hodin nezpůsobí novou síťovou akci.
+
+- Nová [Chromium kontrola](scripts/check-next-visible-refresh.py) 390/1366 px: **0/2 před → 2/2 po**, simulovaná viditelnost a hodiny, kontrola počtu požadavků, aktuální hodnoty a času příjmu.
+- Původní příjmové scénáře 0.34.2: 5/5 Chromium; úplná sada Node 594/594 (včetně Pages 7/7).
+- Žádný zápis na GitHub ani nasazení; historický `codex-dev` a `main` ověřeny beze změny. Fyzické měření, Safari a reálné mobilní pozastavení prohlížeče nejsou ověřeny.
+
 ## 1. 1. 2027 · v0.34.2 — potvrzená regrese příjmu při dosažení budoucího času (METEO-009/048)
 
 Výchozí vzdálená revize `codex-dev`: `a70e90a89ab8c253170e0bad96b29c99f4ad501c` (0.34.1). Ve fixture načtené ve 12:00 jsou hodnoty z 11:58 a 12:05. Po posunu hodin na 12:06 již přehled ukazuje nově zpřístupněnou hodnotu 12:05, ale ruční obnova stejného CSV v původním kódu chybně pozměnila čas příjmu na 12:06. U výhradně budoucích měření zase po dosažení času zůstal údaj o příjmu prázdný až do obnovy. Oprava si u dosud nepřístupných hodnot pamatuje skutečný první čas stažení a na posunu hodin nevyžaduje síťový dotaz. Opravený kandidát chrání i pozdější příjem MQTT; odmazané budoucí záznamy neobnovuje. Historie, hodnoty a časová zóna se nemění. Serverový čas přijetí ze Sheets stále není znám.

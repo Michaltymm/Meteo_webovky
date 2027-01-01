@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.3
+
+- Po návratu do skryté karty se zmeškaná periodická kontrola spustí ihned. Rychlý návrat, opakované události a ruční obnova nezpůsobují duplicitní dotazy; interval se vztahuje k poslednímu pokusu.
+
 ## v0.34.2
 
 - Pokud stažené měření ze Sheets nese budoucí čas, objeví se v přehledu až po jeho dosažení; čas příjmu však odpovídá původnímu skutečnému načtení a neopravuje se na čas dalšího shodného stažení. Nový příjem MQTT ani skutečně nová hodnota se nepřepíší starým záznamem. Čas přijetí na serveru nadále není znám.

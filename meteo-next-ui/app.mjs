@@ -198,12 +198,26 @@ function needFull(){
  if(Number.isFinite(oldest)&&oldest>start)void store.loadFull();
 }
 let stopMQTT=()=>{},uvController,poll,mqttActive=false;
+let refreshIfDue=()=>{},refreshNow=()=>store?.refresh().then(needFull);
 function optional(s){
  clearInterval(poll);stopMQTT();uvController?.abort();mqttActive=false;
+ refreshIfDue=()=>{};refreshNow=()=>store?.refresh().then(needFull);
  $('optional-status').textContent='';$('uv-status').textContent='';
  if(!s)return;
- const update=()=>{if(!document.hidden){void store.refresh().then(needFull); checkUV();}};
- poll=setInterval(update,Math.max(30000,s.interval*1000));
+ // A hidden tab skips polling, but an overdue return should refresh now.
+ // Keep one attempt clock per selected station to coalesce visibility,
+ // pageshow, timer and manual refresh without retrying failures in a loop.
+ const interval=Math.max(30000,s.interval*1000);let lastAttempt=Date.now();
+ const update=(force=false)=>{
+  const now=Date.now(),elapsed=now-lastAttempt;
+  if(!force&&(document.hidden||elapsed>=0&&elapsed<interval))return;
+  lastAttempt=now;
+  // Restart the timer from this attempt, rather than waiting up to two intervals.
+  clearInterval(poll);poll=setInterval(refreshIfDue,interval);
+  const pending=store.refresh().then(needFull);checkUV();return pending;
+ };
+ refreshIfDue=()=>update();refreshNow=()=>update(true);
+ poll=setInterval(refreshIfDue,interval);
  mqttActive=['mqtt','both'].includes(s.source);
  if(mqttActive)stopMQTT=mqttSession(s,store.ingest,text=>{$('optional-status').textContent=text;});
  let triedUV=0;
@@ -261,7 +275,7 @@ $('recent-day').onclick=()=>{const r=state?.latest;if(!r)return;const d=new Date
  const inputs=$('dates').elements;inputs.start.value=date;inputs.end.value=date;inputs.end.setCustomValidity('');
  applyPeriod('custom');inputs.start.focus();
 };
-$('refresh').onclick=()=>{if(mqttActive)optional(state?.station);return store?.refresh().then(needFull);};$('full').onclick=()=>store?.loadFull();$('more').onclick=()=>{limit+=PAGE_ROWS;render();};
+$('refresh').onclick=()=>{if(mqttActive)optional(state?.station);return refreshNow();};$('full').onclick=()=>store?.loadFull();$('more').onclick=()=>{limit+=PAGE_ROWS;render();};
 $('plot').onkeydown=e=>{if(!all.length||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();show(e.key==='Home'?0:e.key==='End'?all.length-1:Math.max(0,Math.min(all.length-1,pick+(e.key==='ArrowRight'?1:-1))));};
 $('plot').onpointermove=$('plot').onpointerdown=e=>{if(!view||!all.length)return;const client=e.clientX-e.currentTarget.getBoundingClientRect().left;let lo=0,hi=all.length-1;while(lo<hi){const j=(lo+hi)>>1;if(view.x(all[j].ts)<client)lo=j+1;else hi=j;}if(lo&&Math.abs(view.x(all[lo-1].ts)-client)<Math.abs(view.x(all[lo].ts)-client))lo--;show(lo);};
 let frame;window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>render());});
@@ -275,8 +289,9 @@ if(!stations.length){$('status').textContent='Konfiguraci stanic nelze načíst.
  // No new transport or history request is needed to move the clock.
  const tick=()=>{if(!document.hidden)render(store.snapshot(),true);};
  setInterval(tick,15000);
- document.addEventListener('visibilitychange',tick);
- window.addEventListener('pageshow',tick);
+ const resume=()=>{tick();void refreshIfDue();};
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('pageshow',resume);
  $('stations').append(...stations.map(s=>button(s.name,'station',s.id,async()=>{
   if(active===s.id)return;
   active=s.id;pressed('stations','station',active);limit=PAGE_ROWS;
