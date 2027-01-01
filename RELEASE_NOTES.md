@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.6
+
+- Při nedostupném souboru konfigurace lze načíst měření z platné uložené konfigurace téže stanice. Přehled záložní režim výslovně označí; neplatná nebo chybějící konfigurace se nepoužije. Platný soubor nadále má přednost.
+
 ## v0.34.5
 
 - Při ovládání tabulky klávesnicí zůstane fokus v tabulce i po zobrazení poslední stránky nebo vyprázdnění klouzavého období.

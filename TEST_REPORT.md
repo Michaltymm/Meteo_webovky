@@ -2,6 +2,15 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 1. 1. 2027 · v0.34.6 — použití ověřené uložené konfigurace při výpadku souboru (METEO-004/009)
+
+Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `42fcf949c7d8e790c8f740cc9b2741fee3d12299` (0.34.5). Pokud JSON konfigurace stanice vrátil HTTP 503, výchozí přehled zahodil platné lokální nastavení téže stanice a při úplně dostupném Sheets zdroji nezobrazil žádné měření. Také výjimka čtení lokálního override zneplatnila jinak dostupný vzdálený JSON. Nově validní vzdálený soubor stále má přednost a jeho načtení nezávisí na chybě čtení lokálního nastavení. Při výpadku je dovolena pouze uložená konfigurace stejné stanice s odpovídajícím typem a platným zdrojem. Přehled v hlavním stavu i diagnostice výslovně označí záložní režim; pokud platné nastavení chybí, zobrazí stav nedostupné konfigurace. Uložené nastavení nemusí být nejnovější, pro opětovné načtení vzdáleného souboru je nutné obnovit stránku.
+
+- Cílené Node před 1/4, po **4/4**: validní Sheets, neplatná/cizí konfigurace, vzdálený soubor má přednost i při chybě override, MQTT-only bez čtení Sheets.
+- Nová [Chromium kontrola](scripts/check-next-config-fallback.py), 390/1366 px: **0/2 před → 2/2 po**, měření z uloženého zdroje, upozornění, přechod na nedostupnou stanici bez nastavení a funkční vzdálenou stanici.
+- Původní příjmové, visible-refresh, datumové a fokusové scénáře: 11/11 Chromium; úplná sada Node 598/598 (včetně Pages 7/7).
+- Syntetická data, ne živé měření ani Safari. Skutečné připojení MQTT ani výpadek hostingu nebyly testovány. Bez push a deploy.
+
 ## 1. 1. 2027 · v0.34.5 — fokus po poslední stránce tabulky (METEO-010)
 
 Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `21dc5dbcc581ce9aa565b57beea8821f522ab93b` (0.34.4). Při klávesnicovém ovládání tabulky se po stisku Enter na „Dalších 12“ při poslední stránce (12 → 24 → 25 řádků) tlačítko skrylo a ztratilo fokus. Nově pokračuje fokus do sousedního tlačítka Stáhnout CSV, nebo pokud klouzavé období zároveň tabulku vyprázdní, do nadpisu tabulky. Fokus se přesouvá pouze pokud původně ležel na právě odstraněném tlačítku.

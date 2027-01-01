@@ -150,7 +150,8 @@ function render(s=store?.snapshot(),clockOnly=false){
  const {available,latest,asOf:now}=s;
  const indices=rowWindow(s.rows,period,{now,...custom});
  renderReceipt(s);
- const status=statusText(s);
+ const configWarning=s.station?.configError?(s.station.cachedConfig?'Uložená konfigurace':'Konfigurace stanice nedostupná'):'';
+ const status=[statusText(s),configWarning].filter(Boolean).join(' · ');
  if($('status').textContent!==status)$('status').textContent=status;
  // A minute passing usually changes just the age label. Avoid replacing a
  // large table, a user's chart selection or focused controls on such ticks.
@@ -193,7 +194,7 @@ function render(s=store?.snapshot(),clockOnly=false){
     s.source!=='mqtt'&&!s.full?'Historie Sheets může být neúplná.':'',
     s.source!=='sheets'?'MQTT obsahuje jen zprávy z této relace s časem příjmu.':''].filter(Boolean).join(' ');
  $('diagnostics').textContent=[
-  names[s.source],s.checkedAt?'Kontrola: '+precise.format(s.checkedAt):'',
+  names[s.source],s.station?.configError?(s.station.cachedConfig?'Soubor konfigurace nedostupný; používám uloženou konfiguraci.':'Konfiguraci stanice nelze načíst.'):'',s.checkedAt?'Kontrola: '+precise.format(s.checkedAt):'',
   s.source&&s.source!=='mqtt'?'CSV neuvádí časové pásmo. Časy čtu v pásmu zařízení ('+zone+').':'',
   s.error?'Čtení zdroje selhalo. Zobrazené údaje mohou být starší.':'',
   s.futureCount?`Budoucí značky mimo přehled: ${s.futureCount}`:'',

@@ -7,9 +7,36 @@ export const metrics=Object.freeze({
 const files=['config_praha_baterie.json','config_praha_okno.json','config_stanice3.json'];
 const labels=['Praha-baterie PCB','Praha za oknem','Mšené lázně'];
 const coords=[[50.08,14.42],[50.08,14.42],[50.44,13.91]];
+function normalizeConfig(c,defaults){
+ const port=Number(c.mqttPort),interval=Number(c.interval);
+ c.interval=Number.isInteger(interval)&&interval>=10&&interval<=86400?interval:defaults.interval;
+ c.mqttPort=Number.isInteger(port)&&port>=1&&port<=65535?port:defaults.mqttPort;
+ if(typeof c.name!=='string'||!c.name.trim()||c.name.length>120)c.name=defaults.name;
+ if(typeof c.mqttHost!=='string'||!/^[A-Za-z0-9.:[\]-]{1,253}$/.test(c.mqttHost))c.mqttHost='';
+ if(typeof c.mqttJson!=='string'||!c.mqttJson||c.mqttJson.length>512)c.mqttJson=defaults.mqttJson;
+ return {...c,source:['sheets','mqtt','both'].includes(c.source)?c.source:'sheets'};
+}
+function cachedConfig(saved,index,defaults){
+ if(!saved||typeof saved!=='object'||Array.isArray(saved)||
+    (Object.hasOwn(saved,'stationIdx')&&saved.stationIdx!==index)||
+    !['sheets','mqtt','both'].includes(saved.source))return null;
+ const fields=['name','source','sheetId','sheetName','interval','lat','lon','mqttHost','mqttPort','mqttJson'];
+ const c=normalizeConfig({...defaults,...Object.fromEntries(fields.filter(key=>Object.hasOwn(saved,key)).map(key=>[key,saved[key]]))},defaults);
+ const text=(value,max)=>typeof value==='string'&&value.trim()&&value.length<=max&&!/[\u0000-\u001f\u007f]/.test(value);
+ if(c.source!=='mqtt'&&(typeof c.sheetId!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(c.sheetId)||!text(c.sheetName,256)))return null;
+ if(c.source!=='sheets'){
+  const port=Number(saved.mqttPort??defaults.mqttPort);
+  if(!c.mqttHost||!Number.isInteger(port)||port<1||port>65535||
+     (Object.hasOwn(saved,'mqttJson')&&!text(saved.mqttJson,512)))return null;
+ }
+ if(!text(c.name,120))c.name=defaults.name;
+ for(const [key,max] of [['lat',90],['lon',180]])if(!Number.isFinite(c[key])||Math.abs(c[key])>max)c[key]=defaults[key];
+ return {...c,configError:true,cachedConfig:true};
+}
 export async function loadStations({fetcher=globalThis.fetch,base=new URL('../',import.meta.url),overrides=()=>null}={}){
  return Promise.all(files.map(async(file,i)=>{
   const id=String(i),[lat,lon]=coords[i],defaults={id,name:labels[i],source:'sheets',interval:300,lat,lon,mqttPort:9001,mqttJson:'meteo/data'};
+  let saved=null;try{saved=overrides(i);}catch{}
   try{
    const r=await fetcher(new URL(file,base),{signal:AbortSignal.timeout(8000)});
    if(!r.ok)throw Error('config');
@@ -17,17 +44,15 @@ export async function loadStations({fetcher=globalThis.fetch,base=new URL('../',
    if(text.length>65536)throw Error('config limit');
    const raw=JSON.parse(text.replace(/^\uFEFF/,''));
    if(!raw||typeof raw!=='object'||Array.isArray(raw)||(raw.stationIdx!=null&&raw.stationIdx!==i))throw Error('config station');
-   const c={...defaults,...overrides(i),...raw,id};
-   const port=Number(c.mqttPort),interval=Number(c.interval);
-   c.interval=Number.isInteger(interval)&&interval>=10&&interval<=86400?interval:defaults.interval;
-   c.mqttPort=Number.isInteger(port)&&port>=1&&port<=65535?port:defaults.mqttPort;
-   if(typeof c.name!=='string'||!c.name.trim()||c.name.length>120)c.name=defaults.name;
-   if(typeof c.mqttHost!=='string'||!/^[A-Za-z0-9.:[\]-]{1,253}$/.test(c.mqttHost))c.mqttHost='';
-   if(typeof c.mqttJson!=='string'||!c.mqttJson||c.mqttJson.length>512)c.mqttJson=defaults.mqttJson;
-   return {...c,source:['sheets','mqtt','both'].includes(c.source)?c.source:'sheets'};
-  }catch{return {...defaults,configError:true};}
+   return normalizeConfig({...defaults,...saved,...raw,id},defaults);
+  }catch{
+   // Use only a validated saved configuration for this station; never invent
+   // a source or silently substitute another station if its config fails.
+   return cachedConfig(saved,i,defaults)||{...defaults,configError:true};
+  }
  }));
 }
+
 function midnight(key,end=false){
  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(key||'');if(!m)return NaN;
  const [,year,month,day]=m.map(Number),d=new Date(year,month-1,day,12);
