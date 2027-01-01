@@ -26,6 +26,8 @@ Doplňuje níže vedené původní úkoly; podrobné výsledky, priority A1–A9
 
 **1. 1. 2027 – METEO-004/009:** lokální kandidát 0.34.6 při výpadku souboru konfigurace použije pouze platnou uloženou konfiguraci téže stanice a viditelně označí záložní režim. [Test](../TEST_REPORT.md).
 
+**1. 1. 2027 – METEO-004/009:** lokální kandidát 0.34.7 obnoví zdroj při návratu na stanici po selhání poslední kontroly i během platnosti TTL; zdravá cache zůstává bez duplicitních dotazů. [Test](../TEST_REPORT.md).
+
 ## Výchozí stav a datové toky
 
 Ověřeno v kořenovém `index.html`, `server.js`, čtyřech konfiguracích, `scripts/`,

@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.7
+
+- Návrat ke stanici po neúspěšné obnově okamžitě zkusí znovu načíst zdroj, i když ještě nevypršela dvouminutová mezipaměť. Úspěšně ověřené stanice se dál vracejí bez zbytečného dotazu.
+
 ## v0.34.6
 
 - Při nedostupném souboru konfigurace lze načíst měření z platné uložené konfigurace téže stanice. Přehled záložní režim výslovně označí; neplatná nebo chybějící konfigurace se nepoužije. Platný soubor nadále má přednost.

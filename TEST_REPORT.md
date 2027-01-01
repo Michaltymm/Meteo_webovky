@@ -2,6 +2,15 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 1. 1. 2027 · v0.34.7 — obnovení stanice po chybě během platnosti mezipaměti (METEO-004/009)
+
+Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `1320af8b801adbdfefde480b9918b8e428e111b7` (0.34.6). Po úspěšném prvním načtení stanice (1 °C), následné selhané ruční obnově, přepnutí na druhou stanici a návratu do první stanice během 120s TTL bylo zobrazeno stále 1 °C a hlášení nedostupného zdroje, i když se zdroj zotavil a měl 9 °C. Nově je cache použitelná bez dotazu pouze pokud nemá pozdější chybu; návrat po selhání znovu načte zdroj, zachová poslední platná data při dalším selhání a při úspěchu přepočte stav a čas příjmu. Zdravé stanice se dál vracejí bez duplicitních požadavků.
+
+- [Cílený Node test](tests/next-return-recovery.test.js) **0/1 před → 1/1 po**, přesný počet dotazů, poslední validní měření, nová hodnota a příjem.
+- [Chromium kontrola](scripts/check-next-return-recovery.py), 390/1366 px: **0/2 před → 2/2 po**, přepnutí na funkční stanici, návrat po zotavení a opětovné využití zdravé cache.
+- Původní příjmové, visible-refresh, datumové, fokusové a config fallback scénáře: 13/13 Chromium; úplná sada Node 599/599 (včetně Pages 7/7).
+- Syntetická data, ne živé měření ani Safari. Bez push a deploy.
+
 ## 1. 1. 2027 · v0.34.6 — použití ověřené uložené konfigurace při výpadku souboru (METEO-004/009)
 
 Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `42fcf949c7d8e790c8f740cc9b2741fee3d12299` (0.34.5). Pokud JSON konfigurace stanice vrátil HTTP 503, výchozí přehled zahodil platné lokální nastavení téže stanice a při úplně dostupném Sheets zdroji nezobrazil žádné měření. Také výjimka čtení lokálního override zneplatnila jinak dostupný vzdálený JSON. Nově validní vzdálený soubor stále má přednost a jeho načtení nezávisí na chybě čtení lokálního nastavení. Při výpadku je dovolena pouze uložená konfigurace stejné stanice s odpovídajícím typem a platným zdrojem. Přehled v hlavním stavu i diagnostice výslovně označí záložní režim; pokud platné nastavení chybí, zobrazí stav nedostupné konfigurace. Uložené nastavení nemusí být nejnovější, pro opětovné načtení vzdáleného souboru je nutné obnovit stránku.

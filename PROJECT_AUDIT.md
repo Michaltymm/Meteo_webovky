@@ -2010,3 +2010,12 @@ Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `42fcf949c7d8e790c8f740
 - Nová [Chromium kontrola](scripts/check-next-config-fallback.py), 390/1366 px: **0/2 před → 2/2 po**, měření z uloženého zdroje, upozornění, přechod na nedostupnou stanici bez nastavení a funkční vzdálenou stanici.
 - Původní příjmové, visible-refresh, datumové a fokusové scénáře: 11/11 Chromium; úplná sada Node 598/598 (včetně Pages 7/7).
 - Syntetická data, ne živé měření ani Safari. Skutečné připojení MQTT ani výpadek hostingu nebyly testovány. Bez push a deploy.
+
+## 1. 1. 2027 · v0.34.7 — obnovení stanice po chybě během platnosti mezipaměti (METEO-004/009)
+
+Základ: pracovní větev `joe/meteo-0.34.2-20270101` na `1320af8b801adbdfefde480b9918b8e428e111b7` (0.34.6). Po úspěšném prvním načtení stanice (1 °C), následné selhané ruční obnově, přepnutí na druhou stanici a návratu do první stanice během 120s TTL bylo zobrazeno stále 1 °C a hlášení nedostupného zdroje, i když se zdroj zotavil a měl 9 °C. Nově je cache použitelná bez dotazu pouze pokud nemá pozdější chybu; návrat po selhání znovu načte zdroj, zachová poslední platná data při dalším selhání a při úspěchu přepočte stav a čas příjmu. Zdravé stanice se dál vracejí bez duplicitních požadavků.
+
+- [Cílený Node test](tests/next-return-recovery.test.js) **0/1 před → 1/1 po**, přesný počet dotazů, poslední validní měření, nová hodnota a příjem.
+- [Chromium kontrola](scripts/check-next-return-recovery.py), 390/1366 px: **0/2 před → 2/2 po**, přepnutí na funkční stanici, návrat po zotavení a opětovné využití zdravé cache.
+- Původní příjmové, visible-refresh, datumové, fokusové a config fallback scénáře: 13/13 Chromium; úplná sada Node 599/599 (včetně Pages 7/7).
+- Syntetická data, ne živé měření ani Safari. Bez push a deploy.

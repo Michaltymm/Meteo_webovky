@@ -221,7 +221,10 @@ export function createMeteoStore(stations,{fetcher=globalThis.fetch,now=Date.now
    if(station)entry().loading=false;
    controller?.abort();controller=new AbortController();station=next;
    if(!cache.has(next.id))cache.set(next.id,blank());
-   emit();const d=entry();return d.checkedAt&&now()-d.checkedAt<120000?Promise.resolve():load();
+   emit();const d=entry();
+   // A previous successful check is not a healthy cache if a later request
+   // failed. Returning to that station must retry its source once.
+   return !d.error&&d.checkedAt&&now()-d.checkedAt<120000?Promise.resolve():load();
   },
   loadFull:()=>entry().full?Promise.resolve():load(true),refresh:()=>load(),
   ingest(id,values,receivedAt=now(),{retained=false}={}){
