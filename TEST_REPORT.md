@@ -2,6 +2,14 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 2. 1. 2027 · v0.34.14 — potvrzení MQTT odběru (METEO-050)
+
+Přesný základ: `277bf6b54d902bc16c1e371e9e8e316670249bee` (0.34.13). Offline mock Paho: CONNECT uspěje, SUBSCRIBE selže. Původní stav „MQTT připojeno“ je nepravdivý i po odmítnutí. Kandidát hlásí čekání, po odmítnutí ukončí klienta a zobrazí chybu; ruční obnova po SUBACK zobrazí připojení a následnou platnou hodnotu 0 °C. Pozdní callback staré stanice neovlivní novou. [Paho API](https://eclipse.dev/paho/files/jsdoc/Paho.MQTT.Client.html#subscribe) potvrzuje asynchronní onSuccess/onFailure a časový limit.
+
+- [Chromium](scripts/check-next-mqtt-subscription.py) 390/1366 px: 0/2 → 2/2; žádný dotaz do Sheets a žádný skutečný broker.
+- [Node](tests/next-window.test.js) 7/8 → 8/8; ověřen desetisekundový timeout konfiguračního callbacku a pozdní potvrzení po chybě či ztrátě spojení. Celá sada 605/605 v TZ Europe/Prague včetně Pages 7/7.
+- Předchozí scénáře a navigace zachovány; offline mock, nikoli fyzické zařízení, živá síť, Safari či potvrzení serverového času. Bez nasazení nebo změn historických měření.
+
 ## 2. 1. 2027 · v0.34.13 — neplatný vlastní rozsah analytiky (METEO-010)
 
 Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `4527a827df7794474694f80dd70ddfe4d91a79ed`. Po platném výběru 2. 1. obsahují syntetické řádky 0 a 42 °C. Po aplikaci obrácených dat 3. 1.–2. 1. se původně odstraní grafická data, nikoli statistika, základní rozsah či aktivní PNG. Reset přiblížení a přepnutí společného výřezu vrátí neplatnou původní historii, včetně poznámky max 42 °C, bez výstrahy. Kandidát ruší základní/společný/individuální rozsah, související stav přiblížení, skryje všechny staré grafy, vyčistí statistiky a deaktivuje PNG (také při přímém volání bez platného rozsahu). Oprava data na 1. 1. obnoví skutečnou hodnotu 8 °C a platný stažený PNG; nezměněné surové řádky [42,0,8,7].

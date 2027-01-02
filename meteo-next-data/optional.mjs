@@ -18,7 +18,7 @@ export function readMQTT(payload){
  }catch{return null;}
 }
 export function mqttSession(station,ingest,report){
- let active=true,client,windowAt=0,count=0;
+ let active=true,connected=false,client,windowAt=0,count=0;
  const stop=()=>{active=false;try{client?.disconnect();}catch{}};
  if(!station||!['mqtt','both'].includes(station.source))return stop;
  if(!station.mqttHost){report('MQTT není nakonfigurováno.');return stop;}
@@ -26,7 +26,7 @@ export function mqttSession(station,ingest,report){
  library().then(Paho=>{
   if(!active)return;
   client=new Paho.Client(station.mqttHost,station.mqttPort,'/mqtt','meteo_'+crypto.randomUUID().slice(0,12));
-  client.onConnectionLost=()=>{if(active)report('MQTT odpojeno. Obnov data pro opakování.');};
+  client.onConnectionLost=()=>{connected=false;if(active)report('MQTT odpojeno. Obnov data pro opakování.');};
   client.onMessageArrived=m=>{
    if(!active||m.destinationName!==station.mqttJson)return;
    const now=Date.now();if(now-windowAt>=1000){windowAt=now;count=0;}
@@ -35,7 +35,14 @@ export function mqttSession(station,ingest,report){
    if(x)ingest(station.id,x,now,{retained:m.retained===true});
   };
   client.connect({useSSL:location.protocol==='https:'||[8883,8884].includes(station.mqttPort),timeout:10,
-   onSuccess:()=>{if(!active){try{client.disconnect()}catch{}return;}client.subscribe(station.mqttJson);report('MQTT připojeno. Časy zpráv jsou časy příjmu.');},
+   onSuccess:()=>{
+    if(!active){try{client.disconnect()}catch{}return;}
+    connected=true;report('MQTT: čekám na odběr tématu…');
+    const fail=()=>{if(active&&connected){report('MQTT: odběr tématu selhal. Obnov data pro opakování.');stop();}};
+    try{client.subscribe(station.mqttJson,{timeout:10,
+     onSuccess:()=>{if(active&&connected)report('MQTT připojeno. Časy zpráv jsou časy příjmu.');},
+     onFailure:fail});}catch{fail();}
+   },
    onFailure:()=>{if(active)report('MQTT nedostupné. Obnov data pro opakování.');}
   });
  }).catch(()=>{if(active)report('MQTT se nepodařilo načíst.');});

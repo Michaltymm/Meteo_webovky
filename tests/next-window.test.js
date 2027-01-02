@@ -96,7 +96,7 @@ test('Paho forwards retained metadata only from the active topic and session',as
  globalThis.Paho={Client:class {
   constructor(){client=this;}
   connect(opts){opts.onSuccess();}
-  subscribe(topic){assert.equal(topic,'test');}
+  subscribe(topic,options){assert.equal(topic,'test');options.onSuccess();}
   disconnect(){}
  }};
  const stop=mqttSession({...station,source:'mqtt',mqttHost:'fixture',mqttJson:'test'},(...args)=>messages.push(args),()=>{});
@@ -140,4 +140,33 @@ test('newest reading for each metric avoids jumping a partial BME row to the wro
  assert.equal(s.latestByMetric.rainInc,s.latest);
  assert.equal(s.latestByMetric.voltage,s.latest);
  assert.equal(s.latestByMetric.tank,undefined);
+});
+
+test('MQTT reports pending, rejected and acknowledged subscription separately and ignores obsolete callbacks',async t=>{
+ const {mqttSession}=await import('../meteo-next-data/optional.mjs');
+ let client;const reports=[];
+ t.after(()=>{delete globalThis.Paho;delete globalThis.location;});
+ globalThis.location={protocol:'https:'};
+ globalThis.Paho={Client:class {
+  constructor(){client=this;}
+  connect(o){o.onSuccess();}
+  subscribe(topic,o){this.options=o;}
+  disconnect(){this.disconnected=true;}
+ }};
+ const start=()=>mqttSession({...station,source:'mqtt',mqttHost:'fixture',mqttJson:'test'},()=>{},s=>reports.push(s));
+ let stop=start();await Promise.resolve();
+ assert.match(reports.at(-1),/odběr/);
+ assert.doesNotMatch(reports.at(-1),/připojeno\./);
+ assert.equal(client.options.timeout,10);
+ client.options.onFailure();
+ assert.match(reports.at(-1),/odběr tématu selhal/);
+ const failedCount=reports.length;client.options.onSuccess();assert.equal(reports.length,failedCount);
+ assert.equal(client.disconnected,true);
+ stop();stop=start();await Promise.resolve();
+ client.options.onSuccess();
+ assert.match(reports.at(-1),/MQTT připojeno/);
+ client.onConnectionLost();assert.match(reports.at(-1),/odpojeno/);
+ const lostCount=reports.length;client.options.onSuccess();assert.equal(reports.length,lostCount);
+ stop();const count=reports.length;client.options.onFailure();client.options.onSuccess();
+ assert.equal(reports.length,count);
 });

@@ -61,7 +61,7 @@ def start(browser, args, width, mode='sheets', csv_body=lambda: CSV):
         page.add_init_script("""window.Paho={Client:class {
             constructor(){window.client=this;}
             connect(options){options.onSuccess();}
-            subscribe(topic){this.topic=topic;}
+            subscribe(topic,options){this.topic=topic;options.onSuccess();}
             disconnect(){}
         }};
         window.message=(temp,retained)=>client.onMessageArrived({

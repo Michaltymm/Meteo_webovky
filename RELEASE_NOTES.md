@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.14
+
+- Nový přehled rozlišuje navázání MQTT spojení od potvrzení odběru tématu. Odmítnutí nebo vypršení odběru hlásí chybu s možností ruční obnovy, nikoli nepravdivé „MQTT připojeno“. Pozdní potvrzení po odpojení či přepnutí stanice nepřepisuje stav.
+
 ## v0.34.13
 
 - Neplatné vlastní období v pokročilých analytických grafech odstraní předchozí obraz, statistiky a možnost PNG exportu všech devíti karet. Reset přiblížení ani přepnutí společného časového výřezu už nemohou oživit předchozí rozsah; platně opravené datum obnoví graf a export. Zdrojová měření zůstávají beze změny.

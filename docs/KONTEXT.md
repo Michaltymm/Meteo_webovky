@@ -2,6 +2,8 @@
 
 **Co to je:** statický dashboard tří meteostanic. Aplikace běží v prohlížeči; místní Node server jen obsluhuje soubory. Bez instalace npm a kompilace. Zdrojová měření čte z Google Sheets CSV, MQTT je volitelný, UV má vlastní zdroj.
 
+**Lokální kandidát v0.34.14 k 2. 1. 2027:** odvozen z pracovní větve `277bf6b` (0.34.13). MQTT připojení až po potvrzeném odběru tématu; chybu lze ručně obnovit. 605/605 Node; 0/2→2/2 Chromium. [Důkaz](../TEST_REPORT.md). Nenahráno.
+
 **Lokální kandidát v0.34.13 k 2. 1. 2027:** odvozen z pracovní větve `4527a82` (0.34.12). Neplatný vlastní rozsah analytiky skryje zastaralé statistiky a PNG; reset/synchronizace neobnoví starý rozsah. 604/604 Node; 0/2→2/2 Chromium. [Důkaz](../TEST_REPORT.md). Nenahráno.
 
 **Lokální kandidát v0.34.12 k 2. 1. 2027:** odvozen z pracovní větve `b25dfcf` (0.34.11). Analytické předvolby nepoužívají budoucí značky jako časovou kotvu; vlastní období zachovává zdrojovou historii a varování. 603/603 Node; 0/2→2/2 skutečné Chromium scénáře. [Důkaz](../TEST_REPORT.md). Nenahráno.

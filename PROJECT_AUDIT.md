@@ -1,5 +1,9 @@
 # Projektová paměť a audit
 
+## 2. 1. 2027 · METEO-050 — stav MQTT odběru
+
+Potvrzeno na 0.34.13 (`277bf6b`): socket se připojí, ale odběr tématu odmítne broker; nový přehled okamžitě hlásí „MQTT připojeno“ a bez měření zůstane bez vysvětlení. Kandidát 0.34.14 čeká na potvrzení odběru, při odmítnutí, timeoutu či synchronní výjimce ukončí relaci a nabídne ruční obnovu. Pozdní callback po ukončení nebo ztrátě spojení ignoruje. MQTT payload, timestamp, retained politika, Sheets a starší přehled beze změny. [Paho API](https://eclipse.dev/paho/files/jsdoc/Paho.MQTT.Client.html#subscribe), [ověření](TEST_REPORT.md).
+
 ## 2. 1. 2027 · METEO-010 — neplatné vlastní období v analytice
 
 Potvrzeno na 0.34.12 (`4527a82`): při použití obrácených vlastních dat zůstávají v poznámkách staré statistiky, všechna tlačítka PNG jsou aktivní a reset či volba společného výřezu obnoví dřívější rozsah i jeho hodnoty, přestože vstup je neplatný. Na syntetických datech se tak vrátí 0 a 42 °C. Kandidát 0.34.13 vyprázdní základní rozsah, společný i individuální výřez, skryje staré grafy a zablokuje PNG. Nové platné datum obnoví graf a skutečný PNG. Historie a výpočty se nemění. [Ověření](TEST_REPORT.md).
