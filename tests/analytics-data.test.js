@@ -56,6 +56,23 @@ test('preset analytics ranges are anchored to the newest actual measurement',()=
   assert.equal(all.to,a.run('latest'));assert.ok(all.from<=a.run('oldest'));
 });
 
+test('preset analytics ranges ignore future source timestamps without changing raw data',()=>{
+  const a=app();
+  a.run(`globalThis.now=+new Date(2027,0,2,2);globalThis.latest=now-300000;
+    globalThis.rows=[{ts:new Date(now+72000000),temp:42},{ts:new Date(latest),temp:0},{ts:new Date(latest-172800000),temp:8}];
+    globalThis.original=JSON.stringify(rows);`);
+  for(const [range,days] of [['24h',1],['7',7],['30',30],['90',90],['365',365]]) {
+    const result=json(a,`analyticsRange(rows,${JSON.stringify(range)},null,null,now)`);
+    assert.equal(result.to,a.run('latest'));
+    assert.equal(result.from,a.run('latest')-days*86400000);
+  }
+  assert.deepEqual(json(a,'analyticsRange(rows,"all",null,null,now)'),{from:a.run('+rows[2].ts'),to:a.run('latest')});
+  assert.deepEqual(json(a,'analyticsRange(rows.slice(0,1),"all",null,null,now)'),{from:a.run('now')-86400000,to:a.run('now')});
+  assert.deepEqual(json(a,'analyticsRange(rows.slice(0,1),"24h",null,null,now)'),{from:a.run('now')-86400000,to:a.run('now')});
+  assert.equal(json(a,'analyticsRange(rows,"custom","2027-01-02","2027-01-02",now)').to,a.run('+new Date(2027,0,3)-1'));
+  assert.equal(a.run('JSON.stringify(rows)===original'),true);
+});
+
 test('custom analytics ranges include the complete local end date and reject invalid intervals',()=>{
   const a=app();
   const actual=json(a,'analyticsRange([],"custom","2026-10-20","2026-10-22")');

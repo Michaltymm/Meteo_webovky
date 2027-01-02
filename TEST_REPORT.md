@@ -2,6 +2,15 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 2. 1. 2027 · v0.34.12 — budoucí kotva pokročilých grafů (METEO-009/010)
+
+Základ pracovní větev `joe/meteo-0.34.2-20270101` na `b25dfcf07400cf385aa003b3a21f22dfac5ce737`. Při aktuálním čase 02:00 syntetický CSV zdroj obsahuje budoucí 23:55 (42 °C), 01:55 (0 °C), včerejší 02:01 (8 °C) a starší 7 °C. Původní pokročilý graf 24 h zobrazí 0 a 42, maximum 42 °C. Kandidát zobrazuje 8 a 0, maximum 8 °C a zachovává surové řádky [42,0,8,7]. Všechny předvolby mají způsobilou kotvu, u zcela budoucí stanice jsou prázdné, stará stanice si ponechá svůj poslední způsobilý čas. Vlastní období zůstává zdrojový kalendářní výběr s explicitním varováním.
+
+- [Chromium kontrola](scripts/check-analytics-future-anchor.py), 390/1366 px, Chromium 158.0.8127.0 a skutečný SRI Chart.js 4.4.0: **0/2 před → 2/2 po**, přechod z nového přehledu do pokročilého a vykreslení skutečných datasetů Chart.js v UI.
+- [Cílené Node testy](tests/analytics-data.test.js): 22/23 → 23/23, celá sada 603/603 v Europe/Prague včetně Pages 7/7.
+- 23/23 předchozích Chromium scénářů + 14/14 navigace mezi oběma přehledy; 2/2 cílené i nad lokálním stagingem. Pages 5 produkčních +14 vývojových souborů bajtově shodných se zdroji.
+- Offline syntetická data, ne živé měření, správnost serverového časového pásma, Safari ani fyzický broker. Bez nasazení a změn historických měření.
+
 ## 2. 1. 2027 · v0.34.11 — inkluzivní hranice rychlé historie (METEO-009/010)
 
 Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `4d47028ed408339b3b3c5cfad95664eeea50ad81` (0.34.10). Simulovaný zdroj vrací posledních 400 z 401 záznamů, 399 novějších a dva odlišné se shodným časem přesně na začátku období 24 h. Původní rychlé načtení pošle jen první hraniční hodnotu (0 °C), nevyžádá celý export (`oldestSheetAt > start`), v grafu/statistikách i CSV chybí druhá (42 °C). Nová podmínka `>=` vyžádá plnou historii i při rovnosti. Test přezkoumá 401 hodnot, maximum 42 °C, oba záznamy v CSV včetně validní nuly, úplnost exportu a přesný počet dotazů. Sesterské stanice mají rychlý výřez striktně před hranicí (bez nového dotazu; 399 hodnot) a za hranicí (stávající automatické plné načtení; 401 hodnot). Parser, statistické výpočty, CSV formát i historické údaje se nemění. Konzervativní úplné načtení při přesné rovnosti je záměrné; rychlý výřez nedokazuje, že na hranici nechybí další záznam.

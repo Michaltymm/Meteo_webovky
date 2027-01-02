@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.12
+
+- Pokročilé analytické grafy už nepoužívají budoucí časovou značku jako konec přednastaveného období (24 h až 365 dní a všechna data). Počítají zpětně od posledního záznamu do aktuálního času a upozorní na počet budoucích značek. Vlastní období zachovává výslovně zvolené zdrojové datum a upozornění; původní historie je beze změny.
+
 ## v0.34.11
 
 - Když rychlý výřez Google Sheets končí přesně na inkluzivním začátku vybraného období, automaticky načte celou historii, protože v omezeném výřezu mohou chybět další záznamy se stejnou časovou značkou. Graf, statistika i CSV pak počítají všechny dostupné záznamy. Výřez sahající striktně před období další dotaz nevyvolá.

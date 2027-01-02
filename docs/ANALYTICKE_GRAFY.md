@@ -36,6 +36,13 @@ Období 24 h/7/30/90/365 dní se počítá dozadu od nejnovějšího načteného
 nikoli od počítačového času. „Všechna“ znamená všechna načtená data.
 Vlastní datum zahrnuje celou místní koncovou noc včetně 23/25h dní.
 Výřez, poslední měření a quick/full stav jsou viditelné nad grafy.
+Od lokálního kandidáta 0.34.12 se předvolby (24 h až 365 dní a všechna
+načtená data) při sestavení grafu ukotvují na posledním časovém záznamu
+nejvýše do aktuálního času. Budoucí značky nemění kotvu a jsou vyjmenovány
+počtem ve stavu přehledu; vlastní období zachovává explicitní kalendářní
+rozsah a může je zobrazit s varováním jako původní zdrojové hodnoty.
+Nejde o opravu časových značek. Původní historie, nový přehled a CSV se
+nemění.
 Chybné vlastní období neuchová starý graf jako nový výsledek.
 
 Od v0.11.1 má každá karta pod grafem zavřené **Podrobnosti grafu** s nativní

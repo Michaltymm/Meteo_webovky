@@ -1,5 +1,9 @@
 # Projektová paměť a audit
 
+## 2. 1. 2027 · METEO-009/010 — budoucí kotva pokročilého analytického výřezu
+
+Potvrzeno na 0.34.11 (`b25dfcf`): skutečný uživatelský vstup Nový přehled → Pokročilé nástroje → Analytické grafy, období 24 h. Budoucí značka 23:55 (42 °C) posune graf, do statistiky pronikne 42 °C a zmizí platných 8 °C; správně 8 a 0 °C. Kandidát 0.34.12 pro předvolby používá nejnovější čas nejvýše aktuální, při pouze budoucích řádcích prázdné období končící nyní; vlastní období ponechá zvolené zdrojové datum a označí budoucí značky. Surová měření i časový kontrakt beze změny. [Ověření](TEST_REPORT.md).
+
 ## 2. 1. 2027 · METEO-009/010 — shodný čas na hranici rychlého výřezu
 
 Potvrzeno na 0.34.10 (`4d47028`): při rychlém výřezu 400 řádků s nejstarší hodnotou přesně na inkluzivním začátku 24 h se automatická kontrola úplnosti nespustí. Další odlišný záznam v téže sekundě může vypadnout z grafu, statistik i CSV (syntetická hraniční dvojice 0 °C a 42 °C, původně pouze 0 °C, 400 hodnot, maximum 1 °C). Kandidát 0.34.11 posuzuje rychlý výřez konzervativně: pokrytí končící striktně před začátkem období stačí, rovnost vyžaduje plný zdroj. Platné nuly, shodné časy a stávající pravidla výběru dat zůstávají. [Ověření](TEST_REPORT.md).

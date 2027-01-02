@@ -2542,8 +2542,8 @@
   <header>
     <span class="site-title" style="min-width:140px">🌤 Meteostanice
       <a id="appVersion" class="app-version"
-        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v03411"
-        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.34.11</a>
+        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v03412"
+        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.34.12</a>
       <a class="app-version" href="./">Nový přehled</a>
     </span>
     <span id="headerStationName"
@@ -9637,13 +9637,16 @@
     const ANA_CACHE_LIMIT = 16 * 1024 * 1024;
 
     function analyticsActive() { return currentPage === 'analytics'; }
-    function analyticsRange(rows, range, fromText, toText) {
-      const latest = rows.length ? +rows[0].ts : Date.now();
+    function analyticsRange(rows, range, fromText, toText, now = Date.now()) {
+      // A future source timestamp is not an eligible anchor for preset ranges.
+      // Keep explicitly selected source dates and the underlying history intact.
+      const firstEligible=historyFirstAtOrBefore(rows,now);
+      const latest = firstEligible<rows.length ? +rows[firstEligible].ts : now;
       if (range === 'custom') {
         const a = localDayBounds(fromText), b = localDayBounds(toText);
         return a && b && a.from <= b.to ? {from:a.from,to:b.to} : null;
       }
-      if (range === 'all') return {from:rows.length ? +rows[rows.length-1].ts : latest-86400000,to:latest};
+      if (range === 'all') return {from:firstEligible<rows.length ? +rows[rows.length-1].ts : latest-86400000,to:latest};
       const days = range === '24h' ? 1 : Number(range);
       return [1,7,30,90,365].includes(days) ? {from:latest-days*86400000,to:latest} : null;
     }
@@ -10224,9 +10227,10 @@
     }
     function analyticsUpdateStatus() {
       if(!analyticsActive())return;
-      const d=analyticsState.domain,last=store.rows[0];
+      const d=analyticsState.domain,firstEligible=historyFirstAtOrBefore(store.rows,Date.now()),last=store.rows[firstEligible];
       setNodeText(el('anaStatus'),`${stations[activeIdx]?.name||'Stanice'}${analyticsState.all?' — společná karta porovnává všechny stanice; ostatní karty používají tuto aktivní stanici':''}\n`+
-        `${store.fullLoaded?'Celá dostupná':'Částečná'} načtená historie: ${store.rows.length.toLocaleString('cs-CZ')} záznamů. Poslední měření: ${last?intervalTimestamp(last.ts):'–'}.\n`+
+        `${store.fullLoaded?'Celá dostupná':'Částečná'} načtená historie: ${store.rows.length.toLocaleString('cs-CZ')} záznamů. ${firstEligible?'Poslední měření do aktuálního času':'Poslední měření'}: ${last?intervalTimestamp(last.ts):'–'}.\n`+
+        (firstEligible?`Záznamy s budoucím časem: ${firstEligible}. ${analyticsState.range==='custom'?'Vlastní období může zobrazit budoucí značky podle zvolených dat.':'Přednastavené období je nezahrnuje.'} `:'')+
         (d?`Výřez: ${intervalTimestamp(new Date(d.from))} až ${intervalTimestamp(new Date(d.to))}.`:store.rows.length?'Neplatné vlastní období: zadejte platné datum od–do.':'Data vybrané stanice zatím nejsou k dispozici.')+
         (dataStatus.sheets.cached?` Uložená data · kontrola ${intervalTimestamp(new Date(dataStatus.sheets.successAt))}.${dataStatus.sheets.phase==='error'?' Obnova selhala.':''}`:'')+
         (analyticsState.loading?' Načítám teplotní historii ostatních stanic…':'')+
