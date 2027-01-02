@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.11
+
+- Když rychlý výřez Google Sheets končí přesně na inkluzivním začátku vybraného období, automaticky načte celou historii, protože v omezeném výřezu mohou chybět další záznamy se stejnou časovou značkou. Graf, statistika i CSV pak počítají všechny dostupné záznamy. Výřez sahající striktně před období další dotaz nevyvolá.
+
 ## v0.34.10
 
 - Při doplnění nebo zmizení měřené veličiny za běhu přehledu zůstane klávesnicový fokus na odpovídajícím ovladači, při chybějící veličině na skutečném výběru grafu nebo aktivním období. Automatická obnova fokus nepřebírá od jiných ovladačů.

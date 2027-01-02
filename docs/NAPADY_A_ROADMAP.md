@@ -16,6 +16,8 @@ Doplňuje níže vedené původní úkoly; podrobné výsledky, priority A1–A9
 | METEO-004/006 | A6: úplný export při obnově znovu stahuje celou historii. Řešit jen se zachováním historie oprav a odstranění, ne slepým append. |
 | METEO-010 / bezpečnostní roadmapa | A8: produkční CDN bez SRI, pokročilý /dev SRI ověřené. A9: nové /dev výrazněji označit jako vývojové. |
 
+**2. 1. 2027 – METEO-009/010:** lokální kandidát 0.34.11 ověří úplnost historie i při rovnosti nejstaršího času rychlého CSV a inkluzivního začátku období. Cílené Chromium 2/2 (graf/statistika/CSV a počet žádostí). [Test](../TEST_REPORT.md).
+
 **2. 1. 2027 – METEO-010:** lokální kandidát 0.34.10 zachovává klávesnicový fokus při přidání nebo zmizení veličiny za běhu, náhradní fokus odpovídá aktivnímu výběru. [Test](../TEST_REPORT.md).
 
 **2. 1. 2027 – METEO-004/009:** lokální kandidát 0.34.9 rozliší zrušený pokus od dokončené kontroly při rychlém přepnutí stanic; přerušenou obnovu zopakuje, zdravou cache ponechá. [Test](../TEST_REPORT.md).

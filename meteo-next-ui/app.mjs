@@ -229,7 +229,9 @@ function needFull(){
  if(!state?.station||state.error||state.full||state.station.source==='mqtt'||period==='custom'&&!custom)return;
  const [start]=bounds(period,{now:Date.now(),...custom});
  const oldest=state.oldestSheetAt;
- if(Number.isFinite(oldest)&&oldest>start)void store.loadFull();
+ // The beginning of the selected period is inclusive. A limited page
+ // ending exactly there may omit additional samples with the same timestamp.
+ if(Number.isFinite(oldest)&&oldest>=start)void store.loadFull();
 }
 let stopMQTT=()=>{},uvController,poll,mqttActive=false;
 let refreshIfDue=()=>{},refreshNow=()=>store?.refresh().then(needFull);

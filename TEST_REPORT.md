@@ -2,6 +2,14 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 2. 1. 2027 · v0.34.11 — inkluzivní hranice rychlé historie (METEO-009/010)
+
+Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `4d47028ed408339b3b3c5cfad95664eeea50ad81` (0.34.10). Simulovaný zdroj vrací posledních 400 z 401 záznamů, 399 novějších a dva odlišné se shodným časem přesně na začátku období 24 h. Původní rychlé načtení pošle jen první hraniční hodnotu (0 °C), nevyžádá celý export (`oldestSheetAt > start`), v grafu/statistikách i CSV chybí druhá (42 °C). Nová podmínka `>=` vyžádá plnou historii i při rovnosti. Test přezkoumá 401 hodnot, maximum 42 °C, oba záznamy v CSV včetně validní nuly, úplnost exportu a přesný počet dotazů. Sesterské stanice mají rychlý výřez striktně před hranicí (bez nového dotazu; 399 hodnot) a za hranicí (stávající automatické plné načtení; 401 hodnot). Parser, statistické výpočty, CSV formát i historické údaje se nemění. Konzervativní úplné načtení při přesné rovnosti je záměrné; rychlý výřez nedokazuje, že na hranici nechybí další záznam.
+
+- [Chromium kontrola](scripts/check-next-inclusive-history.py), 390/1366 px, Chromium 158.0.8127.0: **0/2 před → 2/2 po**, shodné 2/2 i nad lokálním stagingem. Skutečné stažení CSV v prohlížeči a kontrola syntetického výsledku, nikoli odhad z DOM.
+- Celá sada Node v Europe/Prague 602/602 včetně Pages 7/7; lokální staging s main 2405c5d má 5 produkčních a 14 vývojových souborů bajtově shodných se zdroji. Předchozí Chromium scénáře 21/21 PASS (příjem i 320 px).
+- Syntetická data, hodiny a síť, ne skutečná měření či živý Google Sheets/MQTT, Safari neověřen. Bez push/deploy a bez změn historie.
+
 ## 2. 1. 2027 · v0.34.10 — fokus při změně dostupnosti veličin (METEO-010)
 
 Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `07829678167ec1650a51823f05ed0b7e56e52bc9` (0.34.9). Na zobrazené teplotě uživatel drží klávesnicový fokus. O 15 sekund později, bez dotazu do zdroje, zpřístupní hodiny dříve stažený záznam tlaku; výměna skupiny tlačítek původně přesune fokus mimo ni. Výběr teploty přitom zůstává stejný. Nově se při výměně skupiny obnoví pouze fokus původně drženého tlačítka; pokud veličina zmizela, přejde na skutečně vybranou náhradní nebo na aktivní období při prázdné skupině. Změny stavu v jiných ovladačích bez přesunu fokusu. Dostupnost veličin, grafové hodnoty, historie, časový kontrakt a CSV se nemění.
