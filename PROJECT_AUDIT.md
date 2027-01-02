@@ -1,5 +1,9 @@
 # Projektová paměť a audit
 
+## 2. 1. 2027 · METEO-010 — klávesnicový fokus při změně dostupných veličin
+
+Potvrzeno na 0.34.9 (`0782967`): při zpřístupnění dříve staženého budoucího záznamu přibude tlak a přehled znovu vytvoří všechny ovladače veličin. Fokus klávesnice přitom ztratí i tlačítko teploty, které zůstalo vybrané a dostupné. Chromium 390 i 1366 px. Kandidát 0.34.10 při výměně skupiny obnoví fokus stejné veličiny, při zániku jejího tlačítka sleduje skutečný výběr grafu, případně aktivní období; jiné ovladače fokus neztratí ani jej přehled nepřevádí bezdůvodně. Výpočet dostupnosti, příjem, měření, historie a export beze změny. [Ověření](TEST_REPORT.md).
+
 ## 2. 1. 2027 · METEO-004/009 — návrat ke stanici po zrušené obnově
 
 Potvrzeno na 0.34.8 (`7aad8958`): rychlý návrat ke stanici po přerušení právě probíhajícího načítání považuje starý `checkedAt` za zdravou cache a vynechá kontrolu aktuálního zdroje, i při dřívější chybě. Doloženo skutečným ovládáním ve 390/1366 px. Kandidát 0.34.9 uchová příznak neověřeného pokusu do úspěšného výsledku, nepřidává dotaz po dokončeném načtení a zachová rozdíl mezi kontrolou a příjmem dat. [Ověření](TEST_REPORT.md).

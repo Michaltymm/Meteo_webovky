@@ -165,10 +165,25 @@ function render(s=store?.snapshot(),clockOnly=false){
  // Prefer temperature only when that observation actually contains it.
  const primary=available.find(f=>Number.isFinite(latest?.[f]));
  $('primary').textContent=value(latest?.[primary],metrics[primary]);$('primary-label').textContent=metrics[primary]?.label||'';
- const key=available.join(',');
- if(metricRenderKey!==key){metricRenderKey=key;$('metrics').replaceChildren(...available.map(f=>{let b=button(metrics[f].label,'metric',f,()=>{wanted=f;limit=PAGE_ROWS;render();});b.append(node('strong'));return b;}));}
- for(const b of $('metrics').children)b.lastChild.textContent=value(latest?.[b.dataset.metric],metrics[b.dataset.metric]);
+ const key=available.join(','),metricGroup=$('metrics');
+ let heldMetric;
+ if(metricRenderKey!==key){
+  // A refresh or a clock tick can change which sensors are available.
+  // Remember focus before replacing buttons; do not steal it from other controls.
+  if(metricGroup.contains(document.activeElement))heldMetric=document.activeElement.dataset.metric;
+  metricRenderKey=key;
+  metricGroup.replaceChildren(...available.map(f=>{let b=button(metrics[f].label,'metric',f,()=>{wanted=f;limit=PAGE_ROWS;render();});b.append(node('strong'));return b;}));
+ }
+ for(const b of metricGroup.children)b.lastChild.textContent=value(latest?.[b.dataset.metric],metrics[b.dataset.metric]);
  pressed('metrics','metric',chosen);
+ if(heldMetric){
+  const buttons=Array.from(metricGroup.children);
+  // If the focused metric disappears, follow the current metric selection,
+  // or the active period when there are no available sensors.
+  const next=buttons.find(b=>b.dataset.metric===heldMetric)||buttons.find(b=>b.dataset.metric===chosen)||
+    Array.from($('periods').children).find(b=>b.dataset.period===period);
+  next?.focus({preventScroll:true});
+ }
  const rows=s.rows.slice(...indices).reverse(),m=metrics[chosen];
  $('plot-title').textContent=m.label+(m.unit?' · '+m.unit:'');
  $('table-label').textContent=m.label+(m.unit?' ('+m.unit+')':'');

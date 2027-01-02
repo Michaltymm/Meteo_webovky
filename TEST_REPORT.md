@@ -2,6 +2,14 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 2. 1. 2027 · v0.34.10 — fokus při změně dostupnosti veličin (METEO-010)
+
+Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `07829678167ec1650a51823f05ed0b7e56e52bc9` (0.34.9). Na zobrazené teplotě uživatel drží klávesnicový fokus. O 15 sekund později, bez dotazu do zdroje, zpřístupní hodiny dříve stažený záznam tlaku; výměna skupiny tlačítek původně přesune fokus mimo ni. Výběr teploty přitom zůstává stejný. Nově se při výměně skupiny obnoví pouze fokus původně drženého tlačítka; pokud veličina zmizela, přejde na skutečně vybranou náhradní nebo na aktivní období při prázdné skupině. Změny stavu v jiných ovladačích bez přesunu fokusu. Dostupnost veličin, grafové hodnoty, historie, časový kontrakt a CSV se nemění.
+
+- [Chromium kontrola](scripts/check-next-metric-focus.py), 390/1366 px, Chromium 158.0.8127.0: **0/2 před → 2/2 po**, přidání veličiny posunem hodin bez dalšího dotazu, klávesy Tab/Enter, změna dostupnosti po automatické obnově, náhradní výběr při odstranění veličiny, prázdná skupina a zachování cizího fokusu. U kandidáta 4 očekávané požadavky celkem. Stejné 2/2 nad lokálním stagingem Pages.
+- Celá sada Node v Europe/Prague 602/602 včetně Pages 7/7; předchozí Chromium scénáře 19/19 PASS (příjem i 320 px). Lokální staging má 5 produkčních a 14 vývojových souborů bajtově shodných se zdroji.
+- Syntetická data a hodiny, ne hardware, živý zdroj, čtečka obrazovky nebo Safari. Bez push/deploy a změn historických měření.
+
 ## 2. 1. 2027 · v0.34.9 — zrušená obnova a návrat ke stanici (METEO-004/009)
 
 Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `7aad89585c2d1dc3045d8c3bdbd378d486fe72c4` (0.34.8). Po úspěšném prvním načtení stanice (1 °C) uživatel spustí obnovu a přepne stanici, než se vrátí odpověď. Přepnutí požadavek zruší a původní `checkedAt` stále splňuje 120s TTL; další návrat nevyvolá kontrolu a zobrazí 1 °C, i když zdroj již obsahuje 9 °C. Stejná závada nastává při zrušení pokusu o zotavení po předchozí chybě. Příznak `retryOnReturn` nově zůstává aktivní od zahájení pokusu až k jeho úspěšnému dokončení. Při návratu ke stanici s přerušeným požadavkem se zdroj jednou znovu načte. Čas poslední úspěšné kontroly a čas přijatých dat se zrušením nemění; zdravá cache nadále nezpůsobuje další dotaz. Data, časový kontrakt a CSV formát se nemění.

@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.10
+
+- Při doplnění nebo zmizení měřené veličiny za běhu přehledu zůstane klávesnicový fokus na odpovídajícím ovladači, při chybějící veličině na skutečném výběru grafu nebo aktivním období. Automatická obnova fokus nepřebírá od jiných ovladačů.
+
 ## v0.34.9
 
 - Jestliže uživatel přepne stanici během probíhající obnovy, po návratu zdroj znovu ověří i před vypršením dvouminutové mezipaměti. Zrušený pokus se nevyhodnotí jako úspěšná kontrola; dokončené ověření nevyvolá redundantní dotaz.
