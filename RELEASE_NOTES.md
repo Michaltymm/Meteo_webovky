@@ -1,5 +1,9 @@
 # Přehled změn
 
+## v0.34.13
+
+- Neplatné vlastní období v pokročilých analytických grafech odstraní předchozí obraz, statistiky a možnost PNG exportu všech devíti karet. Reset přiblížení ani přepnutí společného časového výřezu už nemohou oživit předchozí rozsah; platně opravené datum obnoví graf a export. Zdrojová měření zůstávají beze změny.
+
 ## v0.34.12
 
 - Pokročilé analytické grafy už nepoužívají budoucí časovou značku jako konec přednastaveného období (24 h až 365 dní a všechna data). Počítají zpětně od posledního záznamu do aktuálního času a upozorní na počet budoucích značek. Vlastní období zachovává výslovně zvolené zdrojové datum a upozornění; původní historie je beze změny.

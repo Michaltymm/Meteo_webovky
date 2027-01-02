@@ -2542,8 +2542,8 @@
   <header>
     <span class="site-title" style="min-width:140px">🌤 Meteostanice
       <a id="appVersion" class="app-version"
-        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v03412"
-        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.34.12</a>
+        href="https://github.com/Michaltymm/Meteo_webovky/blob/codex-dev/RELEASE_NOTES.md#v03413"
+        target="_blank" rel="noopener noreferrer" title="Zobrazit přehled změn této verze">Verze 0.34.13</a>
       <a class="app-version" href="./">Nový přehled</a>
     </span>
     <span id="headerStationName"
@@ -9798,7 +9798,7 @@
       setTimeout(()=>{analyticsCharts.get(id)?.resize();if(id===8)analyticsHeatmap();},60);
     }
     function analyticsExport(id) {
-      if(analyticsState.job || analyticsState.modelError || el('anaCanvas'+id).style.visibility==='hidden')return;
+      if(!analyticsDomain(id) || analyticsState.job || analyticsState.modelError || el('anaExport'+id).disabled || el('anaCanvas'+id).style.visibility==='hidden')return;
       const canvas=el('anaCanvas'+id),out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height+(id===8?75:55);
       const ctx=out.getContext('2d');ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--bg2');ctx.fillRect(0,0,out.width,out.height);
       ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text');ctx.font='12px sans-serif';
@@ -10247,7 +10247,20 @@
       if(!store.rows.length){analyticsUpdateStatus();return;}
       analyticsState.range=el('anaRange').value||'7';
       const base=analyticsRange(store.rows,analyticsState.range,el('anaFrom').value,el('anaTo').value);
-      if(!base){analyticsInvalidate();analyticsState.domain=null;const c=el('anaCanvas8');c.getContext('2d').clearRect?.(0,0,c.width,c.height);setNodeText(el('anaHeatDetail'),'Neplatné období.');for(const chart of analyticsCharts.values()){chart.data.datasets=[];chart.update('none');}for(let i=0;i<9;i++){setNodeText(el('anaEmpty'+i),'Pro vybrané období nejsou dostupná data.');el('anaEmpty'+i).hidden=false;}analyticsUpdateStatus();return;}
+      if(!base){
+        // Reset and synchronization must not restore a previous valid range.
+        analyticsInvalidate();analyticsState.base=null;analyticsState.domain=null;
+        analyticsState.views.clear();analyticsState.xy=null;analyticsState.cursor=null;
+        const c=el('anaCanvas8');c.getContext('2d').clearRect?.(0,0,c.width,c.height);
+        setNodeText(el('anaHeatLegend'),'');setNodeText(el('anaHeatDetail'),'Neplatné období.');
+        for(const chart of analyticsCharts.values()){chart.data.datasets=[];chart.update('none');}
+        for(let i=0;i<9;i++){
+          el('anaExport'+i).disabled=true;el('anaCanvas'+i).style.visibility='hidden';
+          setNodeText(el('anaEmpty'+i),'Neplatné období. Zadejte platné datum od–do.');el('anaEmpty'+i).hidden=false;
+          setNodeText(el('anaNote'+i),'Neplatné období.');
+        }
+        analyticsUpdateStatus();return;
+      }
       const changed=!analyticsState.base||analyticsState.base.from!==base.from||analyticsState.base.to!==base.to;
       analyticsState.base=base;if(changed||!analyticsState.domain){analyticsState.domain=base;analyticsState.views.clear();analyticsState.xy=null;analyticsInvalidate();}
       analyticsUpdateStatus();

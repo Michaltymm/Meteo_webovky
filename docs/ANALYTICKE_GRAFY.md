@@ -4,6 +4,11 @@ Samostatná analytická stránka navazuje na stávající `store.rows`, Chart.js
 stanic, řízení relací, CSV parser, binární výběr historie a min/max redukci.
 Neobsahuje další knihovnu, build ani druhý zdroj aktivních měření.
 
+V kandidátu 0.34.13 se po potvrzení neplatného vlastního období odstraní
+předchozí grafy a statistiky, zobrazí se výzva k opravě dat a vypne export PNG
+všech devíti karet. Reset ani synchronizace výřezu neobnoví staré období;
+platné potvrzené datum opět umožní grafy a PNG.
+
 ## Obrazovka
 
 Od v0.11.0 horní navigace přepíná dvě samostatná zobrazení: **Hlavní přehled**

@@ -272,3 +272,29 @@ test('pending, failed and not-yet-redrawn canvases cannot export an old-period i
   a.run('el("anaCanvas0").style.visibility="";analyticsState.modelError=true;analyticsExport(0)');
   assert.equal(a.run('exportsAttempted'), 0);
 });
+
+test('invalid applied date range clears previous domain, notes and PNG availability through reset and sync', () => {
+  const a=ready(4);
+  a.run(`globalThis.original=store.rows;
+    el('anaRange').value='custom';
+    el('anaFrom').value='2026-10-25';el('anaTo').value='2026-10-23';
+    for(let i=0;i<9;i++){el('anaNote'+i).textContent='Stará statistika';el('anaExport'+i).disabled=false;}
+    analyticsState.model=analyticsBuildModel(analyticsState.base);
+    analyticsState.views.set(1,analyticsState.base);
+    analyticsCharts.set(0,{data:{datasets:[{data:[{y:42}]}]},update(){}});
+    analyticsControlsChanged();`);
+  assert.equal(a.run('analyticsState.base'),null);
+  assert.equal(a.run('analyticsState.domain'),null);
+  assert.equal(a.run('analyticsState.views.size'),0);
+  assert.equal(a.run('analyticsState.model'),null);
+  assert.equal(a.run('analyticsCharts.get(0).data.datasets.length'),0);
+  assert.equal(a.run('Array.from({length:9},(_,i)=>el("anaExport"+i).disabled && el("anaCanvas"+i).style.visibility==="hidden" && el("anaNote"+i).textContent==="Neplatné období.").every(Boolean)'),true);
+  a.run(`analyticsReset();el('anaSync').checked=false;analyticsSyncChanged();
+    analyticsReset(1);el('anaSync').checked=true;analyticsSyncChanged();
+    globalThis.exportsAttempted=0;document.createElement=()=>{exportsAttempted++;throw Error('unexpected export')};
+    analyticsExport(0);`);
+  assert.equal(a.run('analyticsState.domain'),null);
+  assert.equal(a.run('analyticsDomain(1)'),null);
+  assert.equal(a.run('exportsAttempted'),0);
+  assert.equal(a.run('store.rows===original'),true);
+});

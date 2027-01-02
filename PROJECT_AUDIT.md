@@ -1,5 +1,9 @@
 # Projektová paměť a audit
 
+## 2. 1. 2027 · METEO-010 — neplatné vlastní období v analytice
+
+Potvrzeno na 0.34.12 (`4527a82`): při použití obrácených vlastních dat zůstávají v poznámkách staré statistiky, všechna tlačítka PNG jsou aktivní a reset či volba společného výřezu obnoví dřívější rozsah i jeho hodnoty, přestože vstup je neplatný. Na syntetických datech se tak vrátí 0 a 42 °C. Kandidát 0.34.13 vyprázdní základní rozsah, společný i individuální výřez, skryje staré grafy a zablokuje PNG. Nové platné datum obnoví graf a skutečný PNG. Historie a výpočty se nemění. [Ověření](TEST_REPORT.md).
+
 ## 2. 1. 2027 · METEO-009/010 — budoucí kotva pokročilého analytického výřezu
 
 Potvrzeno na 0.34.11 (`b25dfcf`): skutečný uživatelský vstup Nový přehled → Pokročilé nástroje → Analytické grafy, období 24 h. Budoucí značka 23:55 (42 °C) posune graf, do statistiky pronikne 42 °C a zmizí platných 8 °C; správně 8 a 0 °C. Kandidát 0.34.12 pro předvolby používá nejnovější čas nejvýše aktuální, při pouze budoucích řádcích prázdné období končící nyní; vlastní období ponechá zvolené zdrojové datum a označí budoucí značky. Surová měření i časový kontrakt beze změny. [Ověření](TEST_REPORT.md).

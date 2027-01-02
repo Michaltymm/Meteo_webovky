@@ -2,6 +2,14 @@
 
 Výchozí vývojová větev `origin/codex-dev` má SHA `749daca9e9584874840a6b7499e07f10127a04a1`. Výsledky a otevřené otázky podle ID shrnuje [hlavní audit](PROJECT_AUDIT.md).
 
+## 2. 1. 2027 · v0.34.13 — neplatný vlastní rozsah analytiky (METEO-010)
+
+Přesný základ: pracovní větev `joe/meteo-0.34.2-20270101` na `4527a827df7794474694f80dd70ddfe4d91a79ed`. Po platném výběru 2. 1. obsahují syntetické řádky 0 a 42 °C. Po aplikaci obrácených dat 3. 1.–2. 1. se původně odstraní grafická data, nikoli statistika, základní rozsah či aktivní PNG. Reset přiblížení a přepnutí společného výřezu vrátí neplatnou původní historii, včetně poznámky max 42 °C, bez výstrahy. Kandidát ruší základní/společný/individuální rozsah, související stav přiblížení, skryje všechny staré grafy, vyčistí statistiky a deaktivuje PNG (také při přímém volání bez platného rozsahu). Oprava data na 1. 1. obnoví skutečnou hodnotu 8 °C a platný stažený PNG; nezměněné surové řádky [42,0,8,7].
+
+- [Chromium kontrola](scripts/check-analytics-invalid-range.py) s 390/1366 px, Chromium 158.0.8127.0 a Chart.js 4.4.0: **0/2 před → 2/2 po**, ověřená hlavička PNG před neplatným vstupem a po opravě, devět deaktivovaných výstupů, reset a synchronizace bez obnovení starého rozsahu.
+- [Cílený Node](tests/analytics-cooperative.test.js) 13/14→14/14; celá sada 604/604 v Europe/Prague včetně Pages 7/7. Předchozí Chromium scénáře 25/25, navigace 14/14; lokální staging 2/2 cílené, 5 produkčních a 14 vývojových souborů bajtově shodných.
+- Offline syntetická data, nikoli živý zdroj, Safari či potvrzení časového kontraktu. Bez nasazení nebo změn historických měření.
+
 ## 2. 1. 2027 · v0.34.12 — budoucí kotva pokročilých grafů (METEO-009/010)
 
 Základ pracovní větev `joe/meteo-0.34.2-20270101` na `b25dfcf07400cf385aa003b3a21f22dfac5ce737`. Při aktuálním čase 02:00 syntetický CSV zdroj obsahuje budoucí 23:55 (42 °C), 01:55 (0 °C), včerejší 02:01 (8 °C) a starší 7 °C. Původní pokročilý graf 24 h zobrazí 0 a 42, maximum 42 °C. Kandidát zobrazuje 8 a 0, maximum 8 °C a zachovává surové řádky [42,0,8,7]. Všechny předvolby mají způsobilou kotvu, u zcela budoucí stanice jsou prázdné, stará stanice si ponechá svůj poslední způsobilý čas. Vlastní období zůstává zdrojový kalendářní výběr s explicitním varováním.
